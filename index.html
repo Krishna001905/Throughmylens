@@ -265,9 +265,10 @@ nav{display:flex;align-items:center;justify-content:space-between;padding:0 3rem
 .back-btn:hover{color:var(--moss);}
 .back-btn svg{width:14px;height:14px;transition:transform .2s;}
 .back-btn:hover svg{transform:translateX(-2px);}
+/* Phones: Back sits just under the nav at full thumb height (the browser's back works too) */
 @media(max-width:768px){
-  .back-btn{display:none;}
-  #page-post .post-wrap{padding-top:2.4rem;}
+  .back-btn{min-height:44px;margin:0 0 .35rem -.6rem;padding:0 .6rem;font-size:.75rem;}
+  #page-post .post-wrap{padding-top:.4rem;padding-bottom:2rem;}
 }
 .post-photo-gallery{display:flex;transition:transform .35s cubic-bezier(.4,0,.2,1);will-change:transform;}
 .post-photo-gallery img{flex-shrink:0;width:100%;max-height:520px;object-fit:contain;display:block;cursor:pointer;background:#000;}
@@ -276,9 +277,11 @@ nav{display:flex;align-items:center;justify-content:space-between;padding:0 3rem
 .carousel-btn:hover{background:rgba(255,255,255,.35);}
 .carousel-btn:active{transform:translateY(-50%) scale(.88);}
 .carousel-prev{left:12px;}.carousel-next{right:12px;}
-.carousel-dots{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);display:flex;gap:5px;z-index:10;}
-.carousel-dot{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.45);transition:background .2s,transform .2s;cursor:pointer;}
+.carousel-dots{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);display:flex;gap:6px;z-index:10;}
+.carousel-dot{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.45);box-shadow:0 0 3px rgba(0,0,0,.35);transition:background .2s,transform .2s;cursor:pointer;}
 .carousel-dot.active{background:#fff;transform:scale(1.3);}
+/* Which photo of how many, top right */
+.carousel-count{position:absolute;top:10px;right:10px;z-index:10;background:rgba(0,0,0,.55);color:#fff;font-family:var(--fb);font-size:.72rem;line-height:1;letter-spacing:.06em;padding:.38rem .62rem;border-radius:12px;pointer-events:none;font-variant-numeric:tabular-nums;}
 
 .post-wrap h1{font-family:var(--fd);font-size:clamp(1.75rem,4vw,2.75rem);font-weight:300;line-height:1.2;margin-bottom:1.1rem;color:var(--ink);}
 .post-body{font-size:.95rem;line-height:2;color:var(--bark);white-space:pre-wrap;}
@@ -467,8 +470,10 @@ nav{display:flex;align-items:center;justify-content:space-between;padding:0 3rem
 }
 
 /* ── SINGLE POST IMAGE SWAP ── */
-/* Uniform frame: all images letterboxed to 4:3 with black fill, sliding carousel */
-.post-photo-wrap{margin-bottom:1.6rem;position:relative;border-radius:6px;overflow:hidden;background:#000;user-select:none;aspect-ratio:4/3;touch-action:pan-y;}
+/* One frame for every slide, shaped like the post's first photo (held between 4:5 and
+   1.91:1, set by initCarousel; 4:3 until it loads); the others are letterboxed in black.
+   It never grows taller than the screen. */
+.post-photo-wrap{margin-bottom:1.6rem;position:relative;border-radius:6px;overflow:hidden;background:#000;user-select:none;aspect-ratio:var(--ppg-ratio,4/3);max-height:min(80vh,780px);touch-action:pan-y;}
 .ppg-track{display:flex;width:100%;height:100%;will-change:transform;}
 .ppg-slide{flex:0 0 100%;width:100%;height:100%;display:flex;align-items:center;justify-content:center;}
 .ppg-img{
@@ -1623,6 +1628,166 @@ textarea:focus-visible,select:focus-visible,[tabindex]:focus-visible{
 .cpm-confirm-btn:hover{opacity:.88;}
 .cpm-confirm-btn:active{transform:scale(.97);}
 .cpm-confirm-btn svg{width:12px;height:12px;}
+
+/* ══ PHONES ══════════════════════════════════
+   Thumb-sized controls, type that reads at arm's length, fields that don't make
+   iPhones zoom in, and post photos across the full width. Kept at the end of the
+   sheet so these win over the rules they adjust. */
+
+/* The menu button turns into a close (×) while the menu is open */
+.nav-burger line{transition:transform .22s cubic-bezier(.25,.46,.45,.94),opacity .16s;transform-origin:11px 11px;}
+.nav-burger.open line:nth-child(1){transform:rotate(45deg) translateY(5px);}
+.nav-burger.open line:nth-child(2){opacity:0;}
+.nav-burger.open line:nth-child(3){transform:rotate(-45deg) translateY(-5px);}
+/* The journal's own clear button stands in for the browser's */
+.search-input{-webkit-appearance:none;appearance:none;}
+.search-input::-webkit-search-cancel-button,.search-input::-webkit-search-decoration{-webkit-appearance:none;appearance:none;display:none;}
+/* Once signed in, Admin Login goes from the menu, as it does from the desktop nav */
+.is-admin .nav-mobile-admin{display:none;}
+
+@media(max-width:768px){
+  /* Nav: the logo and the menu button are 44px targets; the theme switch keeps its
+     look and gets a hit area 44px tall around it */
+  .nav-logo{line-height:44px;}
+  .nav-burger{display:flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;margin-right:-11px;}
+  .dm-toggle::before{content:'';position:absolute;left:-6px;right:-6px;top:-11px;bottom:-11px;}
+
+  /* Menu: the pages as large serif words, Admin Login small at the foot */
+  .nav-mobile{padding:.75rem 1.2rem calc(1.25rem + env(safe-area-inset-bottom,0px));}
+  .nav-mobile li a{font-family:var(--fd);font-size:2rem;font-weight:300;line-height:1.15;letter-spacing:.005em;text-transform:none;color:var(--ink);padding:.85rem 0;min-height:60px;display:flex;align-items:center;}
+  .nav-mobile li a.active{color:var(--moss);font-style:italic;}
+  .nav-mobile li.nav-mobile-admin{margin-top:auto;padding-top:1.5rem;}
+  .nav-mobile li.nav-mobile-admin a{font-family:var(--fb);font-size:.78rem;font-weight:400;letter-spacing:.16em;text-transform:uppercase;color:var(--bark-light);min-height:48px;padding:0;border-top:1px solid var(--border);}
+
+  /* Type: nothing much under 12px */
+  .hero-eyebrow{font-size:.75rem;letter-spacing:.24em;}
+  .section-count{font-size:.75rem;letter-spacing:.12em;}
+  .post-date{font-size:.8rem;}
+  .card-photo-count{font-size:.7rem;top:8px;right:8px;padding:.22rem .55rem;border-radius:10px;}
+  .home-see-all-btn{font-size:.8rem;min-height:50px;}
+  .search-count{font-size:.8rem;}
+  .sort-bar label{font-size:.75rem;}
+  .lf-copy{font-size:.8rem;}
+  .about-eyebrow,.about-tagline{font-size:.75rem;}
+  .about-label,.about-stat-label,.about-contact-row span:first-child{font-size:.72rem;}
+  .about-tag-item{font-size:.72rem;}
+  .about-contact-row{font-size:.9rem;}
+  .edit-btn,.del-btn,.about-edit-btn{font-size:.75rem;}
+
+  /* All Posts: 16px fields (smaller ones make iPhones zoom in when tapped), a thumb
+     tall, with the sort right under the search */
+  .search-wrap{border-bottom:none;padding-bottom:.3rem;}
+  .search-input-wrap{max-width:none;}
+  .search-input{font-size:16px;min-height:46px;padding:.6rem 2.75rem .6rem 2.65rem;}
+  .search-input-wrap svg{left:1rem;width:16px;height:16px;}
+  .search-clear{right:4px;width:38px;height:38px;align-items:center;justify-content:center;}
+  .search-clear.visible{display:flex;}
+  .sort-bar{padding-top:.3rem;padding-bottom:1rem;flex-wrap:nowrap;}
+  .sort-select{font-size:16px;min-height:44px;padding:.5rem 1rem;flex:1;min-width:0;}
+  .form-group input,.form-group textarea,.form-group select{font-size:16px;}
+
+  /* Post: the photo runs edge to edge */
+  .post-photo-wrap{margin-left:-1.2rem;margin-right:-1.2rem;border-radius:0;}
+  .carousel-dots{gap:7px;bottom:14px;}
+  .carousel-dot{width:8px;height:8px;}
+
+  /* Less empty space above the footer */
+  .lens-footer{margin-top:2.5rem;}
+}
+/* A phone on its side: the height cap can make the frame narrower than the screen, so it
+   sits centred with its corners back instead of running edge to edge */
+@media(max-width:768px) and (orientation:landscape){
+  .post-photo-wrap{margin-left:auto;margin-right:auto;border-radius:6px;}
+}
+
+/* ══ EDITOR: SLIDERS AND BUTTONS ═════════════════
+   − and + on every slider, sliders that move from where they are, labels bright
+   enough to read, and one soft press for every button. At the end of the sheet
+   so these win over the editor's earlier rules. */
+
+/* A swipe up or down that starts on a slider scrolls the panel; sideways drags it
+   (the script waits to see which way the finger goes) */
+.adj-track{touch-action:pan-y;}
+
+/* Names and numbers bright enough to read on the dark panel: they measured about
+   2.9:1 against it, these about 5:1 and 8:1 */
+.adj-name{color:#8c8c82;font-size:.6rem;min-width:5rem;}
+.adj-val{color:#b8b8ac;font-size:.64rem;}
+.adj-row.adj-sub .adj-name{color:#7a7a70;}
+.lens-label,.fe-mask-adj-head,.fe-mask-add-label,.fe-ratio-strip-label,.fe-mask-empty{color:#7a7a70;}
+.rc-label{color:#8c8c82;}
+.curve-hint,.pt-hint,.heal-hint,.lens-small,.fe-adjust-hint{color:#85857b;}
+
+/* The thumb and fill glide to a new value (a step, an undo, a reset) and follow
+   the finger exactly while it drags */
+.adj-thumb{transition:transform .12s ease,left .18s cubic-bezier(.22,.61,.36,1),background-color .15s,border-color .15s;}
+.adj-fill{transition:left .18s cubic-bezier(.22,.61,.36,1),width .18s cubic-bezier(.22,.61,.36,1);}
+.adj-track.dragging .adj-thumb{transition:transform .12s ease;}
+.adj-track.dragging .adj-fill{transition:none;}
+
+/* − and + */
+.adj-step{
+  flex-shrink:0;width:24px;height:24px;padding:0;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  background:transparent;border:1px solid #2e2e2e;color:#8c8c82;cursor:pointer;
+  touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
+}
+.adj-step svg{width:10px;height:10px;display:block;pointer-events:none;}
+.adj-minus{margin-right:-.3rem;}
+.adj-plus{margin-left:-.3rem;}
+@media (hover:hover){.adj-step:hover{border-color:#7aaa6a;color:#9acc8a;background:#1c241c;}}
+.adj-step.pressing{border-color:#7aaa6a;color:#d8ecc8;background:#22301f;}
+.adj-step.at-limit{opacity:.3;}
+.fe-look-strength .adj-name{min-width:4.2rem;}
+
+/* One soft press for every button in the editor: a quick squeeze, a springy release */
+.fe-close,.fe-compare-btn,.fe-reset-btn,.fe-skip-btn,.fe-confirm-btn,.fe-clip-btn,.fe-icon-btn,
+.ratio-card,.orient-btn,.adj-sec-reset,.curve-chan,.mix-band,.mix-mode,.grade-region,.pt-swatch,
+.pt-add,.heal-mode,.mask-chip,.comp-chip,.mask-add-btn,.lens-go,.fe-tab,.adj-step{
+  --press:.28s cubic-bezier(.34,1.56,.64,1);
+  transition:background-color .18s ease,border-color .18s ease,color .18s ease,opacity .2s ease,
+             box-shadow .18s ease,transform var(--press);
+}
+.fe-close:active,.fe-compare-btn:active,.fe-reset-btn:active:not(:disabled),.fe-clip-btn:active,
+.fe-icon-btn:active:not(:disabled),.ratio-card:active,.orient-btn:active,.adj-sec-reset:active,
+.curve-chan:active,.mix-band:active,.mix-mode:active,.grade-region:active,.pt-swatch:active,
+.pt-add:active,.heal-mode:active,.mask-chip:active,.comp-chip:active,.mask-add-btn:active,
+.lens-go:active,.adj-step.pressing{--press:.08s ease-out;transform:scale(.92);}
+/* wide ones squeeze less, or they visibly shrink */
+.fe-confirm-btn:active:not(:disabled),.fe-skip-btn:active{--press:.08s ease-out;transform:scale(.97);}
+.fe-tab:active{--press:.08s ease-out;transform:scale(.94);}
+
+/* Switching tab, or opening a section, eases the new controls in */
+@keyframes fePaneIn{from{opacity:0;transform:translateY(5px);}to{opacity:1;transform:none;}}
+.fe-pane.active{animation:fePaneIn .22s cubic-bezier(.22,.61,.36,1);}
+.adj-sec:not(.collapsed) .adj-sec-body{animation:fePaneIn .2s cubic-bezier(.22,.61,.36,1);}
+
+@media (pointer:coarse){
+  .adj-name{font-size:.7rem;}
+  .adj-val{font-size:.8rem;}
+}
+
+/* Phones: the name and number on one line and the slider under them, between
+   − and +, so the slider keeps most of the screen's width */
+@media(max-width:600px){
+  .adj-row,.fe-lux-row,.fe-look-strength,.fe-geo-row{
+    display:grid;grid-template-columns:auto minmax(0,1fr) auto;
+    grid-template-areas:"name name val" "minus track plus";
+    align-items:center;column-gap:.3rem;row-gap:0;height:auto;
+  }
+  .adj-row.adj-sub.shown{display:grid;}
+  .adj-row>.adj-name,.fe-lux-row>.adj-name,.fe-look-strength>.adj-name,.fe-geo-row>.adj-name{grid-area:name;min-width:0;padding-top:.4rem;line-height:1.2;}
+  .adj-row>.adj-val,.fe-lux-row>.adj-val,.fe-look-strength>.adj-val,.fe-geo-row>.adj-val{grid-area:val;padding-top:.4rem;line-height:1.2;}
+  .adj-row>.adj-track,.fe-lux-row>.adj-track,.fe-look-strength>.adj-track,.fe-geo-row>.adj-track{grid-area:track;height:42px;min-width:0;}
+  .adj-minus{grid-area:minus;margin:0;}
+  .adj-plus{grid-area:plus;margin:0;justify-self:end;}
+  .adj-step{width:40px;height:40px;border-radius:10px;}
+  .adj-step svg{width:12px;height:12px;}
+  .fe-look-strength>.fe-reset-btn{grid-column:1/-1;grid-row:3;justify-self:start;margin-top:.35rem;}
+  .fe-geo-row>.fe-geo-btns{grid-column:1/-1;grid-row:3;margin-top:.3rem;}
+  .fe-adjust-grid{row-gap:.1rem;}
+  #fe-pane-mask .fe-adjust-grid{max-height:none;}
+}
 </style>
 </head>
 <body>
@@ -1664,7 +1829,7 @@ textarea:focus-visible,select:focus-visible,[tabindex]:focus-visible{
     <button class="dm-toggle" onclick="toggleDark()" aria-label="Toggle dark mode">
       <span class="dm-icon sun">☀</span><span class="dm-icon moon">☾</span>
     </button>
-    <button class="nav-burger" id="nav-burger" onclick="toggleMobileNav()" aria-label="Menu">
+    <button class="nav-burger" id="nav-burger" onclick="toggleMobileNav()" aria-label="Menu" aria-controls="nav-mobile" aria-expanded="false">
       <svg viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
         <line x1="3" y1="6" x2="19" y2="6"/><line x1="3" y1="11" x2="19" y2="11"/><line x1="3" y1="16" x2="19" y2="16"/>
       </svg>
@@ -1676,7 +1841,7 @@ textarea:focus-visible,select:focus-visible,[tabindex]:focus-visible{
   <li><a onclick="showPage('allposts');closeMobileNav()" id="mob-allposts">All Posts</a></li>
   <li><a onclick="showPage('about');closeMobileNav()" id="mob-about">About</a></li>
   <li class="nav-admin-only"><a onclick="showPage('write');closeMobileNav()" id="mob-write">+ New Post</a></li>
-  <li><a onclick="openLoginModal();closeMobileNav()" id="mob-login">Admin Login</a></li>
+  <li class="nav-mobile-admin"><a onclick="openLoginModal();closeMobileNav()" id="mob-login">Admin Login</a></li>
 </ul>
 
 <!-- HOME -->
@@ -2419,9 +2584,18 @@ window.toggleMobileNav=function(){
     document.body.style.overflow='';
   }
   m.classList.toggle('open');
+  setBurger(opening);
 }
-window.closeMobileNav=function(){document.getElementById('nav-mobile').classList.remove('open');document.body.style.overflow='';}
+// The menu button shows a close (×) while the menu is open, and says so to screen readers
+function setBurger(open){
+  const b=document.getElementById('nav-burger');if(!b)return;
+  b.classList.toggle('open',open);
+  b.setAttribute('aria-expanded',open?'true':'false');
+  b.setAttribute('aria-label',open?'Close menu':'Menu');
+}
+window.closeMobileNav=function(){document.getElementById('nav-mobile').classList.remove('open');document.body.style.overflow='';setBurger(false);}
 document.addEventListener('click',e=>{const m=document.getElementById('nav-mobile');if(m&&m.classList.contains('open')&&!m.contains(e.target)&&!document.getElementById('nav-burger').contains(e.target))closeMobileNav();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.getElementById('nav-mobile')?.classList.contains('open'))closeMobileNav();});
 
 // ── NAV ──
 window.showPage=function(id,from,skipHistory,_postId){
@@ -2465,11 +2639,17 @@ window.showPage=function(id,from,skipHistory,_postId){
     const url='#'+id;
     const state={page:id};
     if(_postId)state.postId=_postId;
-    if(window.location.hash!==url) history.pushState(state,'',url);
-    else history.replaceState(state,'',url);
+    // inApp marks an entry the journal pushed, so the one before it is a journal page too
+    if(window.location.hash!==url) history.pushState({...state,inApp:true},'',url);
+    else history.replaceState({...state,inApp:!!(history.state&&history.state.inApp)},'',url);
   }
 }
-window.goBack=function(){showPage(prevPage);}
+// Back steps back through the browser history when the page before was the journal's own,
+// so the in-page Back and the browser's back agree and the history doesn't keep growing
+window.goBack=function(){
+  if(history.state&&history.state.inApp){history.back();return;}
+  showPage(prevPage);
+}
 // Handle browser back/forward
 window.addEventListener('popstate',function(e){
   const id=(e.state&&e.state.page)||(location.hash.replace('#','')||'home');
@@ -2678,8 +2858,9 @@ window.openPost=async function(postId,from,skipHistory){
       ).join('');
       const navBtns=n>1?`<button class="carousel-btn carousel-prev" onclick="carouselMove(-1)">&#8249;</button><button class="carousel-btn carousel-next" onclick="carouselMove(1)">&#8250;</button>`:'';
       const dotsHtml=n>1?`<div class="carousel-dots" id="carousel-dots">${photos.map((_,i)=>`<div class="carousel-dot${i===0?' active':''}" onclick="carouselGo(${i})"></div>`).join('')}</div>`:'';
+      const countHtml=n>1?`<div class="carousel-count" id="carousel-count" aria-hidden="true">1 / ${n}</div>`:'';
       const singleClass=n===1?' single-photo':'';
-      photosHtml=`<div class="post-photo-wrap${singleClass}" id="carousel-wrap"><div class="ppg-track" id="ppg-track">${imgs}</div>${navBtns}${dotsHtml}</div>`;
+      photosHtml=`<div class="post-photo-wrap${singleClass}" id="carousel-wrap"><div class="ppg-track" id="ppg-track">${imgs}</div>${navBtns}${dotsHtml}${countHtml}</div>`;
     }
     const title=p.title?`<h1>${p.title}</h1>`:'';
     const body=p.body?`<div class="post-body">${p.body}</div>`:'';
@@ -8479,6 +8660,7 @@ self.onmessage=e=>{chain=chain.then(()=>handle(e.data));};`;
     thumb.style.left=pct+'%';
     if(out)out.textContent=(val>0&&min<0?'+':'')+val;
     if(row)row.classList.toggle('changed',val!==def);
+    syncSteps(thumb.parentElement,val,min,max);
   }
 
   function syncEditUI(){
@@ -8791,13 +8973,13 @@ self.onmessage=e=>{chain=chain.then(()=>handle(e.data));};`;
     initCompare();
     initReliableTaps();
     const hint=document.getElementById('fe-adjust-hint');
-    if(hint&&COARSE)hint.textContent='Hold a name to reset it';
+    if(hint)hint.textContent=COARSE?'Double-tap a slider to reset it':'Double-click a slider to reset it';
     const hh=document.getElementById('heal-hint');
     if(hh)hh.textContent=COARSE
       ?'Paint over anything you want gone. Tap a pin to change a spot; drag its green circle to change what it copies. Pinch to zoom in close.'
       :'Paint over anything you want gone. Click a pin to change a spot; drag its green circle to change what it copies. Space-drag pans, [ and ] resize the brush.';
     const hb=document.getElementById('fe-hint');
-    if(hb&&COARSE)hb.textContent='Drag to move \u00b7 Pinch to zoom \u00b7 Drag away from a slider to fine-tune';
+    if(hb&&COARSE)hb.textContent='Drag to move \u00b7 Pinch to zoom \u00b7 Double-tap a slider to reset';
     window.feSetTab('frame');
     // Reset ratio cards
     if(!lockedRatio)document.querySelectorAll('.ratio-card').forEach(b=>b.classList.toggle('active',b.dataset.ratio==='4/3'));
@@ -9371,6 +9553,16 @@ self.onmessage=e=>{chain=chain.then(()=>handle(e.data));};`;
 
   window.feResetOne=function(key){
     if(key.indexOf('mx-')===0){pushHistory();window.feSetMix(key.slice(3),0);syncMixUI();return;}
+    // a mask's own sliders: its adjustments go back to 0 and its opacity to 100
+    if(key.indexOf('ma-')===0||key==='mp-opacity'){
+      const s=document.getElementById('slider-'+key);
+      if(!s)return;
+      pushHistory();
+      s.value=key==='mp-opacity'?100:0;
+      s.dispatchEvent(new Event('input',{bubbles:true}));
+      return;
+    }
+    if(key.indexOf('mp-')===0)return;   // a mask's shape has no one default to go back to
     if(key.indexOf('gr-')===0){
       pushHistory();
       const k=key.slice(3), g=edits.grade;
@@ -9413,6 +9605,13 @@ self.onmessage=e=>{chain=chain.then(()=>handle(e.data));};`;
   // drag-away-to-refine precision, a detent at zero, and a hit area that meets
   // the 48dp minimum. The input element is kept as the source of truth and for
   // keyboard access; we just write to it and fire its existing events.
+  //
+  // A finger moves the value from where it is, the way photo apps do: it never
+  // jumps to where the finger lands, and the drag only starts once the finger
+  // goes sideways, so a swipe up or down that starts on a slider scrolls the
+  // panel instead of changing it. A mouse click still jumps to the point.
+  // Every slider also gets − and + buttons for exact steps (held, they repeat
+  // and speed up), and a double-tap puts it back to its default.
   function attachSliders(root){
     (root||document).querySelectorAll('.adj-track').forEach(track=>{
       if(track.dataset.wired)return;
@@ -9424,7 +9623,8 @@ self.onmessage=e=>{chain=chain.then(()=>handle(e.data));};`;
       const bipolar=min<0;
       const detent=(max-min)*0.03;
       let acc=0, lastX=0, startY=0, startX=0, moved=false, inDetent=false;
-      let precision=1, rect=null;
+      let precision=1, rect=null, live=false, touch=false, lastTap=0;
+      addSteps(track,input,min,max,step,bipolar);
 
       const emit=(commit)=>{
         // The detent affects only what we emit, never the accumulator. Zeroing
@@ -9446,28 +9646,49 @@ self.onmessage=e=>{chain=chain.then(()=>handle(e.data));};`;
         if(commit)input.dispatchEvent(new Event('change',{bubbles:true}));
       };
 
-      track.addEventListener('pointerdown',e=>{
-        if(e.button&&e.button!==0)return;
-        e.preventDefault();
-        track.setPointerCapture(e.pointerId);
-        try{input.focus({preventScroll:true});}catch(_){input.focus();}
-        rect=track.getBoundingClientRect();   // cached: re-reading it each move forces layout
-        startX=e.clientX; startY=e.clientY; lastX=e.clientX; moved=false;
-        precision=1; inDetent=false;
+      // the drag proper: an undo step, a fast low-resolution preview, a bigger thumb
+      const begin=()=>{
+        live=true;
         const hold=track.closest('[data-hold]');
         if(hold)holdPreview=hold.dataset.hold;
         // the input never sees this pointer (the track owns it), so its own
         // onpointerdown can't start the undo step: start it here
         window.feGestureStart();
         beginDraft();
-        // Tap jumps to the touched position, the way a Material slider does
-        acc=min+(Math.max(0,Math.min(1,(e.clientX-rect.left)/rect.width)))*(max-min);
         track.classList.add('dragging');
+      };
+
+      track.addEventListener('pointerdown',e=>{
+        if(e.button&&e.button!==0)return;
+        touch=e.pointerType==='touch';
+        rect=track.getBoundingClientRect();   // cached: re-reading it each move forces layout
+        startX=e.clientX; startY=e.clientY; lastX=e.clientX; moved=false;
+        precision=1; inDetent=false; live=false;
+        try{track.setPointerCapture(e.pointerId);}catch(_){}
+        if(touch){
+          // nothing changes yet: this may be the start of a scroll
+          acc=parseFloat(input.value)||0;
+          return;
+        }
+        e.preventDefault();
+        try{input.focus({preventScroll:true});}catch(_){input.focus();}
+        begin();
+        // A click jumps to the clicked point, as a desktop slider does
+        acc=min+(Math.max(0,Math.min(1,(e.clientX-rect.left)/rect.width)))*(max-min);
         emit(false);
       });
 
       track.addEventListener('pointermove',e=>{
         if(!track.hasPointerCapture||!track.hasPointerCapture(e.pointerId))return;
+        if(!live){
+          const ax=Math.abs(e.clientX-startX), ay=Math.abs(e.clientY-startY);
+          // up or down first: a scroll, not an edit (the browser takes it from here)
+          if(ay>8&&ay>ax){try{track.releasePointerCapture(e.pointerId);}catch(_){}return;}
+          if(ax<6)return;
+          begin();
+          lastX=e.clientX;    // the few pixels it took to decide aren't added, so nothing jumps
+          return;
+        }
         e.preventDefault();
         const r=rect||track.getBoundingClientRect();
         const dx=e.clientX-lastX;
@@ -9485,8 +9706,18 @@ self.onmessage=e=>{chain=chain.then(()=>handle(e.data));};`;
       const end=e=>{
         if(track.hasPointerCapture&&track.hasPointerCapture(e.pointerId))
           track.releasePointerCapture(e.pointerId);
-        track.classList.remove('dragging','fine');
         rect=null;
+        if(!live){
+          // a finger that never went sideways: a tap. Two quick taps reset the slider.
+          if(touch&&e.type==='pointerup'){
+            const now=performance.now();
+            if(now-lastTap<330){lastTap=0;resetControl(track);}
+            else lastTap=now;
+          }
+          return;
+        }
+        live=false;
+        track.classList.remove('dragging','fine');
         emit(true);
         window.feCommit();   // one drag, one undo step
         holdPreview=null;
@@ -9495,10 +9726,121 @@ self.onmessage=e=>{chain=chain.then(()=>handle(e.data));};`;
       };
       track.addEventListener('pointerup',end);
       track.addEventListener('pointercancel',end);
+      track.addEventListener('dblclick',e=>{if(!touch){e.preventDefault();resetControl(track);}});
       // keyboard: each arrow press is its own undo step
       input.addEventListener('keydown',e=>{if(/^(Arrow|Page|Home|End)/.test(e.key))window.feGestureStart();});
       input.addEventListener('change',()=>window.feCommit());
     });
+  }
+
+  // − and + either side of a slider: a tap moves it one step; held still, it
+  // repeats and speeds up. Each press or hold is one undo step. They act when
+  // the finger lifts (or once it has been held), so a swipe that starts on one
+  // scrolls the panel instead.
+  function addSteps(track,input,min,max,step,bipolar){
+    if(track._steps)return;
+    const label=input.getAttribute('aria-label')||'';
+    const ICON={'-1':'<path d="M2.5 6h7"/>','1':'<path d="M2.5 6h7M6 2.5v7"/>'};
+    const nudge=(dir,mult)=>{
+      const cur=parseFloat(input.value)||0;
+      let v=Math.max(min,Math.min(max,cur+dir*step*mult));
+      v=+(Math.round(v/step)*step).toFixed(3);
+      if(v===cur)return false;
+      input.value=v;
+      input.dispatchEvent(new Event('input',{bubbles:true}));
+      if(bipolar&&v===0)haptic(8);   // the same click a drag gives at zero
+      return true;
+    };
+    const done=()=>{
+      input.dispatchEvent(new Event('change',{bubbles:true}));
+      window.feCommit();
+    };
+    const make=dir=>{
+      const b=document.createElement('button');
+      b.type='button';
+      b.className='adj-step '+(dir<0?'adj-minus':'adj-plus');
+      b.tabIndex=-1;                       // the slider itself takes the arrow keys
+      b.setAttribute('aria-hidden','true');
+      b.title=(dir<0?'Less ':'More ')+label.toLowerCase();
+      b.innerHTML='<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">'+ICON[dir]+'</svg>';
+      let timer=null, pid=null, sx=0, sy=0, held=false, t0=0;
+      const stopTimer=()=>{clearTimeout(timer);timer=null;};
+      const tick=()=>{
+        const t=performance.now()-t0;
+        // one step at a time at first, then two, then five, so a long reach is quick too
+        const moved=nudge(dir,t>2400?5:t>1300?2:1);
+        if(!moved){stopTimer();return;}
+        timer=setTimeout(tick,t>650?45:90);
+      };
+      const finish=()=>{
+        stopTimer();
+        b.classList.remove('pressing');
+        if(held){held=false;done();endDraft();scheduleDraw();}
+        pid=null;
+      };
+      b.addEventListener('pointerdown',e=>{
+        if(e.button&&e.button!==0)return;
+        pid=e.pointerId; sx=e.clientX; sy=e.clientY; held=false;
+        try{b.setPointerCapture(e.pointerId);}catch(_){}
+        b.classList.add('pressing');
+        stopTimer();
+        timer=setTimeout(()=>{
+          held=true; t0=performance.now();
+          window.feGestureStart(); beginDraft(); haptic(6);
+          tick();
+        },360);
+      });
+      b.addEventListener('pointermove',e=>{
+        if(e.pointerId!==pid||held)return;
+        if(Math.abs(e.clientX-sx)>10||Math.abs(e.clientY-sy)>10){stopTimer();b.classList.remove('pressing');pid=null;}
+      });
+      b.addEventListener('pointerup',e=>{
+        if(e.pointerId!==pid)return;
+        if(held){finish();return;}
+        stopTimer(); b.classList.remove('pressing'); pid=null;
+        window.feGestureStart();
+        if(nudge(dir,1))haptic(5);
+        done();
+      });
+      b.addEventListener('pointercancel',finish);
+      b.addEventListener('contextmenu',e=>e.preventDefault());   // a long press is a hold, not a menu
+      return b;
+    };
+    const minus=make(-1), plus=make(1);
+    track.before(minus);
+    track.after(plus);
+    track._steps=[minus,plus];
+    syncSteps(track,parseFloat(input.value)||0,min,max);
+  }
+  // dim − at the bottom of the range and + at the top
+  function syncSteps(track,val,min,max){
+    if(!track||!track._steps)return;
+    track._steps[0].classList.toggle('at-limit',val<=min);
+    track._steps[1].classList.toggle('at-limit',val>=max);
+  }
+
+  // Put one control back to its default: a double-tap on its slider, or a long
+  // press on its name
+  function resetControl(from){
+    const row=from.closest('.adj-row,.fe-lux-row,.fe-look-strength,.fe-geo-row');
+    const el=row&&row.querySelector('[data-reset-key]');
+    if(!el)return;
+    const k=el.getAttribute('data-reset-key');
+    if(k.indexOf('mp-')===0&&k!=='mp-opacity')return;   // see feResetOne
+    haptic(22);
+    if(k==='straighten'){
+      window.feGestureStart();
+      const s=document.getElementById('slider-straighten');
+      if(s)s.value=0;
+      window.feStraighten(0);
+      window.feCommit();
+      flash('Straighten reset');
+    }else{
+      window.feResetOne(k);
+      const a=ADJ_BY_KEY[k];
+      const lbl=el.textContent.trim()||k;
+      flash((a?a.name:lbl)+' reset');
+    }
   }
 
   // ── Reliable taps ──
@@ -9511,6 +9853,8 @@ self.onmessage=e=>{chain=chain.then(()=>handle(e.data));};`;
     const root=document.getElementById('frame-overlay');
     if(!root||root.dataset.taps)return;
     root.dataset.taps='1';
+    // Safari only shows :active (the buttons' press) where something listens for touches
+    root.addEventListener('touchstart',()=>{},{passive:true});
     let down=null, swallow=null;
     root.addEventListener('pointerdown',e=>{
       down=null;
@@ -9555,22 +9899,7 @@ self.onmessage=e=>{chain=chain.then(()=>handle(e.data));};`;
       el.addEventListener('pointerdown',e=>{
         sx=e.clientX;sy=e.clientY;
         el.classList.add('holding');
-        timer=setTimeout(()=>{
-          cancel();
-          haptic(22);
-          const k=el.getAttribute('data-reset-key');
-          if(k==='straighten'){
-            const s=document.getElementById('slider-straighten');
-            if(s)s.value=0;
-            window.feStraighten(0);
-            flash('Straighten reset');
-          }else{
-            window.feResetOne(k);
-            const a=ADJ_BY_KEY[k];
-            const lbl=el.textContent.trim()||k;
-            flash((a?a.name:lbl)+' reset');
-          }
-        },480);
+        timer=setTimeout(()=>{cancel();resetControl(el);},480);
       });
       el.addEventListener('pointermove',e=>{
         if(timer&&(Math.abs(e.clientX-sx)>8||Math.abs(e.clientY-sy)>8))cancel();
@@ -10345,6 +10674,16 @@ function initCarousel(){
   const wrap=document.getElementById('carousel-wrap');
   if(!wrap)return;
 
+  // Shape the frame like the first photo, held between 4:5 (portrait) and 1.91:1 (wide), so a
+  // portrait photo isn't shrunk into a 4:3 letterbox
+  const first=wrap.querySelector('.ppg-img');
+  const fitFrame=()=>{
+    if(!first||!first.naturalWidth||!first.naturalHeight)return;
+    const r=Math.min(1.91,Math.max(.8,first.naturalWidth/first.naturalHeight));
+    wrap.style.setProperty('--ppg-ratio',r.toFixed(4));
+  };
+  if(first){if(first.complete)fitFrame();else first.addEventListener('load',fitFrame,{once:true});}
+
   if(carouselTotal>1){
     wrap.addEventListener('touchstart',e=>{
       if(e.touches.length!==1)return;
@@ -10399,6 +10738,7 @@ function carouselApply(animate){
     carouselTrack.style.transform=`translateX(-${carouselIdx*100}%)`;
   }
   document.querySelectorAll('.carousel-dot').forEach((d,i)=>d.classList.toggle('active',i===carouselIdx));
+  const cnt=document.getElementById('carousel-count');if(cnt)cnt.textContent=(carouselIdx+1)+' / '+carouselTotal;
   const prev=document.querySelector('.carousel-prev');const next=document.querySelector('.carousel-next');
   if(prev)prev.style.opacity=carouselIdx===0?'0.35':'1';if(next)next.style.opacity=carouselIdx===carouselTotal-1?'0.35':'1';
 }
