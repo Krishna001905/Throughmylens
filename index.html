@@ -106,13 +106,30 @@ nav{display:flex;align-items:center;justify-content:space-between;padding:0 3rem
 .hero h1 em{color:var(--bark);font-style:italic;}
 .hero-desc{font-size:.88rem;color:var(--bark-light);max-width:420px;margin:0 auto;line-height:2;}
 .hero-line{width:28px;height:1px;background:var(--sage-light);margin:1.8rem auto 0;}
-.hero-video-strip{width:100%;height:480px;border-bottom:none;overflow:hidden;line-height:0;position:relative;}
-@media(max-width:768px){.hero-video-strip{height:280px;}}
-@media(max-width:480px){.hero-video-strip{height:200px;}}
-.hero-video-bg{display:block;width:100%;height:100%;object-fit:cover;}
-.hero-video-strip::before{content:'';position:absolute;top:0;left:0;right:0;height:150px;background:linear-gradient(to bottom,var(--bg),rgba(0,0,0,0) 100%);pointer-events:none;z-index:2;}
-.hero-video-strip::after{content:'';position:absolute;left:0;right:0;bottom:0;height:90px;background:linear-gradient(to top,var(--bg),rgba(0,0,0,0) 100%);pointer-events:none;z-index:2;}
-@media(max-width:768px){.hero-video-strip::before{height:90px;}.hero-video-strip::after{height:60px;}}
+.hero-strip{width:100%;height:480px;border-bottom:none;overflow:hidden;line-height:0;position:relative;background:var(--sage-pale);}
+@media(max-width:768px){.hero-strip{height:280px;}}
+@media(max-width:480px){.hero-strip{height:200px;}}
+/* The photo is framed at 3:1 in the editor; cover keeps that framing's centre
+   on screens wider or narrower than 3:1 */
+.hero-photo{display:block;width:100%;height:100%;object-fit:cover;object-position:center;opacity:0;transition:opacity .5s ease;}
+.hero-photo.img-loaded{opacity:1;}
+.hero-strip::before{content:'';position:absolute;top:0;left:0;right:0;height:150px;background:linear-gradient(to bottom,var(--bg),rgba(0,0,0,0) 100%);pointer-events:none;z-index:2;}
+.hero-strip::after{content:'';position:absolute;left:0;right:0;bottom:0;height:90px;background:linear-gradient(to top,var(--bg),rgba(0,0,0,0) 100%);pointer-events:none;z-index:2;}
+@media(max-width:768px){.hero-strip::before{height:90px;}.hero-strip::after{height:60px;}}
+/* Admin: change the home photo */
+.hero-admin{position:absolute;right:1.2rem;bottom:1.1rem;z-index:3;gap:.45rem;line-height:1.4;}
+.hero-admin-btn{display:inline-flex;align-items:center;gap:.4rem;background:rgba(0,0,0,.62);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+  border:1px solid rgba(255,255,255,.22);border-radius:3px;color:#f2ece0;font-family:var(--fb);font-size:.62rem;letter-spacing:.11em;
+  text-transform:uppercase;padding:.45rem .8rem;cursor:pointer;transition:background .18s,border-color .18s;}
+.hero-admin-btn:hover{background:rgba(0,0,0,.78);border-color:rgba(255,255,255,.4);}
+.hero-admin-btn svg{width:14px;height:14px;flex-shrink:0;}
+.hero-admin-btn[hidden]{display:none;}
+.hero-busy{position:absolute;inset:0;z-index:3;display:none;align-items:center;justify-content:center;background:rgba(20,18,14,.35);}
+.hero-busy::after{content:'';width:26px;height:26px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:avatarSpin .8s linear infinite;}
+.hero-strip.uploading .hero-busy{display:flex;}
+.hero-strip.uploading .hero-admin{display:none!important;}
+@media(max-width:480px){.hero-admin{right:.7rem;bottom:.6rem;}.hero-admin-btn{font-size:.58rem;padding:.4rem .6rem;}}
+@media (pointer:coarse){.hero-admin-btn{min-height:40px;}}
 
 
 
@@ -1164,9 +1181,14 @@ input#frame-zoom-slider{
 .lens-row{display:flex;align-items:center;gap:.35rem;flex-wrap:wrap;margin:.45rem 0 0;}
 .lens-label{font-family:var(--fb);font-size:.56rem;letter-spacing:.12em;text-transform:uppercase;color:#5a5a5a;min-width:4.2rem;}
 .lens-status{font-family:var(--fb);font-size:.6rem;color:#6a6a5a;margin:.55rem 0 0;line-height:1.5;}
+.lens-status.busy{color:#9acc8a;}
+.lens-status.busy::before{
+  content:'';display:inline-block;width:.62rem;height:.62rem;margin-right:.45rem;vertical-align:-.1rem;
+  border:1.5px solid #7aaa6a;border-right-color:transparent;border-radius:50%;animation:avatarSpin .8s linear infinite;
+}
 @media(max-width:600px){.lens-wrap{padding:.2rem .8rem .7rem;}}
 @media (pointer:coarse){.lens-go{min-height:46px;}}
-@media(prefers-reduced-motion:reduce){.lens-bar span,.lens-go{transition:none;}}
+@media(prefers-reduced-motion:reduce){.lens-bar span,.lens-go{transition:none;}.lens-status.busy::before{animation:none;}}
 
 /* ══ MASKS ════════════════════════════════════ */
 .fe-mask-list{
@@ -1292,8 +1314,6 @@ textarea:focus-visible,select:focus-visible,[tabindex]:focus-visible{
     transition-duration:.08ms!important;
     scroll-behavior:auto!important;
   }
-  .hero-video-bg{display:none;}
-  .hero-video-strip{min-height:0;}
 }
 
 /* Bigger hit areas for everything outside the editor */
@@ -1649,10 +1669,16 @@ textarea:focus-visible,select:focus-visible,[tabindex]:focus-visible{
     <h1>Moments <em>found</em> in nature</h1>
     <div class="hero-line"></div>
   </div>
-  <div class="hero-video-strip">
-    <video class="hero-video-bg" id="hero-video" autoplay muted loop playsinline preload="metadata">
-      <source src="curiosity-feynman.mp4" type="video/mp4">
-    </video>
+  <div class="hero-strip" id="hero-strip">
+    <img class="hero-photo" id="hero-photo" alt="" decoding="async" fetchpriority="high">
+    <div class="hero-admin nav-admin-only">
+      <button type="button" class="hero-admin-btn" onclick="pickHeroPhoto()">
+        <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 5.5h3l1-1.6h5l1 1.6h3v8h-13z"/><circle cx="9" cy="9.4" r="2.6"/></svg>
+        Change photo</button>
+      <button type="button" class="hero-admin-btn" id="hero-reset-btn" onclick="resetHeroPhoto()" hidden>Use default</button>
+    </div>
+    <div class="hero-busy" aria-hidden="true"></div>
+    <input type="file" id="hero-file-input" accept="image/*" style="display:none">
   </div>
   <div class="section-header">
     <span class="section-title">Latest posts</span>
@@ -3857,8 +3883,8 @@ document.getElementById('photo-file-input').addEventListener('change',function()
     }
     if(ln){
       const maps=placeLensMaps(c,w,h,p);
-      lensData(img.data,W,H,maps,v.lens||{amount:0},{fd:p.lens.fd,protect:p.lens.protect},
-        (baseKey||'x')+'|'+W+'x'+H+'|'+p.lens.ver+'|'+p.lens.protect+'|'+(p.lens.fd==null?'':p.lens.fd.toFixed(3))+'|'+(v.lens?v.lens.boost:''),!!v._lensView);
+      lensData(img.data,W,H,maps,v.lens||{amount:0},{fd:p.lens.fd,protect:p.lens.protect,kind:p.lens.kind},
+        (baseKey||'x')+'|'+W+'x'+H+'|'+p.lens.ver,!!v._lensView);
     }
     c.putImageData(img,0,0);
     if(cacheable){
@@ -4759,23 +4785,31 @@ document.getElementById('photo-file-input').addEventListener('change',function()
   }
 
   // ══ LENS BLUR ════════════════════════════════
-  // Background blur that behaves like a wide-aperture lens. Two maps, made
-  // once per photo by on-device AI, drive it: depth (Depth Anything V2: how
-  // near each pixel is) and a subject matte (MODNet: the person, down to
-  // hair). Both are packed into one small RGBA canvas in the photo's own
-  // coordinates (R depth, G subject, B your refine strokes), so they follow
-  // crop, zoom, rotation and perspective exactly the way the photo does.
+  // Background blur that behaves like a wide-aperture lens. Maps made once
+  // per photo by on-device AI drive it: depth (Depth Anything V2: how near
+  // each pixel is) and a subject (MODNet: a person, down to their hair; or
+  // SlimSAM: the outline of anything you tap). They are packed into one
+  // small RGBA canvas in the photo's own coordinates (R depth, G subject, B
+  // your refine strokes), so they follow crop, zoom, rotation and
+  // perspective exactly the way the photo does.
   //
   // How much a pixel blurs grows with its depth's distance from the focused
-  // depth, outside a band you can widen (Focus range). That is how a real
-  // lens behaves: blur follows the difference in inverse distance, which is
-  // what the depth model gives. The blur itself is a Gaussian pyramid in
-  // linear light, so bright points spread their light the way they do
-  // through glass; each pixel reads the two pyramid levels around its own
-  // blur size. The subject is kept out of the background's blur (no dark
-  // glow around a person) and laid back on top through its matte.
+  // depth, outside a band you can widen (Focus range), and keeps growing
+  // with distance, so the far background softens more than the middle
+  // distance. That is how a real lens behaves: blur follows the difference
+  // in inverse distance, which is what the depth model gives. The blur is
+  // gathered in linear light from a pyramid whose levels are discs, the
+  // shape of an open aperture, so bright points open into round bokeh and
+  // out-of-focus shapes keep the clean edge real blur has, where a Gaussian
+  // smears them into haze. Only light that is itself out of focus spreads:
+  // the subject and anything else in focus stay out of the blur around them
+  // (no glow), and the subject is laid back on top through its matte. The
+  // blurred areas get the photo's own grain back, so they don't look pasted
+  // on.
 
-  const LENS_SIGMA=[0,1.5,3.35,6.87,13.8,27.7,55.4,110.8,221.6];
+  // the blur radius of each pyramid level, in full-size pixels (0 = sharp)
+  const LENS_R=[0,3,7,14,28,56,112,224,448];
+  const LENS_MAX=0.04;       // the largest blur radius, as a share of the width
   let lin8=null;
   function srgbToLin(){
     if(lin8)return lin8;
@@ -4813,19 +4847,21 @@ document.getElementById('photo-file-input').addEventListener('change',function()
     return g.getImageData(0,0,W,H).data;
   }
 
-  // Everything that depends only on the photo and the maps (not on the blur
-  // amount, focus or range) is cached, so those sliders only redo the cheap
-  // last step
-  let lensCache=null;
-  function lensPrepare(d,W,H,maps,L,info,key){
-    if(lensCache&&lensCache.key===key)return lensCache;
-    const n=W*H, lin=srgbToLin();
-    const Y=fbuf(30,n), D0=fbuf(31,n), M0=fbuf(32,n);
+  // The work is cached in three tiers, so each control redoes only what it
+  // changes: the photo's own maps (A), the maps for one focus (B: where you
+  // focus, Focus range), and the blur pyramid (P: Highlights, Bokeh). The
+  // Blur slider redoes only the last, cheap step.
+  let lensCacheA=null, lensCacheB=null, lensCacheP=null;
+  function lensPrepareA(d,W,H,maps,key){
+    if(lensCacheA&&lensCacheA.key===key)return lensCacheA;
+    lensCacheB=lensCacheP=null;
+    const n=W*H;
+    const Y=new Float32Array(n), D0=fbuf(31,n), M0=fbuf(32,n);
     for(let i=0,p=0;p<n;i+=4,p++){
       Y[p]=0.2126*d[i]+0.7152*d[i+1]+0.0722*d[i+2];
       D0[p]=maps[i]/255; M0[p]=maps[i+1]/255;
     }
-    // snap both maps to the photo's own edges (they are made at ~512px)
+    // snap both maps to the photo's own edges (they are made at ~768px)
     const D=new Float32Array(n), M=new Float32Array(n);
     const rD=Math.max(2,Math.round(W*0.006)), rM=Math.max(1,Math.round(W*0.004));
     guidedFast(Y,D0,D,W,H,rD,90,Math.max(1,Math.round(rD/4)),0);
@@ -4834,87 +4870,141 @@ document.getElementById('photo-file-input').addEventListener('change',function()
       const m=M[p]; M[p]=m<0.04?0:m>0.96?1:(m-0.04)/0.92;
       const z=D[p]; D[p]=z<0?0:z>1?1:z;
     }
-    // Paint blur lifts the person's protection where it is painted, both for
-    // the final composite and for what may spread in the blur below
+    // Paint blur lifts the subject's protection where it is painted, both
+    // for the final composite and for what may spread in the blur below
     for(let i=2,p=0;p<n;i+=4,p++){const rb=(maps[i]-128)/127;if(rb>0.02)M[p]*=1-rb;}
+    // Highlights lifts points of light, not bright areas. The white top-hat
+    // (the photo minus its morphological opening) keeps only bright features
+    // smaller than the opening's square, so lamps, glints and sky through
+    // leaves bloom while a white shirt, a bright sky and their edges keep
+    // their brightness when blurred
+    const T=new Float32Array(n);
+    {
+      const r=Math.max(2,Math.round(W*0.005)), t=fbuf(36,n);
+      morph(Y,t,W,H,r,false); morph(t,T,W,H,r,true);     // opening
+      // a square can't follow a curved edge, so the opening misses slivers
+      // up to 0.42r thick along it; widening it by that much closes them,
+      // while a real point of light, with nothing bright beside it, stays
+      morph(T,t,W,H,Math.ceil(r*0.42),true);
+      for(let p=0;p<n;p++)T[p]=Y[p]-t[p];
+    }
+    lensCacheA={key,Y,D,M,T,grain:lensGrain(Y,W,H)};
+    return lensCacheA;
+  }
+
+  // The maps for one focus: which subject stays sharp, the depth around it,
+  // and how much each pixel blurs (C: 0 sharp, 1 full), strokes included
+  function lensPrepareB(A,W,H,maps,L,info,key){
+    if(lensCacheB&&lensCacheB.key===key)return lensCacheB;
+    lensCacheP=null;
+    const n=W*H, protect=!!info.protect, fd=info.fd==null?0.6:info.fd, band=lensBand(L);
+    let M=A.M, D=A.D;
     // Only people near the focus distance are kept crisp. Each one's depth is
     // the matte-weighted average around a pixel, so hair, whose own depth
     // reads as background, takes the depth of the face beside it, while a
-    // passer-by further back is blurred with everything at their distance
-    if(info.protect){
-      const fdv=info.fd==null?0.6:info.fd, MD=fbuf(37,n), Mb=fbuf(38,n), Db=fbuf(39,n), tmp=fbuf(40,n);
+    // passer-by further back is blurred with everything at their distance.
+    // (An outline you tapped is kept whole: you chose it.)
+    if(protect&&info.kind==='person'){
+      M=new Float32Array(A.M);
+      const MD=fbuf(37,n), Mb=fbuf(38,n), Db=fbuf(39,n), tmp=fbuf(40,n);
       for(let p=0;p<n;p++)MD[p]=M[p]*D[p];
       const rA=Math.max(4,Math.round(W*0.025));
       boxBlurLuma(M,tmp,Mb,W,H,rA); boxBlurLuma(MD,tmp,Db,W,H,rA);
       for(let p=0;p<n;p++){
         if(M[p]<=0)continue;
         const a=Mb[p]>1e-3?Db[p]/Mb[p]:D[p];
-        const e=Math.abs(a-fdv)-0.08;
+        const e=Math.abs(a-fd)-0.08;
         if(e>0){const t=e>=0.1?1:e/0.1;M[p]*=1-t*t*(3-2*t);}
       }
     }
-    // pyramid input: linear light, highlights boosted, premultiplied by how
-    // much each pixel may spread into its neighbours (not the subject)
-    const protect=!!info.protect, hb=(L.boost==null?30:L.boost)/100;
-    // Highlights lifts points of light, not bright areas. The white top-hat
-    // (the photo minus its morphological opening) keeps only bright features
-    // smaller than the opening's square, so lamps, glints and sky through
-    // leaves bloom while a white shirt, a bright sky and their edges keep
-    // their brightness when blurred
-    let Tp=null;
-    if(hb>0){
-      Tp=new Float32Array(n);
-      const r=Math.max(2,Math.round(W*0.005)), t=fbuf(36,n);
-      morph(Y,t,W,H,r,false); morph(t,Tp,W,H,r,true);     // opening
-      // a square can't follow a curved edge, so the opening misses slivers
-      // up to 0.42r thick along it; widening it by that much closes them,
-      // while a real point of light, with nothing bright beside it, stays
-      morph(Tp,t,W,H,Math.ceil(r*0.42),true);
-      for(let p=0;p<n;p++)Tp[p]=Y[p]-t[p];
-    }
-    let w2=Math.ceil(W/2), h2=Math.ceil(H/2);
-    let cur=new Float32Array(w2*h2*4);
-    for(let y=0;y<H;y++){
-      const row=(y>>1)*w2;
-      for(let x=0;x<W;x++){
-        const p=y*W+x, i=p*4, q=(row+(x>>1))*4;
-        // edge pixels that are partly subject carry its colour: keep them out
-        let wt=1;
-        if(protect){const m=M[p];wt=m>=0.62?0:m<=0.02?1:Math.pow(1-1.6*m,1.5);}
-        let r=lin[d[i]], g=lin[d[i+1]], b=lin[d[i+2]];
-        if(hb>0){
-          const t=(Y[p]-212)/38, u=(Tp[p]-10)/40;
-          if(t>0&&u>0){
-            const st=t>1?1:t*t*(3-2*t), su=u>1?1:u*u*(3-2*u);
-            const k=1+6*hb*st*su; r*=k; g*=k; b*=k;
-          }
-        }
-        cur[q]+=r*wt; cur[q+1]+=g*wt; cur[q+2]+=b*wt; cur[q+3]+=wt;
-      }
-    }
-    for(let q=0;q<w2*h2;q++){const sc=1/((Math.min(2,W-(q%w2)*2))*(Math.min(2,H-((q/w2)|0)*2)));
-      cur[q*4]*=sc;cur[q*4+1]*=sc;cur[q*4+2]*=sc;cur[q*4+3]*=sc;}
-    const levels=[];
-    const smaxAll=W*0.016;
-    for(let k=1;k<LENS_SIGMA.length;k++){
-      blur121(cur,w2,h2);
-      levels.push({w:w2,h:h2,f:Math.pow(2,k),data:cur});
-      if(LENS_SIGMA[k]>=smaxAll*1.05||Math.min(w2,h2)<4)break;
-      const w3=Math.ceil(w2/2), h3=Math.ceil(h2/2), nx=new Float32Array(w3*h3*4);
-      for(let y=0;y<h2;y++){
-        const r3=(y>>1)*w3;
-        for(let x=0;x<w2;x++){
-          const a=(y*w2+x)*4, b=(r3+(x>>1))*4;
-          nx[b]+=cur[a]; nx[b+1]+=cur[a+1]; nx[b+2]+=cur[a+2]; nx[b+3]+=cur[a+3];
+    // Where depth jumps across the focused distance, at the edge of
+    // something near against something far, the filtered map passes through
+    // the focused depth for a pixel or two, and would draw a thin sharp line
+    // round anything out of focus. There each pixel takes the depth of
+    // whichever side it is closer to, so the jump is clean
+    {
+      const rS=Math.max(1,Math.round(W*0.004)), lo=fbuf(48,n), hi=fbuf(49,n);
+      const nearEdge=fd+band.hw, farEdge=fd-band.hw;
+      morph(D,lo,W,H,rS,false); morph(D,hi,W,H,rS,true);
+      let Ds=null;
+      for(let p=0;p<n;p++){
+        const a=lo[p], b=hi[p];
+        if(a<farEdge&&b>nearEdge&&b-a>0.1){
+          if(!Ds)Ds=new Float32Array(D.subarray(0,n));
+          const z=D[p]; Ds[p]=z-a<b-z?a:b;
         }
       }
-      for(let q=0;q<w3*h3;q++){const sc=1/((Math.min(2,w2-(q%w3)*2))*(Math.min(2,h2-((q/w3)|0)*2)));
-        nx[q*4]*=sc;nx[q*4+1]*=sc;nx[q*4+2]*=sc;nx[q*4+3]*=sc;}
-      cur=nx; w2=w3; h2=h3;
+      if(Ds)D=Ds;
     }
-    lensCache={key,D,M,levels,T:Tp};
-    return lensCache;
+    if(protect)D=lensDehalo(D,M,W,H,fd-band.hw,fd+band.hw);
+    const C=new Float32Array(n);
+    for(let i=2,p=0;p<n;i+=4,p++){
+      let c=lensCoc(D[p],fd,L,band);
+      const rb=(maps[i]-128)/127;
+      if(rb<-0.02)c*=1+rb; else if(rb>0.02)c+=(1-c)*rb;
+      C[p]=c;
+    }
+    lensCacheB={key,M,D,C};
+    return lensCacheB;
   }
+  // The depth model sees the photo at about 518px, so just outside the
+  // subject its depth is pulled towards the subject's own, and a ring of
+  // background would stay sharp round them. That ring takes the depth of
+  // what lies beyond it instead, when that is out of focus: further away,
+  // or in front of the focus when the subject is seen through something
+  // nearer. Something really standing beside the subject, like the flower
+  // under a butterfly, keeps its depth: what lies beyond the ring is just
+  // as near. And what is already in front of the focus, like a stem across
+  // a wing, is left alone: pushing it back would bring it into focus.
+  function lensDehalo(D,M,W,H,farEdge,nearEdge){
+    const n=W*H, Mb=fbuf(41,n);
+    let any=0;
+    for(let p=0;p<n;p++){const b=M[p]>0.5?1:0;Mb[p]=b;any+=b;}
+    if(any<n*0.0005)return D;
+    const r1=Math.max(2,Math.round(Math.max(W,H)*0.012)), r2=r1*2;
+    const Md=fbuf(42,n), tmp=fbuf(43,n), num=fbuf(44,n), den=fbuf(45,n), a1=fbuf(46,n), Ms=fbuf(47,n);
+    morph(Mb,Md,W,H,r1,true);                   // the subject, grown by r1
+    for(let p=0;p<n;p++){const o=1-Md[p];num[p]=D[p]*o;den[p]=o;}
+    boxBlurLuma(num,tmp,a1,W,H,r2); boxBlurLuma(a1,tmp,num,W,H,r2);
+    boxBlurLuma(den,tmp,a1,W,H,r2); boxBlurLuma(a1,tmp,den,W,H,r2);
+    boxBlurLuma(Md,tmp,Ms,W,H,Math.max(1,r1>>1));
+    const out=new Float32Array(D.subarray(0,n));
+    for(let p=0;p<n;p++){
+      const w=Ms[p]*(1-M[p]), z=out[p];
+      if(w<0.002||den[p]<0.02||z>nearEdge)continue;
+      const f=num[p]/den[p];
+      if(f<z||(f>nearEdge&&z>=farEdge))out[p]=z+(f-z)*w;
+    }
+    return out;
+  }
+
+  // How grainy the photo is: the finest detail in its flattest places,
+  // where there is nothing but grain (sd, in 0..255 levels)
+  function lensGrain(Y,W,H){
+    const B=8, bw=Math.floor(W/B), bh=Math.floor(H/B);
+    if(bw<4||bh<4)return 0;
+    const sig=[];
+    for(let by=0;by<bh;by++)for(let bx=0;bx<bw;bx++){
+      let s2=0, mean=0, cnt=0;
+      for(let y=by*B+1;y<by*B+B-1;y++)for(let x=bx*B+1;x<bx*B+B-1;x++){
+        const p=y*W+x, v=Y[p], hp=v-0.25*(Y[p-1]+Y[p+1]+Y[p-W]+Y[p+W]);
+        mean+=v; s2+=hp*hp; cnt++;
+      }
+      mean/=cnt;
+      if(mean<20||mean>235)continue;          // clipped: no grain to see
+      sig.push(Math.sqrt(s2/cnt)/1.118);       // that filter lifts noise by 1.118
+    }
+    if(sig.length<16)return 0;
+    sig.sort((a,b)=>a-b);
+    return sig[Math.floor(sig.length*0.1)];
+  }
+  // Gaussian-like grain, the same for a pixel on every render (mean 0, sd 1)
+  function grainN(x,y){
+    let h=(Math.imul(x,374761393)+Math.imul(y,668265263))|0;
+    h=Math.imul(h^(h>>>13),1274126177); h^=h>>>16;
+    return (((h&1023)+((h>>>10)&1023)+((h>>>20)&1023))/1023-1.5)*2;
+  }
+
   // Erosion (min) or dilation (max) over a (2r+1)x(2r+1) square, separable,
   // by van Herk / Gil-Werman: three comparisons a pixel whatever the size
   let morphG=null, morphH=null, morphT=null;
@@ -4953,6 +5043,213 @@ document.getElementById('photo-file-input').addEventListener('change',function()
         a[(m+x)*4+k]=(t[(u+x)*4+k]+2*t[(m+x)*4+k]+t[(dn+x)*4+k])*0.25;
     }
   }
+  // The aperture, as taps [dx, dy, weight] at a pyramid level's own size:
+  // a disc of radius 3.5, each tap weighted by how much of its pixel the
+  // disc covers so the edge is smooth. Bubble lifts the rim, as an
+  // over-corrected lens does; Soft is a Gaussian
+  const LENS_RHO=3.5, lensKernels={};
+  function lensKernel(shape){
+    if(lensKernels[shape])return lensKernels[shape];
+    const R=Math.ceil(LENS_RHO), taps=[];
+    let sum=0;
+    for(let dy=-R;dy<=R;dy++)for(let dx=-R;dx<=R;dx++){
+      let w;
+      if(shape==='soft'){const sg=LENS_RHO/2;w=Math.exp(-(dx*dx+dy*dy)/(2*sg*sg));}
+      else{
+        let c=0;
+        for(let sy=0;sy<5;sy++)for(let sx=0;sx<5;sx++){
+          const x=dx+(sx+0.5)/5-0.5, y=dy+(sy+0.5)/5-0.5;
+          if(x*x+y*y<=LENS_RHO*LENS_RHO)c++;
+        }
+        w=c/25;
+        if(w>0&&shape==='bubble'){const u=Math.min(1,Math.hypot(dx,dy)/LENS_RHO);w*=0.55+0.45*u*u*u*u;}
+      }
+      if(w>1e-3){taps.push([dx,dy,w]);sum+=w;}
+    }
+    taps.forEach(t=>{t[2]/=sum;});
+    return lensKernels[shape]=taps;
+  }
+  // 4-channel data through a kernel, edges clamped; only inside the box
+  // x0..x1, y0..y1 when one is given (the rest stays 0)
+  function lensConvolve(src,w,h,taps,x0,y0,x1,y1){
+    const out=new Float32Array(w*h*4), R=Math.ceil(LENS_RHO), nt=taps.length;
+    const off=new Int32Array(nt), tx=new Int32Array(nt), ty=new Int32Array(nt), tw=new Float32Array(nt);
+    taps.forEach((t,k)=>{tx[k]=t[0];ty[k]=t[1];tw[k]=t[2];off[k]=(t[1]*w+t[0])*4;});
+    if(x0==null){x0=0;y0=0;x1=w-1;y1=h-1;}
+    for(let y=y0;y<=y1;y++){
+      const midY=y>=R&&y<h-R;
+      for(let x=x0;x<=x1;x++){
+        const o=(y*w+x)*4;
+        let r=0, g=0, b=0, a=0;
+        if(midY&&x>=R&&x<w-R){
+          for(let k=0;k<nt;k++){const i=o+off[k], q=tw[k];r+=src[i]*q;g+=src[i+1]*q;b+=src[i+2]*q;a+=src[i+3]*q;}
+        }else{
+          for(let k=0;k<nt;k++){
+            let xx=x+tx[k], yy=y+ty[k];
+            xx=xx<0?0:xx>=w?w-1:xx; yy=yy<0?0:yy>=h?h-1:yy;
+            const i=(yy*w+xx)*4, q=tw[k];
+            r+=src[i]*q;g+=src[i+1]*q;b+=src[i+2]*q;a+=src[i+3]*q;
+          }
+        }
+        out[o]=r; out[o+1]=g; out[o+2]=b; out[o+3]=a;
+      }
+    }
+    return out;
+  }
+  // half size, each pixel the average of the 2x2 below it
+  function lensHalve(cur,w2,h2){
+    const w3=Math.ceil(w2/2), h3=Math.ceil(h2/2), nx=new Float32Array(w3*h3*4);
+    for(let y=0;y<h2;y++){
+      const r3=(y>>1)*w3;
+      for(let x=0;x<w2;x++){
+        const a=(y*w2+x)*4, b=(r3+(x>>1))*4;
+        nx[b]+=cur[a]; nx[b+1]+=cur[a+1]; nx[b+2]+=cur[a+2]; nx[b+3]+=cur[a+3];
+      }
+    }
+    for(let q=0;q<w3*h3;q++){const sc=1/((Math.min(2,w2-(q%w3)*2))*(Math.min(2,h2-((q/w3)|0)*2)));
+      nx[q*4]*=sc;nx[q*4+1]*=sc;nx[q*4+2]*=sc;nx[q*4+3]*=sc;}
+    return {data:nx,w:w3,h:h3};
+  }
+  // A pyramid: linear light, highlights boosted, premultiplied by wt, how
+  // much each pixel may spread into its neighbours. Level 1 is a small
+  // Gaussian at half size; each one after is the aperture disc at half the
+  // size of the one before, so its radius doubles: 7, 14, 28 ... pixels.
+  // Only the part of each level that anything reaches is worked out
+  function lensPyramid(d,W,H,A,L,wt){
+    const lin=srgbToLin(), hb=(L.boost==null?30:L.boost)/100, Y=A.Y, T=A.T;
+    const w2=Math.ceil(W/2), h2=Math.ceil(H/2);
+    const base=new Float32Array(w2*h2*4);
+    let bx0=w2, by0=h2, bx1=-1, by1=-1;
+    for(let y=0;y<H;y++){
+      const row=(y>>1)*w2, yh=y>>1;
+      for(let x=0;x<W;x++){
+        const p=y*W+x, w=wt[p];
+        if(w<=0)continue;
+        const i=p*4, xh=x>>1, q=(row+xh)*4;
+        let r=lin[d[i]], g=lin[d[i+1]], b=lin[d[i+2]];
+        if(hb>0){
+          const t=(Y[p]-212)/38, u=(T[p]-10)/40;
+          if(t>0&&u>0){
+            const st=t>1?1:t*t*(3-2*t), su=u>1?1:u*u*(3-2*u);
+            const k=1+6*hb*st*su; r*=k; g*=k; b*=k;
+          }
+        }
+        base[q]+=r*w; base[q+1]+=g*w; base[q+2]+=b*w; base[q+3]+=w;
+        if(xh<bx0)bx0=xh; if(xh>bx1)bx1=xh; if(yh<by0)by0=yh; if(yh>by1)by1=yh;
+      }
+    }
+    for(let q=0;q<w2*h2;q++){const sc=1/((Math.min(2,W-(q%w2)*2))*(Math.min(2,H-((q/w2)|0)*2)));
+      base[q*4]*=sc;base[q*4+1]*=sc;base[q*4+2]*=sc;base[q*4+3]*=sc;}
+    const levels=[], smaxAll=W*LENS_MAX, taps=lensKernel(L.shape||'round'), R=Math.ceil(LENS_RHO);
+    const l1=new Float32Array(base); blur121(l1,w2,h2);
+    levels.push({w:w2,h:h2,f:2,data:l1});
+    let cur=base, cw=w2, ch=h2, f=2;
+    for(let k=2;k<LENS_R.length;k++){
+      if(LENS_R[k-1]>=smaxAll*1.05||Math.min(cw,ch)<8)break;
+      if(k>2){
+        const hv=lensHalve(cur,cw,ch);cur=hv.data;cw=hv.w;ch=hv.h;f*=2;
+        bx0>>=1; by0>>=1; bx1>>=1; by1>>=1;
+      }
+      // what this level reaches: the weighted area, grown by the disc
+      bx0=Math.max(0,bx0-R); by0=Math.max(0,by0-R); bx1=Math.min(cw-1,bx1+R); by1=Math.min(ch-1,by1+R);
+      levels.push({w:cw,h:ch,f,data:bx1<bx0?new Float32Array(cw*ch*4):lensConvolve(cur,cw,ch,taps,bx0,by0,bx1,by1)});
+    }
+    return levels;
+  }
+  // A pixel's share in the near field: out of focus in front of the
+  // focus, and not the subject
+  function lensNearW(D,C,M,p,nearEdge,protect){
+    const c=C[p];
+    if(D[p]<=nearEdge||c<=0.05)return 0;
+    let a=c>=0.15?1:(c-0.05)/0.1;
+    if(protect)a*=1-M[p];
+    return a;
+  }
+  // The pyramid for one focus, with what each pixel may spread
+  function lensPyramids(d,W,H,A,B,L,protect,key){
+    if(lensCacheP&&lensCacheP.key===key)return lensCacheP;
+    const n=W*H, M=B.M, C=B.C, wt=fbuf(50,n);
+    for(let p=0;p<n;p++){
+      // edge pixels that are partly subject carry its colour: keep them out
+      let w=1;
+      if(protect){const m=M[p];w=m>=0.62?0:m<=0.02?1:Math.pow(1-1.6*m,1.5);}
+      // light spreads only as far as its own blur, so what is in focus
+      // doesn't glow into the blur beside it
+      const c=C[p];
+      if(c<0.25){const u=c/0.25;w*=0.002+0.998*u*u*(3-2*u);}
+      wt[p]=w;
+    }
+    lensCacheP={key,levels:lensPyramid(d,W,H,A,L,wt)};
+    return lensCacheP;
+  }
+  // What is out of focus in front of the subject spreads its blur over it,
+  // as a stem lying across a wing does through a real lens: soft-edged, not
+  // cut out round the subject. Near pixels are sorted into layers by how
+  // far they blur (each pixel shared between the two nearest radii), each
+  // layer is spread by its own disc, and laid over the subject, the
+  // smallest blur first. (Elsewhere the main blur already mixes what is in
+  // front with what is behind, and the depth map is too coarse to do
+  // better: only the subject has an outline sharp enough to show a cut.)
+  function lensNearField(d,W,H,A,L,D,C,M,S,nearEdge,protect,out){
+    if(!protect)return;
+    const lin=srgbToLin(), hb=(L.boost==null?30:L.boost)/100, Y=A.Y, T=A.T, nlv=LENS_R.length;
+    const lay=[];
+    for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+      const p=y*W+x, s=S[p];
+      if(s<1)continue;
+      const a=lensNearW(D,C,M,p,nearEdge,protect);
+      if(a<=0)continue;
+      let k=1; while(k<nlv-1&&LENS_R[k]<s)k++;
+      const lo=k-1; let t=(s-LENS_R[lo])/(LENS_R[k]-LENS_R[lo]); if(t>1)t=1;
+      const i=p*4;
+      let r=lin[d[i]], g=lin[d[i+1]], b=lin[d[i+2]];
+      if(hb>0){
+        const tt=(Y[p]-212)/38, u=(T[p]-10)/40;
+        if(tt>0&&u>0){
+          const st=tt>1?1:tt*tt*(3-2*tt), su=u>1?1:u*u*(3-2*u);
+          const kk=1+6*hb*st*su; r*=kk; g*=kk; b*=kk;
+        }
+      }
+      for(let h2=0;h2<2;h2++){
+        const j=h2?k:lo, wj=a*(h2?t:1-t);
+        if(j<1||wj<=0)continue;
+        let Lj=lay[j];
+        if(!Lj){
+          const f=j<=2?2:1<<(j-1), w=Math.ceil(W/f), h=Math.ceil(H/f);
+          Lj=lay[j]={j,f,w,h,data:new Float32Array(w*h*4),x0:w,y0:h,x1:-1,y1:-1};
+        }
+        const xx=(x/Lj.f)|0, yy=(y/Lj.f)|0, o=(yy*Lj.w+xx)*4;
+        Lj.data[o]+=r*wj; Lj.data[o+1]+=g*wj; Lj.data[o+2]+=b*wj; Lj.data[o+3]+=wj;
+        if(xx<Lj.x0)Lj.x0=xx; if(xx>Lj.x1)Lj.x1=xx; if(yy<Lj.y0)Lj.y0=yy; if(yy>Lj.y1)Lj.y1=yy;
+      }
+    }
+    const taps=lensKernel(L.shape||'round'), R=Math.ceil(LENS_RHO), V=[0,0,0];
+    for(let j=1;j<nlv;j++){
+      const Lj=lay[j]; if(!Lj)continue;
+      const {f,w,h}=Lj, sc=1/(f*f), dt=Lj.data;
+      for(let q=0;q<dt.length;q++)dt[q]*=sc;
+      const gr=j===1?2:R+1;
+      const x0=Math.max(0,Lj.x0-gr), y0=Math.max(0,Lj.y0-gr), x1=Math.min(w-1,Lj.x1+gr), y1=Math.min(h-1,Lj.y1+gr);
+      if(j===1)blur121(dt,w,h);
+      else Lj.data=lensConvolve(dt,w,h,taps,x0,y0,x1,y1);
+      // lay it over the subject, by how much each pixel is subject
+      const X0=x0*f, Y0=y0*f, X1=Math.min(W-1,(x1+1)*f-1), Y1=Math.min(H-1,(y1+1)*f-1);
+      for(let y=Y0;y<=Y1;y++)for(let x=X0;x<=X1;x++){
+        const p=y*W+x, rf=M[p];
+        if(rf<=0.02)continue;
+        const wv=lensSample(Lj,x,y,V);
+        if(wv<0.004)continue;
+        // Through a lens the blurred edge of something near is half see-
+        // through on both sides of its outline. Inside it, what is behind
+        // can't be known, so it is all drawn outside: twice the cover,
+        // fading from full at the outline to nothing a blur's width away
+        const cov=(wv>=0.5?1:2*wv)*rf;
+        const o=p*3, iw=1/wv;
+        out[o]+=(V[0]*iw-out[o])*cov; out[o+1]+=(V[1]*iw-out[o+1])*cov; out[o+2]+=(V[2]*iw-out[o+2])*cov;
+        if(S[p]<0.35)S[p]=0.35;   // make sure the final pass writes it
+      }
+    }
+  }
   // bilinear read of a pyramid level at full-res pixel (x,y); returns weight
   function lensSample(L,x,y,out){
     let gx=(x+0.5)/L.f-0.5, gy=(y+0.5)/L.f-0.5;
@@ -4966,28 +5263,32 @@ document.getElementById('photo-file-input').addEventListener('change',function()
     return a[i00+3]*w00+a[i01+3]*w01+a[i10+3]*w10+a[i11+3]*w11;
   }
 
-  // How much a pixel blurs, from 0 (sharp) to 1 (full), given its depth
+  // How much a pixel blurs, from 0 (sharp) to 1 (full), given its depth.
+  // It eases out of the in-focus band, then grows steadily with the
+  // difference in depth, so the far background blurs more than the middle
   function lensBand(L){
     const rg=(L.range==null?30:L.range)/100;
-    return {hw:0.015+0.25*Math.pow(rg,1.4), tz:0.18+0.4*rg};
+    return {hw:0.015+0.25*Math.pow(rg,1.4), tz:0.25+0.45*rg};
   }
   function lensCoc(z,fd,L,band){
     const b=band||lensBand(L);
     const e=Math.abs(z-fd)-b.hw;
     if(e<=0)return 0;
     const c=e>=b.tz?1:e/b.tz;
-    return c*c*(3-2*c);
+    return c<0.2?c*c*2.77778:(c-0.1)*1.11111;
   }
 
   // The whole effect, on canvas pixels d (W x H). maps: placed RGBA maps.
-  // info: {fd: focus depth, protect: keep the subject sharp}. view: draw the
-  // depth map instead (near warm, far cool, the in-focus band tinted green).
+  // info: {fd: focus depth, protect: keep the subject sharp, kind: 'person'
+  // or 'object' (an outline)}. key names the photo and its maps. view: draw
+  // the depth map instead (near warm, far cool, the in-focus band green).
   function lensData(d,W,H,maps,L,info,key,view){
     const n=W*H, lin=srgbToLin();
-    const P=lensPrepare(d,W,H,maps,L,info,key);
-    const D=P.D, M=P.M, levels=P.levels, T=P.T;
-    const smax=W*0.016*Math.max(0,Math.min(1,L.amount/100));
     const fd=info.fd==null?0.6:info.fd, protect=!!info.protect, band=lensBand(L);
+    const A=lensPrepareA(d,W,H,maps,key);
+    const keyB=key+'|'+fd.toFixed(4)+'|'+(protect?1:0)+'|'+(info.kind||'')+'|'+(L.range==null?30:L.range);
+    const B=lensPrepareB(A,W,H,maps,L,info,keyB);
+    const D=B.D, M=B.M, C=B.C;
     if(view){
       for(let i=0,p=0;p<n;i+=4,p++){
         const z=D[p], c=lensCoc(z,fd,L,band);
@@ -5001,52 +5302,52 @@ document.getElementById('photo-file-input').addEventListener('change',function()
       }
       return;
     }
+    const smax=W*LENS_MAX*Math.max(0,Math.min(1,L.amount/100));
     if(smax<0.3)return;
-    const S=fbuf(33,n), hw=band.hw, tz=band.tz;
-    for(let i=0,p=0;p<n;i+=4,p++){
-      let e=D[p]-fd; if(e<0)e=-e; e-=hw;
-      let s=0;
-      if(e>0){const c=e>=tz?1:e/tz; s=smax*c*c*(3-2*c);}
-      const rb=(maps[i+2]-128)/127;
-      if(rb<-0.02)s*=1+rb; else if(rb>0.02)s+=(smax-s)*rb;
-      S[p]=s;
-    }
-    const sharpLin=[0,0,0], A=[0,0,0], B=[0,0,0];
-    const out=fbuf(35,n*3);
+    const P=lensPyramids(d,W,H,A,B,L,protect,keyB+'|'+(L.boost==null?30:L.boost)+'|'+(L.shape||'round'));
+    const levels=P.levels, nl=levels.length;
+    const S=fbuf(33,n);
+    for(let p=0;p<n;p++)S[p]=smax*C[p];
+    const Av=[0,0,0], Bv=[0,0,0], out=fbuf(35,n*3);
     for(let y=0;y<H;y++){
       for(let x=0;x<W;x++){
         const p=y*W+x, i=p*4, s=S[p];
-        sharpLin[0]=lin[d[i]]; sharpLin[1]=lin[d[i+1]]; sharpLin[2]=lin[d[i+2]];
-        let r=sharpLin[0], g=sharpLin[1], b=sharpLin[2];
+        let r=lin[d[i]], g=lin[d[i+1]], b=lin[d[i+2]];
         if(s>=0.35){
-          let k=s<=1.5?1:Math.min(levels.length,2+Math.floor(Math.log2(s/1.5)*0.92));
-          while(k<levels.length&&LENS_SIGMA[k]<s)k++;
-          while(k>1&&LENS_SIGMA[k-1]>=s)k--;
-          // levels[k-1] has sigma LENS_SIGMA[k]; the one below is k-1 (0 = sharp)
-          const lo=k-1, sLo=LENS_SIGMA[lo], sHi=LENS_SIGMA[k];
-          let t=(s-sLo)/(sHi-sLo); if(t>1)t=1;
-          let ar,ag,ab;
-          if(lo===0){ar=r;ag=g;ab=b;}
-          else{
-            const wa=lensSample(levels[lo-1],x,y,A);
-            if(wa>1e-4){ar=A[0]/wa;ag=A[1]/wa;ab=A[2]/wa;}else{ar=r;ag=g;ab=b;}
-          }
-          const wb=lensSample(levels[Math.min(k,levels.length)-1],x,y,B);
-          let br,bg,bb;
-          if(wb>1e-4){br=B[0]/wb;bg=B[1]/wb;bb=B[2]/wb;}else{br=ar;bg=ag;bb=ab;}
+          // levels[k-1] has radius LENS_R[k]; the one below is k-1 (0 = sharp)
+          let k=1; while(k<nl&&LENS_R[k]<s)k++;
+          const lo=k-1;
+          let t=(s-LENS_R[lo])/(LENS_R[k]-LENS_R[lo]); if(t>1)t=1;
+          let ar=r, ag=g, ab=b;
+          if(lo>0){const wa=lensSample(levels[lo-1],x,y,Av);if(wa>1e-4){ar=Av[0]/wa;ag=Av[1]/wa;ab=Av[2]/wa;}}
+          let br=ar, bg=ag, bb=ab;
+          const wb=lensSample(levels[k-1],x,y,Bv);
+          if(wb>1e-4){br=Bv[0]/wb;bg=Bv[1]/wb;bb=Bv[2]/wb;}
+          const sr=r, sg=g, sb=b;
           r=ar+(br-ar)*t; g=ag+(bg-ag)*t; b=ab+(bb-ab)*t;
-          if(protect){const m=M[p];r+=(sharpLin[0]-r)*m;g+=(sharpLin[1]-g)*m;b+=(sharpLin[2]-b)*m;}
+          if(protect){const m=M[p];r+=(sr-r)*m;g+=(sg-g)*m;b+=(sb-b)*m;}
         }
         out[p*3]=r; out[p*3+1]=g; out[p*3+2]=b;
       }
     }
+    lensNearField(d,W,H,A,L,D,C,M,S,fd+band.hw,protect,out);
     // Round or bubble bokeh: the brightest points in the blurred area become
-    // discs the size of their blur, as an aperture draws them
+    // crisp discs the size of their blur, as an aperture draws them
     const shape=L.shape||'round', hb=(L.boost==null?30:L.boost)/100;
-    if(shape!=='soft'&&hb>0&&T)lensSprites(d,W,H,S,M,T,out,shape,hb,protect,lin);
-    for(let i=0,p=0;p<n;i+=4,p++){
-      if(S[p]<0.35)continue;
-      d[i]=linToSrgb(out[p*3]); d[i+1]=linToSrgb(out[p*3+1]); d[i+2]=linToSrgb(out[p*3+2]);
+    if(shape!=='soft'&&hb>0)lensSprites(d,W,H,S,M,A.T,out,shape,hb,protect,lin);
+    // the photo's grain, back where the blur smoothed it away
+    const gs=Math.min(4,A.grain||0);
+    for(let y=0,p=0;y<H;y++)for(let x=0;x<W;x++,p++){
+      const s=S[p];
+      if(s<0.35)continue;
+      const i=p*4;
+      let r=linToSrgb(out[p*3]), g=linToSrgb(out[p*3+1]), b=linToSrgb(out[p*3+2]);
+      if(gs>0.3){
+        let k=(s-0.35)/2.5; if(k>1)k=1;
+        if(protect)k*=1-M[p];
+        const z=grainN(x,y)*gs*k; r+=z; g+=z; b+=z;
+      }
+      d[i]=r; d[i+1]=g; d[i+2]=b;
     }
   }
 
@@ -5058,7 +5359,7 @@ document.getElementById('photo-file-input').addEventListener('change',function()
       const p=y*W+x, i=p*4, Yv=0.2126*d[i]+0.7152*d[i+1]+0.0722*d[i+2];
       const q=((y/B)|0)*bw+((x/B)|0);
       sumY[q]+=Yv; cnt[q]++;
-      if(S[p]<2.5||(protect&&M[p]>0.3)||Yv<205||T[p]<30)continue;
+      if(S[p]<4||(protect&&M[p]>0.3)||Yv<205||T[p]<30)continue;
       if(Yv>bestY[q]){bestY[q]=Yv;bestP[q]=p;}
     }
     const cands=[];
@@ -5076,21 +5377,26 @@ document.getElementById('photo-file-input').addEventListener('change',function()
       if(peak&&na&&v-around/na>28)cands.push(q);
     }
     cands.sort((a,b)=>bestY[b]-bestY[a]);
-    const N=Math.min(cands.length,500);
+    const N=Math.min(cands.length,500), cx=W/2, cy=H/2, hd=Math.hypot(cx,cy);
     for(let c=0;c<N;c++){
       const p=bestP[cands[c]], x0=p%W, y0=(p/W)|0, i=p*4;
-      const rho=Math.max(2,1.9*S[p]);
+      const rho=Math.max(2,S[p]);
       const ex=Math.min(1,(bestY[cands[c]]-205)/50);
       const amp=hb*1.1*ex*Math.min(1,64/(rho*rho));
       if(amp<0.002)continue;
       const cr=lin[d[i]], cg=lin[d[i+1]], cb=lin[d[i+2]];
+      // towards the corners the lens barrel clips each disc into a cat's
+      // eye: two discs, pulled apart along the line to the centre, overlap
+      const vx=(cx-x0)/hd, vy=(cy-y0)/hd, vr=Math.hypot(vx,vy);
+      const sh=0.375*Math.pow(vr,1.5)*rho, ux=vr>1e-6?vx/vr:0, uy=vr>1e-6?vy/vr:0;
+      const ax=x0-ux*sh, ay=y0-uy*sh, bx=x0+ux*sh, by=y0+uy*sh;
       const R=Math.ceil(rho+1);
       for(let y=Math.max(0,y0-R);y<=Math.min(H-1,y0+R);y++){
         for(let x=Math.max(0,x0-R);x<=Math.min(W-1,x0+R);x++){
-          const r=Math.hypot(x-x0,y-y0);
-          if(r>rho+1)continue;
-          let a=r<=rho-1?1:(rho+1-r)/2;
-          if(shape==='bubble'){const u=r/rho;a*=0.5+0.5*u*u*u*u*u*u;}
+          const ra=Math.hypot(x-ax,y-ay), rb=Math.hypot(x-bx,y-by);
+          if(ra>rho+1||rb>rho+1)continue;
+          let a=(ra<=rho-1?1:(rho+1-ra)/2)*(rb<=rho-1?1:(rho+1-rb)/2);
+          if(shape==='bubble'){const u=Math.min(1,Math.max(ra,rb)/rho);a*=0.5+0.5*u*u*u*u*u*u;}
           const q=y*W+x;
           if(protect&&M[q]>0.5)continue;
           const k=amp*a;
@@ -6648,18 +6954,23 @@ document.getElementById('photo-file-input').addEventListener('change',function()
   function splitHit(f,isTouch){return splitView&&!peeking&&Math.abs(f.x-splitX*dispW)<=(isTouch?26:10);}
 
   // ══ AI: DEPTH AND SUBJECT, ON THE DEVICE ═════
-  // Two small models run in the browser with ONNX Runtime (WebAssembly):
+  // Small models run in the browser with ONNX Runtime (WebAssembly):
   //   Depth Anything V2 Small (Apache-2.0) — how near each pixel is
-  //   MODNet (Apache-2.0)                  — the person, down to their hair
-  // They download the first time someone asks for Lens blur and are then
-  // kept in the browser's cache. The photo never leaves the device.
+  //   MODNet (Apache-2.0)                  — people, down to their hair
+  //   SlimSAM (Apache-2.0)                 — the outline of anything you tap
+  // They download the first time they're needed and are then kept in the
+  // browser's cache. They run in a background worker, so the editor stays
+  // responsive while they work. The photo never leaves the device.
   const AI_ORT_BASE='https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/';
+  const AI_HF='https://huggingface.co/';
   const AI_MODELS={
-    subject:{url:'https://huggingface.co/Xenova/modnet/resolve/main/onnx/model_quantized.onnx',mb:6.6},
-    depth:{url:'https://huggingface.co/onnx-community/depth-anything-v2-small/resolve/main/onnx/model_quantized.onnx',mb:27.3},
+    subject:{url:AI_HF+'Xenova/modnet/resolve/main/onnx/model_quantized.onnx',mb:6.3},
+    depth:{url:AI_HF+'onnx-community/depth-anything-v2-small/resolve/main/onnx/model_quantized.onnx',mb:26},
+    samEnc:{url:AI_HF+'Xenova/slimsam-77-uniform/resolve/main/onnx/vision_encoder_quantized.onnx',mb:8.5},
+    samDec:{url:AI_HF+'Xenova/slimsam-77-uniform/resolve/main/onnx/prompt_encoder_mask_decoder_quantized.onnx',mb:4.7},
   };
   const AI_CACHE='ttl-ai-models-v1';
-  const ai={ort:null,sess:{},loading:null,stage:'',tries:0};
+  const ai={ort:null,local:{},sess:{},loadP:{},engineP:null,worker:null,wait:new Map(),seq:0,pq:null,stage:'',tries:0};
 
   async function aiFetch(url,onBytes){
     let cache=null;
@@ -6690,38 +7001,139 @@ document.getElementById('photo-file-input').addEventListener('change',function()
     return buf;
   }
 
-  function aiLoad(onProgress){
-    if(ai.loading)return ai.loading;
-    ai.loading=(async()=>{
-      onProgress({text:'Loading the AI engine\u2026',frac:0.02});
-      ai.stage='engine';
+  // The worker holds ONNX Runtime and the loaded models, and does one job
+  // at a time. Tensors cross as {type, data, dims}.
+  const AI_WORKER_SRC=`let ort=null,chain=Promise.resolve();const S={};
+async function handle(m){try{
+ if(m.op==='init'){ort=await import(m.base+'ort.wasm.min.mjs');ort.env.wasm.wasmPaths=m.base;ort.env.wasm.numThreads=1;self.postMessage({id:m.id,ok:true});}
+ else if(m.op==='load'){const s=await ort.InferenceSession.create(new Uint8Array(m.buf),{executionProviders:['wasm'],graphOptimizationLevel:'all'});S[m.key]=s;self.postMessage({id:m.id,ok:true,inputs:s.inputNames,outputs:s.outputNames});}
+ else if(m.op==='run'){const f={};for(const k in m.feeds){const t=m.feeds[k];f[k]=new ort.Tensor(t.type,t.data,t.dims);}
+  const r=await S[m.key].run(f),out={},tr=[];
+  for(const k in r){const d=r[k].data.slice();out[k]={data:d,dims:r[k].dims};tr.push(d.buffer);}
+  self.postMessage({id:m.id,ok:true,out},tr);}
+}catch(err){self.postMessage({id:m.id,ok:false,err:String(err&&err.message||err)});}}
+self.onmessage=e=>{chain=chain.then(()=>handle(e.data));};`;
+  function aiCall(msg,transfer){
+    return new Promise((res,rej)=>{
+      const id=++ai.seq;
+      ai.wait.set(id,{res,rej});
+      try{ai.worker.postMessage(Object.assign({id},msg),transfer||[]);}
+      catch(e){ai.wait.delete(id);rej(e);}
+    });
+  }
+  function aiWorkerStart(){
+    return new Promise((res,rej)=>{
+      let w;
+      try{w=new Worker(URL.createObjectURL(new Blob([AI_WORKER_SRC],{type:'text/javascript'})),{type:'module'});}
+      catch(e){rej(e);return;}
+      ai.worker=w;
+      w.onmessage=e=>{
+        const m=e.data, p=ai.wait.get(m.id);
+        if(!p)return;
+        ai.wait.delete(m.id);
+        if(m.ok)p.res(m); else p.rej(new Error(m.err));
+      };
+      // a worker that can't start, or stops: what it held is gone
+      w.onerror=e=>{
+        if(e&&e.preventDefault)e.preventDefault();
+        const err=new Error((e&&e.message)||'The AI worker stopped');
+        ai.wait.forEach(p=>p.rej(err)); ai.wait.clear();
+        if(ai.worker===w){ai.worker=null;ai.engineP=null;ai.sess={};ai.loadP={};}
+        try{w.terminate();}catch(_){}
+        rej(err);
+      };
+      const timer=setTimeout(()=>rej(new Error('The AI worker didn\u2019t start')),30000);
+      aiCall({op:'init',base:AI_ORT_BASE}).then(()=>{clearTimeout(timer);res();},e=>{clearTimeout(timer);rej(e);});
+    });
+  }
+  // The engine: the worker, or the page itself where a browser can't run one
+  function aiEngine(){
+    if(ai.engineP)return ai.engineP;
+    ai.engineP=(async()=>{
+      if(typeof Worker!=='undefined'){
+        try{await aiWorkerStart();return;}
+        catch(e){
+          console.warn('AI worker unavailable, running on the page:',e);
+          if(ai.worker){try{ai.worker.terminate();}catch(_){}ai.worker=null;}
+          ai.wait.forEach(p=>p.rej(e)); ai.wait.clear();
+        }
+      }
       // a failed import is remembered by the browser, so a retry asks again
       const ort=ai.ort||await import(AI_ORT_BASE+'ort.wasm.min.mjs'+(ai.tries++?'?retry='+ai.tries:''));
       ort.env.wasm.wasmPaths=AI_ORT_BASE;
       ort.env.wasm.numThreads=1;      // a plain static site can't use threads
       ai.ort=ort;
-      const total=AI_MODELS.subject.mb+AI_MODELS.depth.mb;
+    })();
+    ai.engineP.catch(()=>{ai.engineP=null;});
+    return ai.engineP;
+  }
+  async function aiSession(k,buf){
+    if(ai.worker){
+      const r=await aiCall({op:'load',key:k,buf},[buf]);
+      return {inputs:r.inputs,outputs:r.outputs};
+    }
+    if(!ai.ort)throw new Error('The AI engine stopped');
+    const s=await ai.ort.InferenceSession.create(buf,{executionProviders:['wasm'],graphOptimizationLevel:'all'});
+    ai.local[k]=s;
+    return {inputs:s.inputNames,outputs:s.outputNames};
+  }
+  // Run a model. feeds: {name: {type, data, dims}}; so is what comes back.
+  // transfer: buffers the worker may take over (the caller is done with them)
+  function aiRun(k,feeds,transfer){
+    if(ai.worker)return aiCall({op:'run',key:k,feeds},transfer).then(r=>r.out);
+    const job=(ai.pq||Promise.resolve()).then(async()=>{
+      const ort=ai.ort, s=ai.local[k];
+      if(!ort||!s)throw new Error('The AI engine stopped');
+      const f={};
+      for(const n in feeds){const t=feeds[n];f[n]=new ort.Tensor(t.type,t.data,t.dims);}
+      const r=await s.run(f), out={};
+      for(const n in r)out[n]={data:r[n].data,dims:r[n].dims};
+      return out;
+    });
+    ai.pq=job.catch(()=>{});
+    return job;
+  }
+
+  // Get the given models ready: the engine first, then each model,
+  // downloaded unless this device has it already. Errors carry the stage
+  // they happened in: engine, download or prepare.
+  function aiLoad(onProgress,keys,what){
+    const prog=onProgress||(()=>{}), label=what||'AI models';
+    keys=keys||['subject','depth'];
+    return (async()=>{
+      prog({text:'Loading the AI engine\u2026',frac:0.02});
+      ai.stage='engine';
+      try{await aiEngine();}catch(e){e.stage='engine';throw e;}
+      const need=keys.filter(k=>!ai.sess[k]);
+      const total=need.reduce((t,k)=>t+AI_MODELS[k].mb,0)||1;
       let before=0;
-      for(const k of ['subject','depth']){
+      for(const k of need){
         const m=AI_MODELS[k];
-        if(ai.sess[k]){before+=m.mb;continue;}
-        ai.stage='download';
-        onProgress({text:'Downloading AI models\u2026',frac:Math.min(0.9,0.05+0.85*before/total)});
-        const buf=await aiFetch(m.url,(got,tot,cached)=>{
-          const mb=before+got/1048576;
-          onProgress({text:cached?'Loading saved AI models\u2026':'Downloading AI models \u2014 '+Math.min(total,mb).toFixed(0)+' of '+total.toFixed(0)+' MB',
+        if(!ai.loadP[k]){
+          const at=before;
+          const lp=(async()=>{
+            ai.stage='download';
+            let buf;
+            try{
+              buf=await aiFetch(m.url,(got,tot,cached)=>{
+                const mb=at+got/1048576;
+                prog({text:cached?'Loading saved '+label+'\u2026':'Downloading '+label+' \u2014 '+Math.min(total,mb).toFixed(0)+' of '+total.toFixed(0)+' MB',
                       frac:Math.min(0.9,0.05+0.85*mb/total)});
-        });
-        before+=buf.byteLength/1048576;
-        onProgress({text:'Getting the AI ready\u2026',frac:Math.min(0.95,0.05+0.85*before/total)});
-        ai.stage='prepare';
-        ai.sess[k]=await ort.InferenceSession.create(buf,{executionProviders:['wasm'],graphOptimizationLevel:'all'});
+              });
+            }catch(e){e.stage='download';throw e;}
+            prog({text:'Getting the AI ready\u2026',frac:Math.min(0.95,0.05+0.85*(at+m.mb)/total)});
+            ai.stage='prepare';
+            try{ai.sess[k]=await aiSession(k,buf);}catch(e){e.stage='prepare';throw e;}
+          })();
+          ai.loadP[k]=lp;
+          lp.catch(()=>{if(ai.loadP[k]===lp)delete ai.loadP[k];});
+        }
+        await ai.loadP[k];
+        before+=m.mb;
       }
       ai.stage='analyse';
       return ai;
     })();
-    ai.loading.catch(()=>{ai.loading=null;});
-    return ai.loading;
   }
 
   function aiDims(W,H,target,mult,byShort,maxLong){
@@ -6741,9 +7153,15 @@ document.getElementById('photo-file-input').addEventListener('change',function()
     }
     return t;
   }
-  function aiOut(res,sess){
-    const t=res[sess.outputNames[0]], dm=t.dims;
+  // a model's first output as an image-shaped map
+  function aiOut(res,meta){
+    const t=res[meta.outputs[0]], dm=t.dims;
     return {data:t.data,w:dm[dm.length-1],h:dm[dm.length-2]};
+  }
+  // an image-shaped model input, run, first output back
+  async function aiRunImage(k,img,w,h,mean,std){
+    const meta=ai.sess[k], t=aiTensor(img,w,h,mean,std);
+    return aiOut(await aiRun(k,{[meta.inputs[0]]:{type:'float32',data:t,dims:[1,3,h,w]}},[t.buffer]),meta);
   }
   const nextPaint=()=>new Promise(r=>requestAnimationFrame(()=>setTimeout(r,30)));
 
@@ -6758,17 +7176,16 @@ document.getElementById('photo-file-input').addEventListener('change',function()
     return og.getImageData(0,0,mw,mh).data;
   }
 
-  // Both models on one photo (the original, so the maps stay in its own
-  // coordinates). Results live on the photo's queue item, never in edits.
+  // Depth and the person matte for one photo (the original, so the maps
+  // stay in its own coordinates). Results live on the photo's queue item,
+  // never in edits.
   async function aiAnalyse(item,onProgress){
-    const {ort,sess}=ai, img=item.img;
+    const img=item.img;
     const W=img.naturalWidth||img.width, H=img.naturalHeight||img.height;
     onProgress({text:'Finding what\u2019s near and far\u2026',frac:0.3});
     await nextPaint();
     const [dw,dh]=aiDims(W,H,COARSE?392:518,14,false);
-    const dres=await sess.depth.run({[sess.depth.inputNames[0]]:
-      new ort.Tensor('float32',aiTensor(img,dw,dh,[0.485,0.456,0.406],[0.229,0.224,0.225]),[1,3,dh,dw])});
-    const dep=aiOut(dres,sess.depth);
+    const dep=await aiRunImage('depth',img,dw,dh,[0.485,0.456,0.406],[0.229,0.224,0.225]);
     // relative inverse depth, any scale: spread its middle 98% over 0..1
     const smp=[]; const step=Math.max(1,Math.floor(dep.data.length/20000));
     for(let i=0;i<dep.data.length;i+=step)smp.push(dep.data[i]);
@@ -6777,9 +7194,7 @@ document.getElementById('photo-file-input').addEventListener('change',function()
     onProgress({text:'Finding the subject\u2026',frac:0.75});
     await nextPaint();
     const [sw,sh]=aiDims(W,H,512,32,true,768);
-    const sres=await sess.subject.run({[sess.subject.inputNames[0]]:
-      new ort.Tensor('float32',aiTensor(img,sw,sh,[0.5,0.5,0.5],[0.5,0.5,0.5]),[1,3,sh,sw])});
-    const mat=aiOut(sres,sess.subject);
+    const mat=await aiRunImage('subject',img,sw,sh,[0.5,0.5,0.5],[0.5,0.5,0.5]);
     // pack: R depth, G subject, B refine (128 = untouched)
     const [mw,mh]=aiDims(W,H,768,1,false);
     const D=mapToBytes(dep.data,dep.w,dep.h,mw,mh,v=>Math.max(0,Math.min(255,(v-lo)/span*255)));
@@ -6797,8 +7212,28 @@ document.getElementById('photo-file-input').addEventListener('change',function()
     const all=[]; for(let p=0;p<mw*mh;p+=7)all.push(depthF[p]); all.sort((a,b)=>a-b);
     const found=subj>mw*mh*0.015&&subj<mw*mh*0.85&&sd.length>0&&
       sd[Math.floor(sd.length/2)]>=all[Math.floor(all.length*0.45)];
+    // With no one in the photo, focus goes to the nearer things in the
+    // middle, and the outline model is shown where a subject most likely
+    // is: the nearest sizeable thing, favouring the middle of the frame. A
+    // scene with nothing standing out, like a landscape, gets no outline
+    const mid=[];
+    for(let y=Math.floor(mh*0.3);y<mh*0.7;y+=2)for(let x=Math.floor(mw*0.3);x<mw*0.7;x+=2)mid.push(depthF[y*mw+x]);
+    mid.sort((a,b)=>a-b);
+    const autoDepth=mid[Math.floor(mid.length*0.8)]||0.6;
+    let auto=null;
+    if(!found){
+      const Ds=new Float32Array(mw*mh), tmp=new Float32Array(mw*mh);
+      boxBlurLuma(depthF,tmp,Ds,mw,mh,Math.max(2,Math.round(Math.max(mw,mh)*0.03)));
+      let best=-1e9, bp=-1;
+      for(let y=Math.floor(mh*0.1);y<mh*0.9;y+=2)for(let x=Math.floor(mw*0.1);x<mw*0.9;x+=2){
+        const dx=x/mw-0.5, dy=y/mh-0.5, s=Ds[y*mw+x]-0.6*(dx*dx+dy*dy);
+        if(s>best){best=s;bp=y*mw+x;}
+      }
+      if(bp>=0&&Ds[bp]-all[Math.floor(all.length*0.5)]>0.12)
+        auto=[((bp%mw)+0.5)/mw,(Math.floor(bp/mw)+0.5)/mh];
+    }
     item._lens={ready:true,ver:'L'+(++devSeq),base,mw,mh,W,H,depthF,matteF,
-      subjectFound:found,subjectDepth:found?sd[Math.floor(sd.length/2)]:null};
+      subjectFound:found,subjectDepth:found?sd[Math.floor(sd.length/2)]:null,autoDepth,auto};
     item._lensMaps=null;
     return item._lens;
   }
@@ -6814,15 +7249,211 @@ document.getElementById('photo-file-input').addEventListener('change',function()
     return item._lensPromise;
   }
 
+  // ── Outlining a subject (SlimSAM) ──
+  // The photo is encoded once, which takes a few seconds; every tap after
+  // that takes a fraction of one. For a point the model offers three
+  // outlines (a part, the thing, the thing and what it touches); the
+  // largest it is fairly sure of, that isn't most of the photo, is the
+  // subject.
+  function samEncode(item){
+    if(item._sam)return Promise.resolve(item._sam);
+    if(item._samP)return item._samP;
+    const job=(async()=>{
+      const img=item.img, W=img.naturalWidth||img.width, H=img.naturalHeight||img.height;
+      const s=1024/Math.max(W,H), nw=Math.max(1,Math.round(W*s)), nh=Math.max(1,Math.round(H*s));
+      const c=newCanvas(nw,nh), g=c.getContext('2d',RF);
+      g.imageSmoothingQuality='high'; g.drawImage(img,0,0,nw,nh);
+      const d=g.getImageData(0,0,nw,nh).data, N=1024*1024, t=new Float32Array(3*N);
+      // normalised as ImageNet; the padding out to a 1024 square stays 0
+      for(let y=0;y<nh;y++)for(let x=0;x<nw;x++){
+        const i=(y*nw+x)*4, q=y*1024+x;
+        t[q]=(d[i]/255-0.485)/0.229; t[N+q]=(d[i+1]/255-0.456)/0.224; t[2*N+q]=(d[i+2]/255-0.406)/0.225;
+      }
+      const r=await aiRun('samEnc',{pixel_values:{type:'float32',data:t,dims:[1,3,1024,1024]}},[t.buffer]);
+      return item._sam={emb:r.image_embeddings,pos:r.image_positional_embeddings,s,W,H};
+    })();
+    item._samP=job;
+    job.then(()=>{item._samP=null;},()=>{item._samP=null;});
+    return job;
+  }
+  function maskMedianDepth(m,dep,n){
+    const v=[];
+    for(let p=0;p<n;p+=2)if(m[p]>0.5)v.push(dep[p]);
+    if(v.length<10)return null;
+    v.sort((a,b)=>a-b);
+    return v[v.length>>1];
+  }
+  // Fill holes the model left inside an outline (the spots on a wing), but
+  // not gaps where the background shows through, which are further away,
+  // nor something nearer that lies across it
+  function maskFillHoles(m,mw,mh,dep,fd){
+    const n=mw*mh, lab=new Uint8Array(n), q=new Int32Array(n);
+    let qt=0;
+    const seed=p=>{if(!lab[p]&&m[p]<=0.5){lab[p]=1;q[qt++]=p;}};
+    const grow=()=>{
+      for(let qh=0;qh<qt;qh++){
+        const p=q[qh], x=p%mw;
+        if(x>0)seed(p-1); if(x<mw-1)seed(p+1); if(p>=mw)seed(p-mw); if(p<n-mw)seed(p+mw);
+      }
+    };
+    // the outside, reached from the edges of the photo
+    for(let x=0;x<mw;x++){seed(x);seed((mh-1)*mw+x);}
+    for(let y=0;y<mh;y++){seed(y*mw);seed(y*mw+mw-1);}
+    grow();
+    // anything else outside the outline is enclosed by it
+    for(let s=0;s<n;s++){
+      if(lab[s]||m[s]>0.5)continue;
+      qt=0; seed(s); grow();
+      let sum=0;
+      for(let j=0;j<qt;j++)sum+=dep[q[j]];
+      const z=sum/qt;
+      if(z>=fd-0.08&&z<=fd+0.12)for(let j=0;j<qt;j++)m[q[j]]=1;
+    }
+  }
+  // The decoder's masks for some points (label 1: part of it, 0: not), on
+  // the maps' grid, with their scores and areas
+  async function samDecode(A,S,pts,lbl){
+    const r=await aiRun('samDec',{
+      input_points:{type:'float32',data:new Float32Array(pts.map((c,i)=>c*(i&1?S.H:S.W)*S.s)),dims:[1,1,lbl.length,2]},
+      input_labels:{type:'int64',data:BigInt64Array.from(lbl,BigInt),dims:[1,1,lbl.length]},
+      image_embeddings:{type:'float32',data:S.emb.data,dims:S.emb.dims},
+      image_positional_embeddings:{type:'float32',data:S.pos.data,dims:S.pos.dims}});
+    const sc=r.iou_scores.data, pm=r.pred_masks.data, dm=r.pred_masks.dims;
+    const G=dm[dm.length-1], GH=dm[dm.length-2], f=1024/G, {mw,mh}=A, n=mw*mh;
+    // the masks are logits on a grid over the padded 1024 square
+    const gxs=new Float32Array(mw), gys=new Float32Array(mh);
+    for(let x=0;x<mw;x++){const g=((x+0.5)/mw*S.W*S.s)/f-0.5;gxs[x]=g<0?0:g>G-1?G-1:g;}
+    for(let y=0;y<mh;y++){const g=((y+0.5)/mh*S.H*S.s)/f-0.5;gys[y]=g<0?0:g>GH-1?GH-1:g;}
+    const cands=[];
+    for(let k=0;k<sc.length;k++){
+      const off=k*G*GH, m=new Float32Array(n);
+      let area=0;
+      for(let y=0;y<mh;y++){
+        const gy=gys[y], y0=gy|0, y1=y0<GH-1?y0+1:y0, fy=gy-y0, r0=off+y0*G, r1=off+y1*G;
+        for(let x=0;x<mw;x++){
+          const gx=gxs[x], x0=gx|0, x1=x0<G-1?x0+1:x0, fx=gx-x0;
+          const l=(pm[r0+x0]*(1-fx)+pm[r0+x1]*fx)*(1-fy)+(pm[r1+x0]*(1-fx)+pm[r1+x1]*fx)*fy;
+          // the logits aren't a matte: where the model is unsure (a stem
+          // across a wing) they sit a little below 0, so take them crisply
+          const val=1/(1+Math.exp(-3*l));
+          m[y*mw+x]=val; if(val>0.5)area++;
+        }
+      }
+      cands.push({score:sc[k],area:area/n,m});
+    }
+    return cands;
+  }
+  // The outline at (u,v), as {mask: bytes on the maps' grid, depth, ...}, or
+  // null when nothing there looks like a subject. auto: no one tapped, so
+  // be stricter: it must stand in front of what's around it
+  async function samOutline(item,u,v,auto){
+    const A=item._lens, S=await samEncode(item), {mw,mh}=A, n=mw*mh;
+    // of the masks offered, the largest the model is sure of: one point is
+    // ambiguous (a spot, the wing, the butterfly) and the whole is wanted
+    const pick=cands=>{
+      const ok=cands.filter(c=>c.score>=(auto?0.8:0.7)&&c.area>=0.0008&&c.area<=(auto?0.4:0.6));
+      ok.sort((a,b)=>b.area-a.area);
+      return ok[0]||null;
+    };
+    let best=pick(await samDecode(A,S,[u,v],[1]));
+    if(!best)return null;
+    // Something nearer lying across the subject (a stem over a wing) is
+    // sometimes taken in with it. Then ask again, with a point on that
+    // marked as not part of it, so it blurs as the near thing it is
+    {
+      const m=best.m, dv=[];
+      for(let p=0;p<n;p+=2)if(m[p]>0.5)dv.push(A.depthF[p]);
+      if(dv.length<10)return null;
+      dv.sort((a,b)=>a-b);
+      const zc=dv[Math.floor(dv.length*0.75)]+0.1;
+      let cnt=0, bp=-1, be=0;
+      for(let p=0;p<n;p++)if(m[p]>0.5){const e=A.depthF[p]-zc;if(e>0){cnt++;if(e>be){be=e;bp=p;}}}
+      if(bp>=0&&cnt>=Math.max(30,best.area*n*0.01)){
+        const again=pick(await samDecode(A,S,[u,v,(bp%mw+0.5)/mw,((bp/mw|0)+0.5)/mh],[1,0]));
+        if(again&&again.area>=best.area*0.5)best=again;
+      }
+    }
+    const m=best.m;
+    const med=maskMedianDepth(m,A.depthF,n);
+    if(med==null)return null;
+    maskFillHoles(m,mw,mh,A.depthF,med);
+    const dv=[];
+    for(let p=0;p<n;p+=2)if(m[p]>0.5)dv.push(A.depthF[p]);
+    dv.sort((a,b)=>a-b);
+    const depth=dv[dv.length>>1];
+    // a surface running away from the camera (the ground, a wall) is
+    // focused by depth instead, so it still softens with distance
+    if(dv[Math.floor(dv.length*0.9)]-dv[Math.floor(dv.length*0.1)]>0.35)return null;
+    if(auto){
+      const bin=new Float32Array(n), grown=new Float32Array(n);
+      for(let p=0;p<n;p++)bin[p]=m[p]>0.5?1:0;
+      morph(bin,grown,mw,mh,Math.max(3,Math.round(Math.max(mw,mh)*0.04)),true);
+      const rv=[];
+      for(let p=0;p<n;p+=2)if(grown[p]>0&&!bin[p])rv.push(A.depthF[p]);
+      if(rv.length<10)return null;
+      rv.sort((a,b)=>a-b);
+      if(depth<rv[rv.length>>1]+0.06)return null;
+    }
+    const mask=new Uint8Array(n);
+    for(let p=0;p<n;p++)mask[p]=Math.round(m[p]*255);
+    return {mask,depth,area:best.area,score:best.score};
+  }
+  let lensOutlineText='';
+  async function lensOutlineRun(item,focus,auto){
+    const say=t=>{lensOutlineText=t;if(queue[queueIdx]===item)syncLensUI();};
+    const what=auto?'Outlining the subject\u2026':'Outlining what you tapped\u2026';
+    say(what);
+    await aiLoad(p=>{if(/^Downloading/.test(p.text))say(p.text);},['samEnc','samDec'],'the outlining model');
+    say(what);
+    return samOutline(item,focus[0],focus[1],auto);
+  }
+  function lensObjKey(f,auto){return (auto?'a':'t')+f[0].toFixed(4)+','+f[1].toFixed(4);}
+  // The outline at a focus point: worked out once, started the first time
+  // it's asked for. e.obj stays null while it's being worked out, and when
+  // nothing there looks like a subject (focus then goes by depth alone).
+  function lensObjFor(item,focus,auto){
+    const map=item._lensObj||(item._lensObj=new Map()), key=lensObjKey(focus,auto);
+    let e=map.get(key);
+    if(!e){
+      e={key,obj:null,done:false,failed:false,p:null};
+      map.set(key,e);
+      e.p=lensOutlineRun(item,focus,auto)
+        .then(o=>{e.obj=o;},err=>{e.failed=true;console.warn('Lens blur outline:',err);})
+        .then(()=>{e.done=true;e.p=null;if(queue[queueIdx]===item){syncLensUI();scheduleDraw();}});
+    }
+    return e;
+  }
+  // the outline the current focus depends on, if any
+  function lensObjCurrent(item,L){
+    const A=item._lens, map=item._lensObj;
+    if(!map)return null;
+    if(L.focus){
+      if(A.subjectFound&&lensSampleMap(A.matteF,A,L.focus[0],L.focus[1])>0.5)return null;
+      return map.get(lensObjKey(L.focus,false))||null;
+    }
+    if(!A.subjectFound&&A.auto)return map.get(lensObjKey(A.auto,true))||null;
+    return null;
+  }
+  // resolves once the outline this edit needs is done (an export waits)
+  function lensObjSettled(item,L){
+    if(!item||!L||!L.on||!(item._lens&&item._lens.ready))return Promise.resolve();
+    lensInfo(item,L);
+    const ps=[];
+    if(item._lensObj)item._lensObj.forEach(e=>{if(e.p)ps.push(e.p);});
+    return Promise.all(ps);
+  }
+
   // ── Lens maps for the current edit ──
-  // Refine strokes are painted into the B channel; with perspective on, the
-  // maps go through the same warp as the photo.
-  function lensMapsFor(item,L,orient){
-    const A=item._lens;
+  // An outlined subject stands in for the person matte. Refine strokes are
+  // painted into the B channel; with perspective on, the maps go through
+  // the same warp as the photo.
+  function lensMapsFor(item,L,orient,info){
+    const A=item._lens, obj=info&&info.obj;
     const gs=geoSig(edits,orient);
-    const key=A.ver+'|'+gs+'|'+JSON.stringify(L.strokes||[]);
+    const key=A.ver+'|'+gs+'|'+(obj?info.objKey:'')+'|'+JSON.stringify(L.strokes||[]);
     if(item._lensMaps&&item._lensMaps.key===key)return item._lensMaps;
     const {mw,mh,W,H}=A, data=new Uint8ClampedArray(A.base);
+    if(obj){const m=obj.mask;for(let p=0;p<mw*mh;p++)data[p*4+1]=m[p];}
     (L.strokes||[]).forEach(st=>{
       const pts=st.pts.map(q=>[q[0]*mw,q[1]*mh]);
       const r=Math.max(1,st.size*Math.min(W,H)*(mw/W));
@@ -6858,23 +7489,30 @@ document.getElementById('photo-file-input').addEventListener('change',function()
     vals.sort((a,b)=>a-b);
     return vals[12];
   }
-  // Where focus sits, and whether the person is kept crisp
+  // Where focus sits, which subject is kept crisp (kind: 'person',
+  // 'object' for an outline, or null), and its outline. A tap on the
+  // person uses MODNet's matte, which follows hair; anywhere else the
+  // outline model draws round what was tapped.
   function lensInfo(item,L){
-    const A=item._lens;
+    const A=item._lens, band=lensBand(L), keep=L.protect!==false;
     let fd, onSubject=false;
     if(L.focus){
+      onSubject=A.subjectFound&&lensSampleMap(A.matteF,A,L.focus[0],L.focus[1])>0.5;
+      if(!onSubject){
+        const e=lensObjFor(item,L.focus,false);
+        if(e.obj)return {fd:e.obj.depth,protect:keep,kind:'object',obj:e.obj,objKey:e.key};
+      }
       fd=lensSampleMap(A.depthF,A,L.focus[0],L.focus[1]);
-      onSubject=lensSampleMap(A.matteF,A,L.focus[0],L.focus[1])>0.5;
     }else if(A.subjectFound){fd=A.subjectDepth;onSubject=true;}
     else{
-      // nothing recognised: focus on the nearer things in the middle
-      const v=[];
-      for(let y=Math.floor(A.mh*0.3);y<A.mh*0.7;y+=2)for(let x=Math.floor(A.mw*0.3);x<A.mw*0.7;x+=2)v.push(A.depthF[y*A.mw+x]);
-      v.sort((a,b)=>a-b); fd=v[Math.floor(v.length*0.8)]||0.6;
+      if(A.auto){
+        const e=lensObjFor(item,A.auto,true);
+        if(e.obj)return {fd:e.obj.depth,protect:keep,kind:'object',obj:e.obj,objKey:e.key};
+      }
+      fd=A.autoDepth!=null?A.autoDepth:0.6;
     }
-    const band=lensBand(L);
     const inFocus=A.subjectFound&&(onSubject||Math.abs(A.subjectDepth-fd)<band.hw+0.06);
-    return {fd,protect:L.protect!==false&&inFocus};
+    return {fd,protect:keep&&inFocus,kind:inFocus?'person':null};
   }
 
   // ── Lens blur UI ──
@@ -6883,11 +7521,11 @@ document.getElementById('photo-file-input').addEventListener('change',function()
   function lensBodyHTML(){
     return `<div class="lens-wrap">
       <div class="lens-intro" id="lens-intro">
-        <p class="lens-lead">Blur the background like a wide-aperture lens. AI on your device works out what\u2019s near and far and finds the person, so they stay sharp.</p>
+        <p class="lens-lead">Blur the background like a wide-aperture lens. AI on your device works out what\u2019s near and far and outlines your subject \u2014 a person, a flower, anything you tap \u2014 so it stays crisp.</p>
         <button type="button" class="lens-go" id="lens-go" onclick="feLensStart()">
           <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="10" cy="10" r="7"/><circle cx="10" cy="10" r="2.6"/><path d="M10 1.5v2M10 16.5v2M1.5 10h2M16.5 10h2"/></svg>
           <span id="lens-go-text">Blur background</span></button>
-        <p class="lens-small" id="lens-small">The first time, this downloads about 38 MB (the AI models and the engine that runs them); after that they\u2019re saved on this device. Your photo is never uploaded.</p>
+        <p class="lens-small" id="lens-small">The first time, this downloads about 38 MB (the AI models and the engine that runs them), and about 13 MB more to outline subjects other than people; after that they\u2019re saved on this device. Your photo is never uploaded.</p>
       </div>
       <div class="lens-progress" id="lens-progress" hidden>
         <div class="lens-bar"><span id="lens-bar-fill"></span></div>
@@ -6906,12 +7544,12 @@ document.getElementById('photo-file-input').addEventListener('change',function()
         </div>
         <div class="lens-row">
           <span class="lens-label">Focus</span>
-          <button type="button" class="fe-reset-btn" id="ln-focus" onclick="feLensMode('focus')" title="Then tap what should be sharp">Pick focus</button>
+          <button type="button" class="fe-reset-btn" id="ln-focus" onclick="feLensMode('focus')" title="Then tap what should be sharp: the AI outlines it">Pick focus</button>
           <button type="button" class="fe-reset-btn" id="ln-view" onclick="feLensView()" title="See the AI\u2019s depth map: warm is near, cool is far, green is sharp">Show depth</button>
         </div>
         <div class="lens-row">
-          <span class="lens-label">Person</span>
-          <button type="button" class="fe-reset-btn" id="ln-protect" onclick="feLensProtect()" title="Keep the person crisp, even their hair" aria-pressed="true">Keep sharp</button>
+          <span class="lens-label">Subject</span>
+          <button type="button" class="fe-reset-btn" id="ln-protect" onclick="feLensProtect()" title="Keep the subject crisp to its edges, even a person\u2019s hair" aria-pressed="true">Keep sharp</button>
         </div>
         <div class="lens-row">
           <span class="lens-label">Refine</span>
@@ -6960,17 +7598,25 @@ document.getElementById('photo-file-input').addEventListener('change',function()
     tog('ln-view',lensView); tog('ln-protect',L.protect!==false);
     [['ln-focus',lensMode==='focus'],['ln-sharp',lensMode==='sharp'],['ln-blur',lensMode==='blur'],['ln-view',lensView],['ln-protect',L.protect!==false]]
       .forEach(([id,v])=>{const b=document.getElementById(id);if(b)b.setAttribute('aria-pressed',v?'true':'false');});
-    const pr=document.getElementById('ln-protect'); if(pr)pr.disabled=!item._lens.subjectFound;
+    const info=lensInfo(item,L), oe=lensObjCurrent(item,L), outlining=!!(oe&&!oe.done);
+    const pr=document.getElementById('ln-protect'); if(pr)pr.disabled=!info.kind;
     const ns=(L.strokes||[]).length, cl=document.getElementById('ln-clear');
     if(cl){cl.disabled=!ns;cl.setAttribute('aria-label',ns?'Clear '+ns+' brush stroke'+(ns>1?'s':''):'No brush strokes to clear');}
     document.getElementById('ln-brush-row').hidden=!(lensMode==='sharp'||lensMode==='blur');
-    const info=lensInfo(item,L), st=document.getElementById('lens-status');
-    if(st)st.textContent=lensMode==='focus'?'Tap what should be sharp.'
+    const st=document.getElementById('lens-status');
+    if(!st)return;
+    st.classList.toggle('busy',outlining&&!lensMode);
+    st.textContent=lensMode==='focus'?'Tap what should be sharp \u2014 the AI will outline it.'
       :lensMode==='sharp'?'Paint over anything that should stay sharp.'
       :lensMode==='blur'?'Paint over anything that should be blurred.'
-      :L.focus?(info.protect?'Focused on the person.':'Focused where you tapped.')
-      :item._lens.subjectFound?'Focused on the person \u2014 tap Pick focus to change it.'
-      :'No person found \u2014 focused on the nearest things in the middle.';
+      :outlining?(lensOutlineText||'Outlining\u2026')
+      :L.focus?(info.kind==='object'?'Focused on what you tapped \u2014 outlined by AI, so its edges stay crisp.'
+        :info.kind==='person'?'Focused on the subject.'
+        :oe&&oe.failed?'Couldn\u2019t outline that \u2014 focused at its distance instead.'
+        :'Focused at the distance you tapped.')
+      :info.kind==='person'?'Focused on the subject \u2014 tap Pick focus to change it.'
+      :info.kind==='object'?'Focused on the nearest subject, outlined by AI \u2014 tap Pick focus to change it.'
+      :'No clear subject found \u2014 focused on the nearer things in the middle. Tap Pick focus to choose one.';
   }
   function lensMsgProgress(p){lensSetProgress(p);}
   window.feLensStart=async function(){
@@ -6986,9 +7632,10 @@ document.getElementById('photo-file-input').addEventListener('change',function()
         if(queue[queueIdx])queue[queueIdx].edits=edits;
       }
     }catch(err){
-      lensError=ai.stage==='engine'?'Couldn\u2019t load the AI engine. Check your connection and try again.'
-        :ai.stage==='download'?'Couldn\u2019t download the AI models. Check your connection and try again.'
-        :ai.stage==='prepare'?'This browser couldn\u2019t run the AI. An up-to-date Chrome, Edge, Firefox or Safari can.'
+      const stage=(err&&err.stage)||ai.stage;
+      lensError=stage==='engine'?'Couldn\u2019t load the AI engine. Check your connection and try again.'
+        :stage==='download'?'Couldn\u2019t download the AI models. Check your connection and try again.'
+        :stage==='prepare'?'This browser couldn\u2019t run the AI. An up-to-date Chrome, Edge, Firefox or Safari can.'
         :'Couldn\u2019t analyse this photo. Try again.';
       console.warn('Lens blur:',err);
     }
@@ -8223,8 +8870,8 @@ document.getElementById('photo-file-input').addEventListener('change',function()
     P.img=developedSource(item,edits,orientNow(),s);
     const L=edits.lens;
     if(L&&L.on&&item._lens&&item._lens.ready){
-      const mp=lensMapsFor(item,L,orientNow()), info=lensInfo(item,L);
-      P.lens={canvas:mp.canvas,ver:mp.key,verBase:item._lens.ver+'|'+geoSig(edits,orientNow()),fd:info.fd,protect:info.protect};
+      const info=lensInfo(item,L), mp=lensMapsFor(item,L,orientNow(),info);
+      P.lens={canvas:mp.canvas,ver:mp.key,verBase:item._lens.ver+'|'+geoSig(edits,orientNow()),fd:info.fd,protect:info.protect,kind:info.kind};
     }
     return P;
   }
@@ -8944,8 +9591,12 @@ document.getElementById('photo-file-input').addEventListener('change',function()
     // a photo with lens blur on but not yet analysed (Apply to all) is
     // analysed now rather than exported without it
     const needLens=!!(edits.lens&&edits.lens.on&&item&&!(item._lens&&item._lens.ready));
-    if(needLens)flash('Finishing lens blur\u2026');
-    Promise.all([healSettled(item),needLens?lensEnsure(item).catch(()=>null):null]).then(()=>{
+    // and an outline still being drawn is waited for
+    const outlining=!!(item&&item._lensObj&&[...item._lensObj.values()].some(e=>e.p));
+    if(needLens||outlining)flash('Finishing lens blur\u2026');
+    const lensDone=(needLens?lensEnsure(item).catch(()=>null):Promise.resolve())
+      .then(()=>lensObjSettled(item,edits.lens)).catch(()=>null);
+    Promise.all([healSettled(item),lensDone]).then(()=>{
     try{
     const off=document.createElement('canvas');
     off.width=targetW; off.height=targetH;
@@ -8954,7 +9605,7 @@ document.getElementById('photo-file-input').addEventListener('change',function()
     renderPhoto(sc,targetW,targetH,devPlacement(sf,scale*sf),effective(edits),edits.masks,null);
     // full-size developed copies are only needed once
     if(item&&item._devCache)item._devCache.clear();
-    lensCache=null;
+    lensCacheA=lensCacheB=lensCacheP=null;
     if(item)item._healImg=null;
     off.toBlob(blob=>{
       const reader=new FileReader();
@@ -9653,6 +10304,7 @@ function renderAbout(){
   }
   const rm=document.getElementById('avatar-remove-btn');
   if(rm)rm.style.display=aboutData.avatar?'':'none';
+  renderHero();
 }
 
 // ── PROFILE PHOTO ──
@@ -9778,6 +10430,118 @@ window.removeProfilePhoto=async function(){
   try{localStorage.setItem('ttl_about',JSON.stringify(aboutData));}catch(e){}
   renderAbout();
 };
+// ── HOME PHOTO ──
+// The strip under the home title shows aboutData.hero (an uploaded photo)
+// or, when there is none, hero-default.jpg from the repo. The admin replaces
+// it through the frame editor, locked to 3:1 so it is framed for the strip.
+// The same CDN delay as the profile photo applies, so a new upload is shown
+// from a local preview until the remote copy really loads.
+const HERO_DEFAULT='hero-default.jpg';
+const HERO_RATIO=[3,1];
+let heroPreview=null, heroToken=0;
+
+function clearHeroPreview(){
+  if(heroPreview){try{URL.revokeObjectURL(heroPreview);}catch(e){}heroPreview=null;}
+}
+function heroImg(){return document.getElementById('hero-photo');}
+// fade: fade in from blank. Off when swapping a preview for the same photo
+function setHeroSrc(src,fade){
+  const img=heroImg(); if(!img)return;
+  if(img.getAttribute('src')===src)return;
+  if(fade!==false)img.classList.remove('img-loaded');
+  img.src=src;
+}
+function renderHero(){
+  const img=heroImg(); if(!img)return;
+  const rb=document.getElementById('hero-reset-btn');
+  if(rb)rb.hidden=!aboutData.hero;
+  if(heroPreview)return;              // a fresh upload is on screen until its remote copy loads
+  setHeroSrc(aboutData.hero||HERO_DEFAULT);
+}
+// An uploaded photo that has gone missing falls back to the default
+document.addEventListener('DOMContentLoaded',()=>{
+  const img=heroImg(); if(!img)return;
+  img.addEventListener('error',()=>{
+    if(!heroPreview&&img.getAttribute('src')!==HERO_DEFAULT)setHeroSrc(HERO_DEFAULT);
+  });
+});
+function loadWithRetry(url,attempt,token){
+  return new Promise(resolve=>{
+    if(token!==heroToken)return resolve(null);
+    const src=attempt?url+(url.indexOf('?')<0?'?':'&')+'cb='+attempt:url;
+    const probe=new Image();
+    probe.onload=()=>resolve(token===heroToken?src:null);
+    probe.onerror=()=>{
+      if(attempt>=6||token!==heroToken)return resolve(null);
+      setTimeout(()=>resolve(loadWithRetry(url,attempt+1,token)),Math.round(400*Math.pow(1.8,attempt)));
+    };
+    probe.src=src;
+  });
+}
+
+window.pickHeroPhoto=function(){
+  if(!isAdmin)return;
+  document.getElementById('hero-file-input').click();
+};
+document.getElementById('hero-file-input').addEventListener('change',function(){
+  const file=this.files&&this.files[0];
+  this.value='';
+  if(!file)return;
+  window._frameEditorSlotCallback=function(results,wasCancelled){
+    window._frameEditorSlotCallback=null;
+    if(wasCancelled)return;
+    const r=results&&results[0];
+    if(r&&r.file)saveHeroPhoto(r.file);
+  };
+  openFrameEditor([file],{lockRatio:HERO_RATIO,title:'Home photo'});
+});
+
+async function saveHeroPhoto(file){
+  const strip=document.getElementById('hero-strip');
+  const old=aboutData.hero||'';
+  const token=++heroToken;
+  if(strip)strip.classList.add('uploading');
+  clearHeroPreview();
+  try{heroPreview=URL.createObjectURL(file);setHeroSrc(heroPreview);}catch(e){}
+  try{
+    // 2400px wide keeps a 3:1 photo sharp across a large screen
+    const url=await uploadToGitHub(file,'hero','hero-'+Date.now()+'.jpg',2400);
+    await setDoc(doc(db,'settings','about'),{hero:url},{merge:true});
+    aboutData.hero=url;
+    try{localStorage.setItem('ttl_about',JSON.stringify(aboutData));}catch(e){}
+    if(strip)strip.classList.remove('uploading');
+    renderHero();
+    // the replaced upload is no longer used anywhere
+    const oldPath=old&&ghPathFromUrl(old);
+    if(oldPath&&oldPath.indexOf('hero/')===0)deleteFromGitHub(oldPath);
+    const ok=await loadWithRetry(url,0,token);
+    if(token!==heroToken)return;
+    const shown=heroPreview;
+    setHeroSrc(ok||url,false);
+    if(shown){heroPreview=null;setTimeout(()=>{try{URL.revokeObjectURL(shown);}catch(e){}},2000);}
+  }catch(e){
+    if(strip)strip.classList.remove('uploading');
+    if(token===heroToken){clearHeroPreview();renderHero();}
+    alert('Could not save the home photo: '+(e.message||e));
+  }
+}
+
+window.resetHeroPhoto=async function(){
+  if(!isAdmin||!aboutData.hero)return;
+  if(!confirm('Go back to the default home photo?'))return;
+  const old=aboutData.hero;
+  try{
+    await setDoc(doc(db,'settings','about'),{hero:''},{merge:true});
+  }catch(e){alert('Could not change the home photo: '+(e.message||e));return;}
+  heroToken++;
+  clearHeroPreview();
+  aboutData.hero='';
+  try{localStorage.setItem('ttl_about',JSON.stringify(aboutData));}catch(e){}
+  renderHero();
+  const oldPath=ghPathFromUrl(old);
+  if(oldPath&&oldPath.indexOf('hero/')===0)deleteFromGitHub(oldPath);
+};
+
 window.toggleAboutEdit=function(){
   const f=document.getElementById('about-edit-form');
   if(f.style.display==='none'||!f.style.display){document.getElementById('edit-name').value=aboutData.name;document.getElementById('edit-tagline').value=aboutData.tagline;document.getElementById('edit-bio').value=aboutData.bio;f.style.display='block';}
