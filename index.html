@@ -4,6 +4,18 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Through the Lens</title>
+<!-- The card WhatsApp, Facebook, X, Telegram and others show for a link to the journal -->
+<meta name="description" content="Moments found around me — a photography journal.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Through the Lens">
+<meta property="og:title" content="Through the Lens">
+<meta property="og:description" content="Moments found around me — a photography journal.">
+<meta property="og:url" content="https://krishna001905.github.io/Throughmylens/">
+<meta property="og:image" content="https://krishna001905.github.io/Throughmylens/share-cover.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Misty green hills under a golden morning sky">
+<meta name="twitter:card" content="summary_large_image">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
 <link rel="preconnect" href="https://raw.githubusercontent.com" crossorigin>
 <link rel="dns-prefetch" href="https://raw.githubusercontent.com">
@@ -1652,9 +1664,9 @@ textarea:focus-visible,select:focus-visible,[tabindex]:focus-visible{
   .nav-burger{display:flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;margin-right:-11px;}
   .dm-toggle::before{content:'';position:absolute;left:-6px;right:-6px;top:-11px;bottom:-11px;}
 
-  /* Menu: the pages as large serif words, Admin Login small at the foot */
+  /* Menu: the pages in the logo's serif at the logo's size, Admin Login small at the foot */
   .nav-mobile{padding:.75rem 1.2rem calc(1.25rem + env(safe-area-inset-bottom,0px));}
-  .nav-mobile li a{font-family:var(--fd);font-size:2rem;font-weight:300;line-height:1.15;letter-spacing:.005em;text-transform:none;color:var(--ink);padding:.85rem 0;min-height:60px;display:flex;align-items:center;}
+  .nav-mobile li a{font-family:var(--fd);font-size:1.35rem;font-weight:400;line-height:1.2;letter-spacing:.005em;text-transform:none;color:var(--ink);padding:.6rem 0;min-height:52px;display:flex;align-items:center;}
   .nav-mobile li a.active{color:var(--moss);font-style:italic;}
   .nav-mobile li.nav-mobile-admin{margin-top:auto;padding-top:1.5rem;}
   .nav-mobile li.nav-mobile-admin a{font-family:var(--fb);font-size:.78rem;font-weight:400;letter-spacing:.16em;text-transform:uppercase;color:var(--bark-light);min-height:48px;padding:0;border-top:1px solid var(--border);}
@@ -1787,6 +1799,43 @@ textarea:focus-visible,select:focus-visible,[tabindex]:focus-visible{
   .fe-geo-row>.fe-geo-btns{grid-column:1/-1;grid-row:3;margin-top:.3rem;}
   .fe-adjust-grid{row-gap:.1rem;}
   #fe-pane-mask .fe-adjust-grid{max-height:none;}
+}
+
+/* ══ POST: SHARE ══
+   Round buttons for each network, then Copy link (and, on phones, the phone's own share
+   sheet). Quiet until pointed at; each takes its network's colour on hover. */
+.post-share{display:flex;align-items:center;flex-wrap:wrap;gap:.8rem 1rem;}
+.post-share+.post-actions{margin-top:1.9rem;}
+.share-label{font-family:var(--fb);font-size:.67rem;letter-spacing:.14em;text-transform:uppercase;color:var(--bark-light);}
+.share-links{display:flex;flex-wrap:wrap;gap:.45rem;}
+.share-btn{--brand:var(--moss);width:38px;height:38px;border-radius:50%;border:1px solid var(--border);display:inline-flex;align-items:center;justify-content:center;color:var(--bark-light);text-decoration:none;-webkit-tap-highlight-color:transparent;transition:color .2s,border-color .2s,transform .28s cubic-bezier(.34,1.56,.64,1);}
+.share-btn svg{width:18px;height:18px;}
+.share-whatsapp{--brand:#25d366;}
+.share-facebook{--brand:#1877f2;}
+.share-x,.share-threads{--brand:var(--ink);}
+.share-pinterest{--brand:#e60023;}
+.share-telegram{--brand:#229ed9;}
+.share-pills{display:flex;gap:.45rem;}
+.share-pill{display:inline-flex;align-items:center;justify-content:center;gap:.45rem;height:38px;padding:0 1rem;border-radius:19px;border:1px solid var(--border);background:transparent;color:var(--bark-light);font-family:var(--fb);font-size:.67rem;letter-spacing:.11em;text-transform:uppercase;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:color .2s,border-color .2s,transform .28s cubic-bezier(.34,1.56,.64,1);}
+.share-pill svg{width:16px;height:16px;flex:none;}
+.share-pill.copied{color:var(--moss);border-color:var(--moss);}
+.share-btn:active{transform:scale(.9);transition-duration:.08s;}
+.share-pill:active{transform:scale(.96);transition-duration:.08s;}
+.share-btn:focus-visible,.share-pill:focus-visible{outline:2px solid var(--moss);outline-offset:2px;}
+@media(hover:hover){
+  .share-btn:hover{color:var(--brand);border-color:var(--brand);}
+  .share-pill:hover{color:var(--moss);border-color:var(--sage);}
+}
+/* Phones: the label on its own line, the seven networks spread across the width,
+   then Copy link and More apps side by side */
+@media(max-width:600px){
+  .post-share{display:grid;grid-template-columns:minmax(0,1fr);gap:.8rem;}
+  .share-label{font-size:.75rem;}
+  .share-links{display:grid;grid-template-columns:repeat(7,minmax(0,48px));justify-content:space-between;gap:.35rem;}
+  .share-btn{width:100%;height:auto;aspect-ratio:1;}
+  .share-btn svg{width:20px;height:20px;}
+  .share-pills{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:.5rem;}
+  .share-pill{height:46px;border-radius:23px;font-size:.75rem;}
 }
 </style>
 </head>
@@ -2455,6 +2504,9 @@ let coverScale=1; // additional zoom applied on top of object-fit:cover
 let carouselIdx=0, carouselTotal=0, touchStartX=0;
 let editingPostId=null, prevPage='home';
 let savedScrollPositions={}; // stores scroll Y per page before leaving
+// The tab's title away from a post, and the post an address like #post/<id> points at
+const SITE_TITLE=document.title||'Through the Lens';
+function postIdFromHash(){const m=location.hash.match(/^#post\/([^/?#&]+)/);if(!m)return null;try{return decodeURIComponent(m[1]);}catch(e){return null;}}
 let aboutData={name:'Your Name',tagline:'Photographer · Nature lover',bio:'Welcome to my photography journal.'};try{const _ab=localStorage.getItem('ttl_about');if(_ab)aboutData=JSON.parse(_ab);}catch(e){}
 
 // ── INIT ──
@@ -2496,10 +2548,19 @@ function bootApp(cfg){
   auth = getAuth(app);
   onAuthStateChanged(auth,user=>{isAdmin=!!user;setAdminUI(isAdmin);renderAbout();});
   renderAbout();
-  const _savedPage=sessionStorage.getItem('ttl_page')||'home';
-  // Seed initial history entry so the first back press stays on-site
-  history.replaceState({page:_savedPage},'','#'+_savedPage);
-  showPage(_savedPage,null,true);
+  // A shared link to a post (#post/<id>) opens that post, and a link to a page opens that
+  // page; otherwise the journal reopens where this visit left off
+  const _linkedPost=postIdFromHash();
+  if(_linkedPost){
+    history.replaceState({page:'post',postId:_linkedPost},'',location.hash);
+    openPost(_linkedPost,'home',true);
+  }else{
+    const _hashPage=location.hash.slice(1);
+    const _savedPage=['home','allposts','about'].includes(_hashPage)?_hashPage:(sessionStorage.getItem('ttl_page')||'home');
+    // Seed initial history entry so the first back press stays on-site
+    history.replaceState({page:_savedPage},'','#'+_savedPage);
+    showPage(_savedPage,null,true);
+  }
   loadAbout();
 }
 
@@ -2602,6 +2663,7 @@ window.showPage=function(id,from,skipHistory,_postId){
   if(from)prevPage=from;
   const target=document.getElementById('page-'+id);
   const current=document.querySelector('.page.active');
+  if(id!=='post')document.title=SITE_TITLE;   // a post names the tab once it has loaded
 
   // Save scroll position of the page we're leaving
   const currentId=current?current.id.replace('page-',''):null;
@@ -2636,7 +2698,8 @@ window.showPage=function(id,from,skipHistory,_postId){
 
   // Push browser history so back/forward buttons work
   if(!skipHistory){
-    const url='#'+id;
+    // A post's address carries its id (#post/<id>), so it can be shared, bookmarked and reloaded
+    const url=(id==='post'&&_postId)?'#post/'+encodeURIComponent(_postId):'#'+id;
     const state={page:id};
     if(_postId)state.postId=_postId;
     // inApp marks an entry the journal pushed, so the one before it is a journal page too
@@ -2652,10 +2715,12 @@ window.goBack=function(){
 }
 // Handle browser back/forward
 window.addEventListener('popstate',function(e){
-  const id=(e.state&&e.state.page)||(location.hash.replace('#','')||'home');
-  const valid=['home','allposts','about','post','write'];
-  if(id==='post'&&e.state&&e.state.postId){
-    openPost(e.state.postId,null,true);
+  const linked=postIdFromHash();   // also a post link pasted into this tab's address bar
+  const id=(e.state&&e.state.page)||(linked?'post':(location.hash.replace('#','')||'home'));
+  const valid=['home','allposts','about','write'];
+  const postId=(e.state&&e.state.postId)||linked;
+  if(id==='post'&&postId){
+    openPost(postId,null,true);
   } else {
     showPage(valid.includes(id)?id:'home',null,true);
   }
@@ -2865,10 +2930,69 @@ window.openPost=async function(postId,from,skipHistory){
     const title=p.title?`<h1>${p.title}</h1>`:'';
     const body=p.body?`<div class="post-body">${p.body}</div>`:'';
     const adminActions=isAdmin?`<div class="post-actions"><button class="edit-btn" onclick="startEdit('${p.id}')">✎ Edit</button><button class="del-btn" onclick="deletePost('${p.id}')">Delete</button></div>`:'';
-    content.innerHTML=`${photosHtml}<div class="post-meta"><span class="post-date">${fmtDate(p.ts)}${p.location?' · '+p.location:''}</span></div>${title}${title&&body?'<div class="divider"></div>':''}${body}<div class="divider"></div>${adminActions}`;
+    content.innerHTML=`${photosHtml}<div class="post-meta"><span class="post-date">${fmtDate(p.ts)}${p.location?' · '+p.location:''}</span></div>${title}${title&&body?'<div class="divider"></div>':''}${body}<div class="divider"></div>${shareBlock(p)}${adminActions}`;
+    // The tab takes the post's title, which history, bookmarks and a phone's share sheet show
+    if(postIdFromHash()===p.id){const nm=textOf(p.title);document.title=nm?nm+' · '+SITE_TITLE:SITE_TITLE;}
     initCarousel();
   }catch(e){content.innerHTML=`<p style="color:var(--bark-light)">Could not load post. ${e.message}</p>`;}
 }
+
+// ── SHARE ──
+// Every post has its own link (#post/<id>). Each button hands that link to the network's own
+// share page, so nothing here needs an account, a key or a script from the network.
+// Icons adapted from Tabler Icons (MIT licence, tabler.io/icons).
+const SHARE_ICON={
+  whatsapp:'<path d="M3 21l1.65-3.8a9 9 0 1 1 3.4 2.9L3 21"/><path d="M9 10a.5.5 0 0 0 1 0V9a.5.5 0 0 0-1 0v1a5 5 0 0 0 5 5h1a.5.5 0 0 0 0-1h-1a.5.5 0 0 0 0 1"/>',
+  facebook:'<path d="M7 10v4h3v7h4v-7h3l1-4h-4V8a1 1 0 0 1 1-1h3V3h-3a5 5 0 0 0-5 5v2H7"/>',
+  x:'<path d="M4 4l11.733 16H20L8.267 4z"/><path d="M4 20l6.768-6.768m2.46-2.46L20 4"/>',
+  pinterest:'<path d="M8 20l4-9"/><path d="M10.7 14c.437 1.263 1.43 2 2.55 2 2.071 0 3.75-1.554 3.75-4a5 5 0 1 0-9.7 1.7"/><circle cx="12" cy="12" r="9"/>',
+  threads:'<path d="M19 7.5c-1.333-3-3.667-4.5-7-4.5-5 0-8 2.5-8 9s3.5 9 8 9 7-3 7-5-1-5-7-5c-2.5 0-3 1.25-3 2.5 0 1.5 1 2.5 2.5 2.5 2.5 0 3.5-1.5 3.5-5s-2-4-3-4-1.833.333-2.5 1"/>',
+  telegram:'<path d="M15 10l-4 4 6 6 4-16-18 7 4 2 2 6 3-4"/>',
+  email:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',
+  link:'<path d="M9 15l6-6"/><path d="M11 6l.463-.536a5 5 0 0 1 7.071 7.072L18 13"/><path d="M13 18l-.397.534a5.068 5.068 0 0 1-7.127 0 4.972 4.972 0 0 1 0-7.071L6 11"/>',
+  check:'<path d="M5 12l5 5L20 7"/>',
+  more:'<path d="M8 9H7a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1"/><path d="M12 14V3"/><path d="M9 6l3-3 3 3"/>'
+};
+function postLink(id){return location.origin+location.pathname+'#post/'+encodeURIComponent(id);}
+function textOf(html){const d=document.createElement('div');d.innerHTML=html||'';return(d.textContent||'').replace(/\s+/g,' ').trim();}
+function escAttr(s){return String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function shareSvg(name){return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${SHARE_ICON[name]}</svg>`;}
+function shareBlock(p){
+  const url=postLink(p.id);
+  const name=textOf(p.title);
+  const line=name?name+' — '+SITE_TITLE:'A photo from '+SITE_TITLE;
+  const u=encodeURIComponent(url), t=encodeURIComponent(line);
+  const img=(p.photoUrls&&p.photoUrls[0])||p.coverUrl||'';
+  const nets=[
+    ['whatsapp','WhatsApp','https://wa.me/?text='+t+'%20'+u],
+    ['facebook','Facebook','https://www.facebook.com/sharer/sharer.php?u='+u],
+    ['x','X','https://x.com/intent/tweet?text='+t+'&url='+u],
+    ['pinterest','Pinterest','https://www.pinterest.com/pin/create/button/?url='+u+(img?'&media='+encodeURIComponent(img):'')+'&description='+t],
+    ['threads','Threads','https://www.threads.com/intent/post?text='+t+'%20'+u],
+    ['telegram','Telegram','https://t.me/share/url?url='+u+'&text='+t],
+    ['email','Email','mailto:?subject='+encodeURIComponent(name||SITE_TITLE)+'&body='+t+'%0A'+u]
+  ];
+  const links=nets.map(([k,label,href])=>`<a class="share-btn share-${k}" href="${escAttr(href)}"${k==='email'?'':' target="_blank" rel="noopener noreferrer"'} title="${label}" aria-label="Share on ${label}">${shareSvg(k)}</a>`).join('');
+  // A phone's own share sheet reaches the apps that have no share link, Instagram among them
+  const more=(navigator.share&&matchMedia('(pointer:coarse)').matches)?`<button type="button" class="share-pill share-more" onclick="sharePostNative(this)">${shareSvg('more')}<span>More apps</span></button>`:'';
+  return `<div class="post-share" role="group" aria-label="Share this post" data-url="${escAttr(url)}" data-title="${escAttr(line)}"><span class="share-label">Share</span><div class="share-links">${links}</div><div class="share-pills"><button type="button" class="share-pill share-copy" onclick="copyPostLink(this)">${shareSvg('link')}<span aria-live="polite">Copy link</span></button>${more}</div></div>`;
+}
+window.copyPostLink=async function(btn){
+  const url=btn.closest('.post-share').dataset.url;
+  let ok=false;
+  try{await navigator.clipboard.writeText(url);ok=true;}catch(e){
+    try{const ta=document.createElement('textarea');ta.value=url;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;top:0;left:0;opacity:0;';document.body.appendChild(ta);ta.select();ok=document.execCommand('copy');ta.remove();}catch(_){}
+  }
+  if(!ok){window.prompt('Copy this link:',url);return;}
+  const label=btn.querySelector('span'), icon=btn.querySelector('svg');
+  btn.classList.add('copied');label.textContent='Link copied';icon.innerHTML=SHARE_ICON.check;
+  clearTimeout(btn._t);
+  btn._t=setTimeout(()=>{btn.classList.remove('copied');label.textContent='Copy link';icon.innerHTML=SHARE_ICON.link;},2000);
+};
+window.sharePostNative=async function(btn){
+  const box=btn.closest('.post-share');
+  try{await navigator.share({title:box.dataset.title,text:box.dataset.title,url:box.dataset.url});}catch(e){}   // closing the sheet is not an error
+};
 
 // ── DELETE POST ──
 window.deletePost=async function(id){
