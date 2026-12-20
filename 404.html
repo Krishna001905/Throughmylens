@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex">
+<title>Through the Lens</title>
+<script>
+// GitHub Pages shows this page for any address it has no file for. A post's share page
+// (p/<id>/) that isn't online yet, such as a post published a minute ago, still opens the
+// post; any other address opens the journal.
+(function(){
+  var path=location.pathname;
+  var base=/\.github\.io$/.test(location.hostname)?(path.match(/^\/[^\/]+\//)||['/'])[0]:'/';
+  var m=path.slice(base.length).match(/^p\/([A-Za-z0-9_-]+)/);
+  location.replace(base+(m?'#post/'+m[1]:''));
+})();
+</script>
+</head>
+<body style="margin:0;background:#151515"></body>
+</html>

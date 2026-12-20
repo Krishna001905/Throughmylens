@@ -2506,6 +2506,8 @@ let editingPostId=null, prevPage='home';
 let savedScrollPositions={}; // stores scroll Y per page before leaving
 // The tab's title away from a post, and the post an address like #post/<id> points at
 const SITE_TITLE=document.title||'Through the Lens';
+// The journal's public address on GitHub Pages, which shared links and link cards use
+const SITE_BASE='https://'+GITHUB_USER.toLowerCase()+'.github.io/'+GITHUB_REPO;
 function postIdFromHash(){const m=location.hash.match(/^#post\/([^/?#&]+)/);if(!m)return null;try{return decodeURIComponent(m[1]);}catch(e){return null;}}
 let aboutData={name:'Your Name',tagline:'Photographer · Nature lover',bio:'Welcome to my photography journal.'};try{const _ab=localStorage.getItem('ttl_about');if(_ab)aboutData=JSON.parse(_ab);}catch(e){}
 
@@ -2938,9 +2940,10 @@ window.openPost=async function(postId,from,skipHistory){
 }
 
 // ── SHARE ──
-// Every post has its own link (#post/<id>). Each button hands that link to the network's own
-// share page, so nothing here needs an account, a key or a script from the network.
-// Icons adapted from Tabler Icons (MIT licence, tabler.io/icons).
+// Every post has its own link, p/<id>/: a small page that gives the post's link card its own
+// title and photo, then sends people on to #post/<id> (see SHARE PREVIEWS below). Each button
+// hands that link to the network's own share page, so nothing here needs an account, a key or
+// a script from the network. Icons adapted from Tabler Icons (MIT licence, tabler.io/icons).
 const SHARE_ICON={
   whatsapp:'<path d="M3 21l1.65-3.8a9 9 0 1 1 3.4 2.9L3 21"/><path d="M9 10a.5.5 0 0 0 1 0V9a.5.5 0 0 0-1 0v1a5 5 0 0 0 5 5h1a.5.5 0 0 0 0-1h-1a.5.5 0 0 0 0 1"/>',
   facebook:'<path d="M7 10v4h3v7h4v-7h3l1-4h-4V8a1 1 0 0 1 1-1h3V3h-3a5 5 0 0 0-5 5v2H7"/>',
@@ -2953,8 +2956,8 @@ const SHARE_ICON={
   check:'<path d="M5 12l5 5L20 7"/>',
   more:'<path d="M8 9H7a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1"/><path d="M12 14V3"/><path d="M9 6l3-3 3 3"/>'
 };
-function postLink(id){return location.origin+location.pathname+'#post/'+encodeURIComponent(id);}
-function textOf(html){const d=document.createElement('div');d.innerHTML=html||'';return(d.textContent||'').replace(/\s+/g,' ').trim();}
+function postLink(id){return SITE_BASE+'/p/'+encodeURIComponent(id)+'/';}
+function textOf(html){const t=document.createElement('template');t.innerHTML=html||'';return(t.content.textContent||'').replace(/\s+/g,' ').trim();}   // a template's contents stay inert: nothing loads or runs
 function escAttr(s){return String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
 function shareSvg(name){return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${SHARE_ICON[name]}</svg>`;}
 function shareBlock(p){
@@ -2994,6 +2997,126 @@ window.sharePostNative=async function(btn){
   try{await navigator.share({title:box.dataset.title,text:box.dataset.title,url:box.dataset.url});}catch(e){}   // closing the sheet is not an error
 };
 
+// ── SHARE PREVIEWS ──
+// WhatsApp, Facebook and the rest read a link's page without running it, and leave out the
+// part after '#'. So every #post/<id> link looked like the front page to them, and got its card.
+// Each post therefore has a small page of its own, p/<id>/index.html, with the post's title,
+// words and picture (p/<id>/preview.jpg) in the tags those apps read; a person who opens it goes
+// straight on to the post. The site saves both to GitHub when the post is saved and deletes them
+// with the post. Until a new post's page is online, 404.html sends p/<id>/ on to the post too.
+const PREVIEW_W=1200, PREVIEW_H=630;   // the 1.91:1 card most apps show
+function previewDesc(p){
+  const head=[fmtDate(p.ts),textOf(p.location)].filter(Boolean).join(' · ');
+  const words=textOf(p.body);
+  let d=head&&words?head+' — '+words:(head||words||'Moments found around me — a photography journal.');
+  if(d.length>180)d=d.slice(0,177).replace(/\s+\S*$/,'')+'…';
+  return d;
+}
+function previewPageHtml(p,v,hasPicture){
+  const e=escAttr, id=encodeURIComponent(p.id), name=textOf(p.title);
+  const title=name||'A photo from '+SITE_TITLE, desc=previewDesc(p);
+  const page=SITE_BASE+'/p/'+id+'/', post='../../#post/'+id;
+  const pic=hasPicture?page+'preview.jpg?v='+v:SITE_BASE+'/share-cover.jpg';
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${e(name?name+' · '+SITE_TITLE:SITE_TITLE)}</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="${e(desc)}">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="${e(SITE_TITLE)}">
+<meta property="og:title" content="${e(title)}">
+<meta property="og:description" content="${e(desc)}">
+<meta property="og:url" content="${e(page)}">
+<meta property="og:image" content="${e(pic)}">
+<meta property="og:image:width" content="${PREVIEW_W}">
+<meta property="og:image:height" content="${PREVIEW_H}">
+<meta property="og:image:alt" content="${e(title)}">
+<meta name="twitter:card" content="summary_large_image">
+<script>location.replace(${JSON.stringify(post)});<\/script>
+</head>
+<body style="margin:0;padding:4rem 1.5rem;background:#151515;color:#e8e4da;font:17px/1.6 Georgia,serif;text-align:center">
+<p><a href="${e(post)}" style="color:#9bb58a">Open “${e(title)}” in ${e(SITE_TITLE)}</a></p>
+</body>
+</html>
+`;
+}
+function loadPicture(src){
+  return new Promise((res,rej)=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>res(i);i.onerror=()=>rej(new Error('Could not load the photo'));i.src=src;});
+}
+// A post's coverPosition ("50% 30%", "center top"...) as fractions, as CSS object-position reads it
+function focusOf(pos){
+  let [x,y]=String(pos||'center center').trim().split(/\s+/);
+  if(x==='top'||x==='bottom')[x,y]=[y,x];
+  const f=s=>{if(!s||s==='center')return .5;if(s==='left'||s==='top')return 0;if(s==='right'||s==='bottom')return 1;const n=parseFloat(s);return isFinite(n)?Math.min(1,Math.max(0,n/100)):.5;};
+  return {x:f(x),y:f(y)};
+}
+// Fills w×h with the photo the way the journal's cards do (object-fit:cover at its focus)
+function drawCover(g,img,dx,dy,w,h,fx,fy){
+  const iw=img.naturalWidth||img.width, ih=img.naturalHeight||img.height;
+  const s=Math.max(w/iw,h/ih), sw=w/s, sh=h/s;
+  g.drawImage(img,(iw-sw)*fx,(ih-sh)*fy,sw,sh,dx,dy,w,h);
+}
+async function makePreviewJpeg(src,coverPos){
+  const url=src instanceof Blob?URL.createObjectURL(src):src;
+  try{
+    const img=await loadPicture(url);
+    const W=PREVIEW_W,H=PREVIEW_H,c=document.createElement('canvas');c.width=W;c.height=H;
+    const g=c.getContext('2d');g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
+    const {x:fx,y:fy}=focusOf(coverPos);
+    const r=(img.naturalWidth||1)/(img.naturalHeight||1);
+    if(r>=1.45){
+      drawCover(g,img,0,0,W,H,fx,fy);   // a wide photo fills the card
+    }else{
+      // A tall or square photo shows whole, over a soft, darkened copy of itself
+      if('filter' in g){g.filter='blur(28px)';drawCover(g,img,-60,-60,W+120,H+120,fx,fy);g.filter='none';}
+      else{const t=document.createElement('canvas');t.width=32;t.height=17;const tg=t.getContext('2d');drawCover(tg,img,0,0,32,17,fx,fy);g.drawImage(t,0,0,32,17,-30,-30,W+60,H+60);}
+      g.fillStyle='rgba(12,12,10,.45)';g.fillRect(0,0,W,H);
+      const dw=Math.round(H*r);
+      g.shadowColor='rgba(0,0,0,.5)';g.shadowBlur=36;
+      g.drawImage(img,Math.round((W-dw)/2),0,dw,H);
+      g.shadowColor='transparent';g.shadowBlur=0;
+    }
+    return await new Promise((res,rej)=>c.toBlob(b=>b?res(b):rej(new Error('Could not make the picture')),'image/jpeg',.84));
+  }finally{if(url!==src)URL.revokeObjectURL(url);}
+}
+// Writes one file to the repo through GitHub's contents API, replacing it if it's there
+async function ghPutFile(path,blob,message){
+  const content=await new Promise((res,rej)=>{const r=new FileReader();r.onload=e=>res(String(e.target.result).split(',')[1]);r.onerror=()=>rej(r.error);r.readAsDataURL(blob);});
+  const token=await ensureGitHubToken();
+  const url=`https://api.github.com/repos/${ghUser}/${ghRepo}/contents/${path}`;
+  const H={'Authorization':`token ${token}`,'Accept':'application/vnd.github.v3+json'};
+  const shaOf=async()=>{try{const r=await fetch(url,{headers:H,cache:'no-store'});if(r.ok)return(await r.json()).sha;}catch(e){}return null;};
+  const body={message,content};
+  const sha=await shaOf();if(sha)body.sha=sha;
+  const put=()=>fetch(url,{method:'PUT',headers:{...H,'Content-Type':'application/json'},body:JSON.stringify(body)});
+  let resp=await put();
+  if(resp.status===409||resp.status===422){   // the file changed meanwhile, or appeared: try once more with its sha
+    const s2=await shaOf();if(s2)body.sha=s2;else delete body.sha;
+    resp=await put();
+  }
+  if(!resp.ok){let m='GitHub upload failed';try{m=(await resp.json()).message||m;}catch(e){}throw new Error(m);}
+}
+// Saves a post's preview page and picture. localPhoto, when given, is the first photo as a file,
+// so a post being published doesn't wait for GitHub to serve the photo it has just received.
+async function saveSharePreview(p,localPhoto){
+  const photo=localPhoto||(p.photoUrls&&p.photoUrls[0])||p.coverUrl||'';
+  let hasPicture=false;
+  if(photo){
+    try{
+      const jpg=await makePreviewJpeg(photo,p.coverPosition);
+      await ghPutFile(`p/${p.id}/preview.jpg`,jpg,`Share preview picture for post ${p.id}`);
+      hasPicture=true;
+    }catch(e){console.warn('Share preview picture not saved:',e);}   // the page falls back to the journal's cover
+  }else{
+    await deleteFromGitHub(`p/${p.id}/preview.jpg`);   // the post no longer has a photo
+  }
+  const page=previewPageHtml(p,Date.now().toString(36),hasPicture);
+  await ghPutFile(`p/${p.id}/index.html`,new Blob([page],{type:'text/html'}),`Share preview page for post ${p.id}`);
+}
+
 // ── DELETE POST ──
 window.deletePost=async function(id){
   if(!confirm('Delete this post and all its photos?'))return;
@@ -3003,6 +3126,9 @@ window.deletePost=async function(id){
     // Delete GitHub files
     const urls=[...(p.photoUrls||[])].filter(Boolean);
     for(const url of urls){const path=ghPathFromUrl(url);if(path)await deleteFromGitHub(path);}
+    // and its share preview page and picture
+    await deleteFromGitHub(`p/${id}/index.html`);
+    await deleteFromGitHub(`p/${id}/preview.jpg`);
     await deleteDoc(doc(db,'posts',id));
     allPosts=allPosts.filter(x=>x.id!==id);
     showPage('home');
@@ -10737,6 +10863,8 @@ window.savePost=async function(){
   document.getElementById('error-msg').style.display='none';
   try{
     const postId=editingPostId||('post_'+Date.now());
+    // The post's first photo, when it is a new one, makes its share picture without a round trip
+    const firstLocal=(!existingPhotoUrls.length&&pendingPhotos.length)?pendingPhotos[0].file:null;
     const photoUrls=[...existingPhotoUrls];
     // Upload photos to GitHub with compression
     for(let i=0;i<pendingPhotos.length;i++){
@@ -10749,14 +10877,19 @@ window.savePost=async function(){
     const coverUrl=photoUrls[0]||null;
     const postData={title,body,location:document.getElementById('post-location').value.trim(),photoUrls,coverUrl,coverPosition,coverScale};
     if(!editingPostId)postData.ts=serverTimestamp();
+    let savedId=editingPostId;
     if(editingPostId){
       await updateDoc(doc(db,'posts',editingPostId),postData);
     } else {
-      await addDoc(collection(db,'posts'),postData);
+      savedId=(await addDoc(collection(db,'posts'),postData)).id;
     }
-    setProgress(100,'Done!');
     const q2=query(collection(db,'posts'),orderBy('ts','desc'));
     const sn=await getDocs(q2);allPosts=sn.docs.map(d=>({id:d.id,...d.data()}));setCachedPosts(allPosts);
+    // The post is saved; its share preview follows, and a failure there doesn't undo the post
+    setProgress(95,'Making the share preview…');
+    try{await saveSharePreview(allPosts.find(x=>x.id===savedId)||{id:savedId,...postData,ts:null},firstLocal);}
+    catch(e){console.warn('Share preview not saved:',e);}
+    setProgress(100,'Done!');
     clearWriteForm();hideProgress();
     const msg=document.getElementById('success-msg');msg.style.display='block';
     setTimeout(()=>{msg.style.display='none';showPage('home');},1600);
