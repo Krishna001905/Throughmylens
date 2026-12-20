@@ -389,10 +389,48 @@ nav{display:flex;align-items:center;justify-content:space-between;padding:0 3rem
 .config-wrap textarea{width:100%;min-height:110px;padding:.7rem;font-family:monospace;font-size:.76rem;background:var(--input-bg);border:1px solid var(--border);border-radius:2px;outline:none;color:var(--ink);resize:vertical;transition:border-color .2s,background .3s,color .3s;}
 .config-wrap textarea:focus{border-color:var(--sage);}
 
-/* Footer */
-footer{border-top:1px solid var(--border);padding:1.5rem 3rem;display:flex;align-items:center;justify-content:space-between;margin-top:4rem;}
-footer p{font-size:.7rem;color:var(--bark-light);}
-.footer-logo{font-family:var(--fd);font-size:.9rem;color:var(--bark-light);font-style:italic;}
+/* ── FOOTER ── the journal's name and © line above a moving ink landscape, in the journal's
+   own colours: black ink on the page colour in light mode, white ink on black in dark.
+   The copy keeps the journal's side margins (3rem, 1.2rem on phones) and the clip runs the
+   full width under it. The clip's top 30% is only empty sky (its cranes never fly above 32%
+   of its height), so that much is cut off and the drawing starts just under the © line; the
+   cut edge fades into the page. The clip loads only as the footer nears the screen, and with
+   reduced motion only its still does (see the script after the footer). */
+.lens-footer{--lf-pad-x:3rem;--lf-fade:clamp(16px,4vw,56px);margin-top:4rem;overflow:hidden;overflow-wrap:break-word;background:var(--bg);color:var(--ink);transition:background-color .3s,color .3s;}
+.lf-inner{padding:clamp(2.25rem,4.5vh,4rem) max(var(--lf-pad-x),env(safe-area-inset-right)) clamp(.75rem,2vh,1.25rem) max(var(--lf-pad-x),env(safe-area-inset-left));}
+.lf-media{pointer-events:none;}
+/* 1920/756 is the clip's 1920 × 1080 less that top 30%: cover, held at the bottom, cuts it off */
+.lf-bg{display:block;width:100%;height:auto;aspect-ratio:1920/756;object-fit:cover;object-position:center bottom;transition:filter .3s;
+  -webkit-mask-image:linear-gradient(to bottom,transparent,rgba(0,0,0,.35) calc(var(--lf-fade)*.38),#000 var(--lf-fade));
+  mask-image:linear-gradient(to bottom,transparent,rgba(0,0,0,.35) calc(var(--lf-fade)*.38),#000 var(--lf-fade));}
+/* The still (1920 × 1086, shown with reduced motion or when the clip won't play) is blank below
+   its ground, so its box is shorter: rows 330–945 of 1086, the same 30% off the top and the
+   blank strip off the bottom. */
+.lf-bg.is-still{aspect-ratio:1920/615;object-position:center 70%;}
+/* The clip is drawn in teal ink on cream. These filters turn it grey and stretch it so its
+   paper lands on the page colour and its darkest strokes on the journal's ink (#161616 in
+   light, #ecebe8 in dark), measured on the clip's frames: paper ~229, darkest ~40 of 255.
+   The still is lighter (paper ~242, darkest ~70), so it gets its own numbers (.is-still).
+   Each rule keeps the same list of functions, so switching theme fades instead of jumping. */
+.lf-bg{filter:invert(0) grayscale(1) brightness(.988) contrast(1.2);}
+[data-theme="dark"] .lf-bg{filter:invert(1) grayscale(1) brightness(1.05) contrast(1.093);}
+.lf-bg.is-still{filter:invert(0) grayscale(1) brightness(.844) contrast(1.543);}
+[data-theme="dark"] .lf-bg.is-still{filter:invert(1) grayscale(1) brightness(1.278) contrast(.988);}
+/* Same weights and tones as the rest of the journal: the name like the nav logo and section
+   titles (Cormorant 300, ink, with "Through" in the journal's sage), the © line like the post
+   dates and counts (Jost 300, --bark-light). */
+.lf-name{font-family:var(--fd);font-weight:300;font-size:clamp(2.1rem,3.2vw,3.4rem);line-height:1;letter-spacing:.01em;}
+.lf-name span{font-style:italic;color:var(--sage);}
+.lf-copy{margin-top:clamp(.75rem,1.5vh,1.1rem);font-family:var(--fb);font-weight:300;font-size:.7rem;line-height:1.6;letter-spacing:.04em;color:var(--bark-light);}
+@media(max-width:768px){.lens-footer{--lf-pad-x:1.2rem;}}
+@keyframes lf-rise{from{opacity:0;transform:translate3d(0,14px,0);}to{opacity:1;transform:none;}}
+@keyframes lf-fade{from{opacity:0;}to{opacity:1;}}
+@media(prefers-reduced-motion:no-preference){
+  .lens-footer.is-armed:not(.is-in) .lf-reveal{opacity:0;}
+  .lens-footer.is-in .lf-bg{animation:lf-fade 1.35s ease both;}
+  .lens-footer.is-in .lf-name{animation:lf-rise .72s cubic-bezier(.22,1,.36,1) .04s both;}
+  .lens-footer.is-in .lf-copy{animation:lf-rise .72s cubic-bezier(.22,1,.36,1) .12s both;}
+}
 
 
 @media(max-width:768px){
@@ -417,7 +455,6 @@ footer p{font-size:.7rem;color:var(--bark-light);}
   .search-wrap{padding:.85rem 1.2rem;}
   .section-header,.sort-bar,.write-wrap,.post-wrap,.about-wrap,.config-wrap{padding-left:1.2rem;padding-right:1.2rem;}
   .form-row{grid-template-columns:1fr;}
-  footer{flex-direction:column;gap:.35rem;text-align:center;padding:1.2rem 1.2rem;}
   .admin-bar{padding:.55rem 1.2rem;}
   /* Hide carousel prev/next arrow buttons on mobile (swipe to navigate instead) */
   .carousel-btn{display:none;}
@@ -1808,10 +1845,60 @@ textarea:focus-visible,select:focus-visible,[tabindex]:focus-visible{
   </div>
 </div>
 
-<footer>
-  <span class="footer-logo">Through the Lens</span>
-  <p id="footer-txt">Photography Journal</p>
+<footer class="lens-footer" id="lens-footer">
+  <div class="lf-inner">
+    <p class="lf-name lf-reveal"><span>Through</span> the Lens</p>
+    <p class="lf-copy lf-reveal">&copy; <span id="footer-year">2026</span> &middot; <span id="footer-txt">Photography Journal</span></p>
+  </div>
+  <div class="lf-media" aria-hidden="true">
+    <video class="lf-bg lf-reveal" muted loop playsinline disablepictureinpicture preload="none"
+      data-poster="https://d2ol7oe51mr4n9.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/4f690bd1-881a-4192-82f2-d714d34c8fb9.png"
+      data-src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260901_122529_931c22c8-8d2d-47c0-ad51-b97f56a91e42.mp4"></video>
+  </div>
 </footer>
+<script>
+// Footer clip (about 5 MB): load it only as the footer nears the screen, pause it once the
+// footer is far off-screen, and play the entrance when the footer comes into view.
+// With reduced motion only the still (the poster) loads, and nothing moves. The still also
+// shows if the browser refuses to play the clip (iOS Low Power Mode, for one).
+(function(){
+  var f=document.getElementById('lens-footer');if(!f)return;
+  var v=f.querySelector('.lf-bg');
+  var yr=document.getElementById('footer-year');if(yr)yr.textContent=new Date().getFullYear();
+  var still=window.matchMedia?matchMedia('(prefers-reduced-motion: reduce)'):{matches:false};
+  var near=false;
+  function showStill(){
+    if(!v.getAttribute('poster'))v.setAttribute('poster',v.dataset.poster);
+    v.classList.add('is-still'); // the still is lighter than the clip: see .lf-bg.is-still
+  }
+  function wake(){
+    if(still.matches){showStill();return;}
+    if(!v.getAttribute('src'))v.src=v.dataset.src;
+    var p=v.play();
+    if(p&&p.then)p.then(function(){v.classList.remove('is-still');},function(e){if(!e||e.name!=='AbortError')showStill();});
+  }
+  if(!('IntersectionObserver' in window)){f.classList.add('is-in');wake();return;}
+  f.classList.add('is-armed');
+  // Watch only once the page has settled (1s after load). While the posts are still
+  // loading the page is short and the footer sits near the top, which would otherwise
+  // fetch the clip and play the entrance before the posts push the footer down.
+  var watching=false;
+  function watch(){
+    if(watching)return;watching=true;
+    new IntersectionObserver(function(es){
+      near=es[es.length-1].isIntersecting;
+      if(near)wake();else v.pause();
+    },{rootMargin:'600px 0px'}).observe(f);
+    var reveal=new IntersectionObserver(function(es){
+      if(es[es.length-1].isIntersecting){f.classList.add('is-in');reveal.disconnect();}
+    },{threshold:.15});
+    reveal.observe(f);
+  }
+  addEventListener('load',function(){setTimeout(watch,1000);});
+  setTimeout(watch,8000); // in case load never fires (a stuck request)
+  if(still.addEventListener)still.addEventListener('change',function(){if(still.matches)v.pause();else if(near)wake();});
+})();
+</script>
 </div><!-- end main-app -->
 
 <!-- FRAME EDITOR — full-screen studio -->
