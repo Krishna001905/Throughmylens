@@ -4428,7 +4428,7 @@ document.getElementById('photo-file-input').addEventListener('change',function()
       v.noise,v.nrDetail,v.colorNoise,v.dehaze,p.ss].join('|'):null;
     let key=null;
     if(cacheable){
-      key=baseKey+(ln?'|L'+[p.lens.ver,p.lens.fd,p.lens.protect,lensParamKey(v.lens),v._lensView?1:0].join(','):'');
+      key=baseKey+(ln?'|L'+[p.lens.ver,p.lens.fd,p.lens.protect,p.lens.hs,lensParamKey(v.lens),v._lensView?1:0].join(','):'');
       if(preCache&&preCache.key===key){
         c.save(); c.setTransform(1,0,0,1,0,0); c.drawImage(preCache.canvas,0,0); c.restore();
         return true;
@@ -4449,7 +4449,7 @@ document.getElementById('photo-file-input').addEventListener('change',function()
     }
     if(ln){
       const maps=placeLensMaps(c,w,h,p);
-      lensData(img.data,W,H,maps,v.lens||{amount:0},{fd:p.lens.fd,protect:p.lens.protect,kind:p.lens.kind},
+      lensData(img.data,W,H,maps,v.lens||{amount:0},{fd:p.lens.fd,protect:p.lens.protect,kind:p.lens.kind,hs:p.lens.hs},
         (baseKey||'x')+'|'+W+'x'+H+'|'+p.lens.ver,!!v._lensView);
     }
     c.putImageData(img,0,0);
@@ -5463,26 +5463,11 @@ document.getElementById('photo-file-input').addEventListener('change',function()
   function lensPrepareB(A,W,H,maps,L,info,key){
     if(lensCacheB&&lensCacheB.key===key)return lensCacheB;
     lensCacheP=null;
-    const n=W*H, protect=!!info.protect, fd=info.fd==null?0.6:info.fd, band=lensBand(L);
+    const n=W*H, protect=!!info.protect, fd=info.fd==null?0.6:info.fd, band=lensBand(L,info.hs);
     let M=A.M, D=A.D;
-    // Only people near the focus distance are kept crisp. Each one's depth is
-    // the matte-weighted average around a pixel, so hair, whose own depth
-    // reads as background, takes the depth of the face beside it, while a
-    // passer-by further back is blurred with everything at their distance.
-    // (An outline you tapped is kept whole: you chose it.)
-    if(protect&&info.kind==='person'){
-      M=new Float32Array(A.M);
-      const MD=fbuf(37,n), Mb=fbuf(38,n), Db=fbuf(39,n), tmp=fbuf(40,n);
-      for(let p=0;p<n;p++)MD[p]=M[p]*D[p];
-      const rA=Math.max(4,Math.round(W*0.025));
-      boxBlurLuma(M,tmp,Mb,W,H,rA); boxBlurLuma(MD,tmp,Db,W,H,rA);
-      for(let p=0;p<n;p++){
-        if(M[p]<=0)continue;
-        const a=Mb[p]>1e-3?Db[p]/Mb[p]:D[p];
-        const e=Math.abs(a-fd)-0.08;
-        if(e>0){const t=e>=0.1?1:e/0.1;M[p]*=1-t*t*(3-2*t);}
-      }
-    }
+    // Only people near the focus distance are kept crisp, and each of them
+    // whole (an outline you tapped is kept whole too: you chose it)
+    if(protect&&info.kind==='person')M=lensPeopleNear(A.M,D,W,H,fd,band);
     // Where depth jumps across the focused distance, at the edge of
     // something near against something far, the filtered map passes through
     // the focused depth for a pixel or two, and would draw a thin sharp line
@@ -5512,6 +5497,38 @@ document.getElementById('photo-file-input').addEventListener('change',function()
     }
     lensCacheB={key,M,D,C};
     return lensCacheB;
+  }
+  // The people in a matte, each kept sharp or blurred whole. A person is
+  // one connected patch of it, at the middle of the depths inside it, so
+  // hair (whose own depth reads as background) and an arm held out stay as
+  // sharp as the face, while a passer-by further back blurs with everything
+  // at their distance. The soft edge round a patch goes with that patch;
+  // faint matte away from any patch is dropped.
+  function lensPeopleNear(M0,D,W,H,fd,band){
+    const n=W*H, lab=new Int32Array(n), q=new Int32Array(n), keep=[0];
+    let nl=0;
+    for(let s=0;s<n;s++){
+      if(lab[s]||M0[s]<=0.5)continue;
+      lab[s]=++nl;
+      let qh=0, qt=0; q[qt++]=s;
+      const dv=[];
+      while(qh<qt){
+        const p=q[qh++], x=p%W;
+        if(qh&1)dv.push(D[p]);
+        if(x>0&&!lab[p-1]&&M0[p-1]>0.5){lab[p-1]=nl;q[qt++]=p-1;}
+        if(x<W-1&&!lab[p+1]&&M0[p+1]>0.5){lab[p+1]=nl;q[qt++]=p+1;}
+        if(p>=W&&!lab[p-W]&&M0[p-W]>0.5){lab[p-W]=nl;q[qt++]=p-W;}
+        if(p<n-W&&!lab[p+W]&&M0[p+W]>0.5){lab[p+W]=nl;q[qt++]=p+W;}
+      }
+      dv.sort((a,b)=>a-b);
+      const e=Math.abs(dv[dv.length>>1]-fd)-band.hw-0.06;
+      keep[nl]=e<=0?1:e>=0.1?0:1-smooth(e/0.1);
+    }
+    const F=fbuf(37,n), G=fbuf(38,n), out=new Float32Array(n);
+    for(let p=0;p<n;p++)F[p]=lab[p]?keep[lab[p]]:0;
+    morph(F,G,W,H,Math.max(2,Math.round(Math.max(W,H)*0.01)),true);
+    for(let p=0;p<n;p++)out[p]=M0[p]*(lab[p]?F[p]:G[p]);
+    return out;
   }
   // The depth model sees the photo at about 518px, so just outside the
   // subject its depth is pulled towards the subject's own, and a ring of
@@ -5694,7 +5711,7 @@ document.getElementById('photo-file-input').addEventListener('change',function()
         const i=p*4, xh=x>>1, q=(row+xh)*4;
         let r=lin[d[i]], g=lin[d[i+1]], b=lin[d[i+2]];
         if(hb>0){
-          const t=(Y[p]-212)/38, u=(T[p]-10)/40;
+          const t=(Y[p]-226)/26, u=(T[p]-14)/40;
           if(t>0&&u>0){
             const st=t>1?1:t*t*(3-2*t), su=u>1?1:u*u*(3-2*u);
             const k=1+6*hb*st*su; r*=k; g*=k; b*=k;
@@ -5770,7 +5787,7 @@ document.getElementById('photo-file-input').addEventListener('change',function()
       const i=p*4;
       let r=lin[d[i]], g=lin[d[i+1]], b=lin[d[i+2]];
       if(hb>0){
-        const tt=(Y[p]-212)/38, u=(T[p]-10)/40;
+        const tt=(Y[p]-226)/26, u=(T[p]-14)/40;
         if(tt>0&&u>0){
           const st=tt>1?1:tt*tt*(3-2*tt), su=u>1?1:u*u*(3-2*u);
           const kk=1+6*hb*st*su; r*=kk; g*=kk; b*=kk;
@@ -5831,10 +5848,12 @@ document.getElementById('photo-file-input').addEventListener('change',function()
 
   // How much a pixel blurs, from 0 (sharp) to 1 (full), given its depth.
   // It eases out of the in-focus band, then grows steadily with the
-  // difference in depth, so the far background blurs more than the middle
-  function lensBand(L){
+  // difference in depth, so the far background blurs more than the middle.
+  // hs: how far the subject itself reaches either side of the focus, so
+  // the band holds all of it, and what stands beside it, in focus
+  function lensBand(L,hs){
     const rg=(L.range==null?30:L.range)/100;
-    return {hw:0.015+0.25*Math.pow(rg,1.4), tz:0.25+0.45*rg};
+    return {hw:0.015+0.25*Math.pow(rg,1.4)+(hs||0), tz:0.25+0.45*rg};
   }
   function lensCoc(z,fd,L,band){
     const b=band||lensBand(L);
@@ -5850,9 +5869,9 @@ document.getElementById('photo-file-input').addEventListener('change',function()
   // the depth map instead (near warm, far cool, the in-focus band green).
   function lensData(d,W,H,maps,L,info,key,view){
     const n=W*H, lin=srgbToLin();
-    const fd=info.fd==null?0.6:info.fd, protect=!!info.protect, band=lensBand(L);
+    const fd=info.fd==null?0.6:info.fd, protect=!!info.protect, band=lensBand(L,info.hs);
     const A=lensPrepareA(d,W,H,maps,key);
-    const keyB=key+'|'+fd.toFixed(4)+'|'+(protect?1:0)+'|'+(info.kind||'')+'|'+(L.range==null?30:L.range);
+    const keyB=key+'|'+fd.toFixed(4)+'|'+(protect?1:0)+'|'+(info.kind||'')+'|'+(L.range==null?30:L.range)+'|'+(info.hs||0).toFixed(4);
     const B=lensPrepareB(A,W,H,maps,L,info,keyB);
     const D=B.D, M=B.M, C=B.C;
     if(view){
@@ -5921,11 +5940,17 @@ document.getElementById('photo-file-input').addEventListener('change',function()
     const B=4, bw=Math.ceil(W/B), bh=Math.ceil(H/B);
     const bestY=new Float32Array(bw*bh), bestP=new Int32Array(bw*bh).fill(-1);
     const sumY=new Float32Array(bw*bh), cnt=new Uint16Array(bw*bh);
+    // Only lights well inside the blur open into discs: right beside
+    // something sharp, the bright texture of its edge (a white sleeve's
+    // knit) would spatter dots along it. And only near-white points: light
+    // that isn't clipped is already as bright as it really was
+    const Smin=fbuf(51,W*H);
+    morph(S,Smin,W,H,Math.max(2,Math.round(W*0.006)),false);
     for(let y=0;y<H;y++)for(let x=0;x<W;x++){
       const p=y*W+x, i=p*4, Yv=0.2126*d[i]+0.7152*d[i+1]+0.0722*d[i+2];
       const q=((y/B)|0)*bw+((x/B)|0);
       sumY[q]+=Yv; cnt[q]++;
-      if(S[p]<4||(protect&&M[p]>0.3)||Yv<205||T[p]<30)continue;
+      if(Smin[p]<4||(protect&&M[p]>0.3)||Yv<230||T[p]<34)continue;
       if(Yv>bestY[q]){bestY[q]=Yv;bestP[q]=p;}
     }
     const cands=[];
@@ -5940,14 +5965,14 @@ document.getElementById('photo-file-input').addEventListener('change',function()
         if(Math.abs(dx)<=1&&Math.abs(dy)<=1&&bestY[o]>v){peak=false;break;}
         around+=sumY[o]/cnt[o]; na++;
       }
-      if(peak&&na&&v-around/na>28)cands.push(q);
+      if(peak&&na&&v-around/na>32)cands.push(q);
     }
     cands.sort((a,b)=>bestY[b]-bestY[a]);
     const N=Math.min(cands.length,500), cx=W/2, cy=H/2, hd=Math.hypot(cx,cy);
     for(let c=0;c<N;c++){
       const p=bestP[cands[c]], x0=p%W, y0=(p/W)|0, i=p*4;
       const rho=Math.max(2,S[p]);
-      const ex=Math.min(1,(bestY[cands[c]]-205)/50);
+      const ex=Math.min(1,(bestY[cands[c]]-230)/25);
       const amp=hb*1.1*ex*Math.min(1,64/(rho*rho));
       if(amp<0.002)continue;
       const cr=lin[d[i]], cg=lin[d[i+1]], cb=lin[d[i+2]];
@@ -7742,6 +7767,144 @@ self.onmessage=e=>{chain=chain.then(()=>handle(e.data));};`;
     return og.getImageData(0,0,mw,mh).data;
   }
 
+  // Does a matte outline something standing in front of what is behind it?
+  // A real outline does: along most of its edge the depth drops as you step
+  // out of it. The patches MODNet marks on photos that aren't of people
+  // (a petal, part of a sweater, a calf's cheek) mostly end inside one
+  // surface, where the depth runs on unchanged, and the face beside them
+  // goes unmarked; trusting them blurs the face and cuts the petal out.
+  function matteFitsDepth(mat,dep,mw,mh){
+    const n=mw*mh, B=new Float32Array(n), NB=new Float32Array(n), BD=new Float32Array(n), NBD=new Float32Array(n);
+    for(let p=0;p<n;p++){const b=mat[p]>0.5?1:0;B[p]=b;NB[p]=1-b;BD[p]=b*dep[p];NBD[p]=(1-b)*dep[p];}
+    const r=Math.max(3,Math.round(Math.max(mw,mh)*0.02)), tmp=new Float32Array(n);
+    const sB=new Float32Array(n), sNB=new Float32Array(n), sBD=new Float32Array(n), sNBD=new Float32Array(n);
+    boxBlurLuma(B,tmp,sB,mw,mh,r); boxBlurLuma(NB,tmp,sNB,mw,mh,r);
+    boxBlurLuma(BD,tmp,sBD,mw,mh,r); boxBlurLuma(NBD,tmp,sNBD,mw,mh,r);
+    let edge=0, fits=0;
+    for(let y=1;y<mh-1;y++)for(let x=1;x<mw-1;x++){
+      const p=y*mw+x;
+      // the matte's own outline: a marked pixel with an unmarked neighbour
+      if(!B[p]||(B[p-1]&&B[p+1]&&B[p-mw]&&B[p+mw]))continue;
+      if(sB[p]<0.05||sNB[p]<0.05)continue;
+      edge++;
+      // nearer inside than outside, on either side of this stretch of edge
+      if(sBD[p]/sB[p]-sNBD[p]/sNB[p]>0.04)fits++;
+    }
+    return edge>0&&fits>=edge*0.6;
+  }
+
+  // The layer of the scene that some pixels at depth z0 belong to:
+  // everything joined to them without a jump in depth, the way a child,
+  // her arm and the calf whose cheek she holds are joined, and parted from
+  // the wall behind by an edge. Focus holds the depths of all of it, not
+  // just of one point, so a face a little further back than the hand stays
+  // sharp. It reaches no further than REACH from z0, and where it ends
+  // there rather than at an edge, as the ground does, running on smoothly
+  // away from the camera, it is no layer but a surface: null, and focus
+  // goes by distance alone, so the ground still softens with distance.
+  function depthLayer(dep,mw,mh,seeds,z0){
+    const n=mw*mh, inR=new Uint8Array(n), q=new Int32Array(n), TOL=0.012, REACH=0.2;
+    let qt=0, edge=0, cut=0;
+    for(const s of seeds)if(!inR[s]){inR[s]=1;q[qt++]=s;}
+    if(!qt)return null;
+    for(let qh=0;qh<qt;qh++){
+      const p=q[qh], z=dep[p], x=p%mw;
+      for(let k=0;k<4;k++){
+        let o;
+        if(k===0){if(x===0)continue;o=p-1;}
+        else if(k===1){if(x===mw-1)continue;o=p+1;}
+        else if(k===2){if(p<mw)continue;o=p-mw;}
+        else{if(p>=n-mw)continue;o=p+mw;}
+        if(inR[o])continue;
+        const zo=dep[o];
+        if(Math.abs(zo-z)>=TOL)edge++;
+        else if(Math.abs(zo-z0)>REACH)cut++;
+        else{inR[o]=1;q[qt++]=o;}
+      }
+    }
+    if(qt>n*0.7||qt<n*0.005||cut>edge*0.5)return null;
+    const dv=[];
+    for(let j=0;j<qt;j+=3)dv.push(dep[q[j]]);
+    dv.sort((a,b)=>a-b);
+    const lo=dv[Math.floor(dv.length*0.1)], hi=dv[Math.floor(dv.length*0.9)];
+    // most of it lying well away from z0 (the far trees a path joins the
+    // walkers to) isn't the layer of what was focused on
+    if(z0<lo-0.02||z0>hi+0.02)return null;
+    return {depth:(lo+hi)/2,spread:Math.min(0.12,(hi-lo)/2),area:qt/n};
+  }
+  // the layer at a point you tapped, worked out once per point
+  function lensLayerAt(item,u,v){
+    const A=item._lens, map=item._lensLayer||(item._lensLayer=new Map()), key=u.toFixed(4)+','+v.toFixed(4);
+    if(!map.has(key)){
+      const x=Math.max(0,Math.min(A.mw-1,Math.round(u*A.mw-0.5))), y=Math.max(0,Math.min(A.mh-1,Math.round(v*A.mh-0.5)));
+      map.set(key,depthLayer(A.depthF,A.mw,A.mh,[y*A.mw+x],lensSampleMap(A.depthF,A,u,v)));
+    }
+    return map.get(key);
+  }
+
+  // What the photo already holds sharp. An edge's crispness shows in how
+  // much of its contrast a slight blur takes away (the re-blur ratio of
+  // Zhuo and Sim): much from a sharp edge, little from one already soft;
+  // from it comes the edge's own blur radius. Over each distance, that
+  // radius is smallest where the lens was focused: on the butterfly and
+  // the stem before it, not the flowers behind. The distances nearly as
+  // sharp as the sharpest, lo..hi, are what the photographer meant to be
+  // sharp, and stay so. A photo sharp nearly all through, as most
+  // landscapes are, or only in a sliver, tells nothing: null. pt: where
+  // the crisp edges in that range gather, favouring the middle, as the
+  // likely place of the subject.
+  function aiFocus(img,dep,mw,mh){
+    const n=mw*mh, cv=newCanvas(mw,mh), g=cv.getContext('2d',RF);
+    g.imageSmoothingQuality='high'; g.drawImage(img,0,0,mw,mh);
+    const d=g.getImageData(0,0,mw,mh).data;
+    const Y=new Float32Array(n), Yb=new Float32Array(n), tmp=new Float32Array(n), t2=new Float32Array(n), R=new Float32Array(n);
+    for(let p=0,i=0;p<n;p++,i+=4)Y[p]=0.2126*d[i]+0.7152*d[i+1]+0.0722*d[i+2];
+    boxBlurLuma(Y,tmp,t2,mw,mh,1); boxBlurLuma(t2,tmp,Yb,mw,mh,1);
+    const NB=20, sum=new Float64Array(NB), cnt=new Float64Array(NB);
+    for(let y=2;y<mh-2;y++)for(let x=2;x<mw-2;x++){
+      const p=y*mw+x, gx=Y[p+1]-Y[p-1], gy=Y[p+mw]-Y[p-mw], g1=Math.sqrt(gx*gx+gy*gy);
+      if(g1<16)continue;                       // edges only
+      // not where the depth changes fast: at an outline it is only a guess
+      if(Math.max(Math.abs(dep[p+2]-dep[p-2]),Math.abs(dep[p+2*mw]-dep[p-2*mw]))>0.048)continue;
+      const bx=Yb[p+1]-Yb[p-1], by=Yb[p+mw]-Yb[p-mw];
+      const r=Math.min(4,g1/(Math.sqrt(bx*bx+by*by)+1e-3)), b=Math.min(NB-1,(dep[p]*NB)|0);
+      R[p]=r; sum[b]+=r; cnt[b]++;
+    }
+    // the blur radius at each distance with edges enough to judge: an edge
+    // blurred by s has a ratio of sqrt(s*s+v)/s, v (1.33) the re-blur's
+    const sig=new Array(NB).fill(null);
+    let best=Infinity;
+    for(let b=0;b<NB;b++)if(cnt[b]>=n*0.003){
+      const m=sum[b]/cnt[b];
+      sig[b]=1.155/Math.sqrt(Math.max(1e-3,m*m-1)); best=Math.min(best,sig[b]);
+    }
+    if(!(best<Infinity))return null;
+    let b0=-1, b1=-1;
+    for(let b=0;b<NB;b++)if(sig[b]!=null&&sig[b]<=best*1.4){if(b0<0)b0=b;b1=b;}
+    // the crisp edges' own depths in those distances
+    const rc=Math.sqrt(1+Math.pow(1.155/(best*1.4),2)), zl=b0/NB, zh=(b1+1)/NB, F=new Float32Array(n), zs=[];
+    let inr=0;
+    for(let p=0;p<n;p++){
+      const z=dep[p];
+      if(z<zl||z>=zh)continue;
+      inr++;
+      if(R[p]>=rc){F[p]=1; if(p&1)zs.push(z);}
+    }
+    if(zs.length<20)return null;
+    zs.sort((a,b)=>a-b);
+    const lo=zs[Math.floor(zs.length*0.03)], hi=zs[Math.floor(zs.length*0.97)], frac=inr/n;
+    if(frac>0.85||frac<0.04||hi-lo>0.7)return null;
+    // where those edges gather
+    const Fs=new Float32Array(n);
+    boxBlurLuma(F,tmp,Fs,mw,mh,Math.max(3,Math.round(Math.max(mw,mh)*0.03)));
+    let top=-1e9, bp=-1;
+    for(let y=Math.floor(mh*0.08);y<mh*0.92;y+=2)for(let x=Math.floor(mw*0.08);x<mw*0.92;x+=2){
+      const p=y*mw+x, dx=x/mw-0.5, dy=y/mh-0.5, s=Fs[p]*(1-0.8*(dx*dx+dy*dy));
+      if(s>top){top=s;bp=p;}
+    }
+    return {lo,hi,pt:bp>=0&&Fs[bp]>0.02?[((bp%mw)+0.5)/mw,(Math.floor(bp/mw)+0.5)/mh]:null};
+  }
+
   // Depth and the person matte for one photo (the original, so the maps
   // stay in its own coordinates). Results live on the photo's queue item,
   // never in edits.
@@ -7774,32 +7937,60 @@ self.onmessage=e=>{chain=chain.then(()=>handle(e.data));};`;
     }
     sd.sort((a,b)=>a-b);
     // MODNet is trained on people; on other photos it can mark odd areas. A
-    // subject must be a sensible size and nearer than most of the scene
+    // subject must be a sensible size, nearer than most of the scene, and
+    // stand in front of what is around it (see matteFitsDepth)
     const all=[]; for(let p=0;p<mw*mh;p+=7)all.push(depthF[p]); all.sort((a,b)=>a-b);
     const found=subj>mw*mh*0.015&&subj<mw*mh*0.85&&sd.length>0&&
-      sd[Math.floor(sd.length/2)]>=all[Math.floor(all.length*0.45)];
-    // With no one in the photo, focus goes to the nearer things in the
-    // middle, and the outline model is shown where a subject most likely
-    // is: the nearest sizeable thing, favouring the middle of the frame. A
-    // scene with nothing standing out, like a landscape, gets no outline
-    const mid=[];
-    for(let y=Math.floor(mh*0.3);y<mh*0.7;y+=2)for(let x=Math.floor(mw*0.3);x<mw*0.7;x+=2)mid.push(depthF[y*mw+x]);
-    mid.sort((a,b)=>a-b);
-    const autoDepth=mid[Math.floor(mid.length*0.8)]||0.6;
-    let auto=null;
-    if(!found){
-      const Ds=new Float32Array(mw*mh), tmp=new Float32Array(mw*mh);
-      boxBlurLuma(depthF,tmp,Ds,mw,mh,Math.max(2,Math.round(Math.max(mw,mh)*0.03)));
-      let best=-1e9, bp=-1;
-      for(let y=Math.floor(mh*0.1);y<mh*0.9;y+=2)for(let x=Math.floor(mw*0.1);x<mw*0.9;x+=2){
-        const dx=x/mw-0.5, dy=y/mh-0.5, s=Ds[y*mw+x]-0.6*(dx*dx+dy*dy);
-        if(s>best){best=s;bp=y*mw+x;}
+      sd[Math.floor(sd.length/2)]>=all[Math.floor(all.length*0.45)]&&
+      matteFitsDepth(matteF,depthF,mw,mh);
+    // With no one in the photo, focus holds what the photo already holds
+    // sharp, and the outline model is shown where its crispest edges gather
+    // (see aiFocus). Failing that, focus goes to the nearer things in the
+    // middle, and the outline model to the nearest sizeable thing,
+    // favouring the middle of the frame. A scene with nothing standing out,
+    // like a landscape, gets no outline
+    const foc=found?null:aiFocus(img,depthF,mw,mh);
+    let autoDepth, autoSpread=0, auto=null;
+    if(foc){
+      autoDepth=(foc.lo+foc.hi)/2; autoSpread=Math.min(0.25,(foc.hi-foc.lo)/2); auto=foc.pt;
+    }else{
+      const mid=[];
+      for(let y=Math.floor(mh*0.3);y<mh*0.7;y+=2)for(let x=Math.floor(mw*0.3);x<mw*0.7;x+=2)mid.push(depthF[y*mw+x]);
+      mid.sort((a,b)=>a-b);
+      autoDepth=mid[Math.floor(mid.length*0.8)]||0.6;
+      {
+        // ...and holds all of the layer those things belong to
+        const seeds=[];
+        for(let y=Math.floor(mh*0.3);y<mh*0.7;y+=2)for(let x=Math.floor(mw*0.3);x<mw*0.7;x+=2){
+          const p=y*mw+x; if(Math.abs(depthF[p]-autoDepth)<0.01)seeds.push(p);
+        }
+        const lay=depthLayer(depthF,mw,mh,seeds,autoDepth);
+        if(lay){autoDepth=lay.depth;autoSpread=lay.spread;}
       }
-      if(bp>=0&&Ds[bp]-all[Math.floor(all.length*0.5)]>0.12)
-        auto=[((bp%mw)+0.5)/mw,(Math.floor(bp/mw)+0.5)/mh];
+      if(!found){
+        const Ds=new Float32Array(mw*mh), tmp=new Float32Array(mw*mh);
+        boxBlurLuma(depthF,tmp,Ds,mw,mh,Math.max(2,Math.round(Math.max(mw,mh)*0.03)));
+        let best=-1e9, bp=-1;
+        for(let y=Math.floor(mh*0.1);y<mh*0.9;y+=2)for(let x=Math.floor(mw*0.1);x<mw*0.9;x+=2){
+          const dx=x/mw-0.5, dy=y/mh-0.5, s=Ds[y*mw+x]-0.6*(dx*dx+dy*dy);
+          if(s>best){best=s;bp=y*mw+x;}
+        }
+        if(bp>=0&&Ds[bp]-all[Math.floor(all.length*0.5)]>0.12)
+          auto=[((bp%mw)+0.5)/mw,(Math.floor(bp/mw)+0.5)/mh];
+      }
+    }
+    // The person's distance, and how far they reach either side of it (a
+    // face turned away, an arm held out), from the middle of the depths in
+    // the matte, leaving out what lies well away from their median, such as
+    // someone further back; focus holds all of that range
+    let sDepth=null, sSpread=0;
+    if(found){
+      const med=sd[sd.length>>1], core=sd.filter(z=>Math.abs(z-med)<=0.2);
+      const lo=core[Math.floor(core.length*0.1)], hi=core[Math.floor(core.length*0.9)];
+      sDepth=(lo+hi)/2; sSpread=Math.min(0.15,(hi-lo)/2);
     }
     item._lens={ready:true,ver:'L'+(++devSeq),base,mw,mh,W,H,depthF,matteF,
-      subjectFound:found,subjectDepth:found?sd[Math.floor(sd.length/2)]:null,autoDepth,auto};
+      subjectFound:found,subjectDepth:sDepth,subjectSpread:sSpread,autoDepth,autoSpread,auto,autoSharp:!!foc};
     item._lensMaps=null;
     return item._lens;
   }
@@ -7946,11 +8137,13 @@ self.onmessage=e=>{chain=chain.then(()=>handle(e.data));};`;
     const dv=[];
     for(let p=0;p<n;p+=2)if(m[p]>0.5)dv.push(A.depthF[p]);
     dv.sort((a,b)=>a-b);
-    const depth=dv[dv.length>>1];
+    const depth=dv[dv.length>>1], p10=dv[Math.floor(dv.length*0.1)], p90=dv[Math.floor(dv.length*0.9)];
     // a surface running away from the camera (the ground, a wall) is
     // focused by depth instead, so it still softens with distance
-    if(dv[Math.floor(dv.length*0.9)]-dv[Math.floor(dv.length*0.1)]>0.35)return null;
-    if(auto){
+    if(p90-p10>0.35)return null;
+    if(auto&&A.autoSharp){
+      if(Math.abs(depth-A.autoDepth)>A.autoSpread+0.08)return null;
+    }else if(auto){
       const bin=new Float32Array(n), grown=new Float32Array(n);
       for(let p=0;p<n;p++)bin[p]=m[p]>0.5?1:0;
       morph(bin,grown,mw,mh,Math.max(3,Math.round(Math.max(mw,mh)*0.04)),true);
@@ -7962,7 +8155,8 @@ self.onmessage=e=>{chain=chain.then(()=>handle(e.data));};`;
     }
     const mask=new Uint8Array(n);
     for(let p=0;p<n;p++)mask[p]=Math.round(m[p]*255);
-    return {mask,depth,area:best.area,score:best.score};
+    // focus at the middle of its depths, holding all of it (see lensBand)
+    return {mask,depth:(p10+p90)/2,spread:Math.min(0.15,(p90-p10)/2),area:best.area,score:best.score};
   }
   let lensOutlineText='';
   async function lensOutlineRun(item,focus,auto){
@@ -8061,24 +8255,33 @@ self.onmessage=e=>{chain=chain.then(()=>handle(e.data));};`;
   // outline model draws round what was tapped.
   function lensInfo(item,L){
     const A=item._lens, band=lensBand(L), keep=L.protect!==false;
-    let fd, onSubject=false;
+    let fd, hs=0, onSubject=false;
     if(L.focus){
       onSubject=A.subjectFound&&lensSampleMap(A.matteF,A,L.focus[0],L.focus[1])>0.5;
-      if(!onSubject){
+      if(onSubject){fd=A.subjectDepth;hs=A.subjectSpread||0;}
+      else{
         const e=lensObjFor(item,L.focus,false);
-        if(e.obj)return {fd:e.obj.depth,protect:keep,kind:'object',obj:e.obj,objKey:e.key};
+        if(e.obj)return {fd:e.obj.depth,protect:keep,kind:'object',obj:e.obj,objKey:e.key,hs:e.obj.spread||0};
+        // nothing outlined there (yet): the layer the tapped point is in
+        const lay=lensLayerAt(item,L.focus[0],L.focus[1]);
+        if(lay){fd=lay.depth;hs=lay.spread;}
+        else fd=lensSampleMap(A.depthF,A,L.focus[0],L.focus[1]);
       }
-      fd=lensSampleMap(A.depthF,A,L.focus[0],L.focus[1]);
-    }else if(A.subjectFound){fd=A.subjectDepth;onSubject=true;}
+    }else if(A.subjectFound){fd=A.subjectDepth;hs=A.subjectSpread||0;onSubject=true;}
     else{
       if(A.auto){
-        const e=lensObjFor(item,A.auto,true);
-        if(e.obj)return {fd:e.obj.depth,protect:keep,kind:'object',obj:e.obj,objKey:e.key};
+        const e=lensObjFor(item,A.auto,true), o=e.obj;
+        if(o&&A.autoSharp){
+          // the outline, and with it all the photo holds sharp
+          const lo=Math.min(o.depth-(o.spread||0),A.autoDepth-A.autoSpread), hi=Math.max(o.depth+(o.spread||0),A.autoDepth+A.autoSpread);
+          return {fd:(lo+hi)/2,protect:keep,kind:'object',obj:o,objKey:e.key,hs:Math.min(0.25,(hi-lo)/2)};
+        }
+        if(o)return {fd:o.depth,protect:keep,kind:'object',obj:o,objKey:e.key,hs:o.spread||0};
       }
-      fd=A.autoDepth!=null?A.autoDepth:0.6;
+      fd=A.autoDepth!=null?A.autoDepth:0.6; hs=A.autoSpread||0;
     }
-    const inFocus=A.subjectFound&&(onSubject||Math.abs(A.subjectDepth-fd)<band.hw+0.06);
-    return {fd,protect:keep&&inFocus,kind:inFocus?'person':null};
+    const inFocus=A.subjectFound&&(onSubject||Math.abs(A.subjectDepth-fd)<band.hw+hs+(A.subjectSpread||0)+0.06);
+    return {fd,protect:keep&&inFocus,kind:inFocus?'person':null,hs};
   }
 
   // ── Lens blur UI ──
@@ -8181,6 +8384,9 @@ self.onmessage=e=>{chain=chain.then(()=>handle(e.data));};`;
         :oe&&oe.failed?'Couldn\u2019t outline that \u2014 focused at its distance instead.'
         :'Focused at the distance you tapped.')
       :info.kind==='person'?'Focused on the subject \u2014 tap Pick focus to change it.'
+      :item._lens.autoSharp?(info.kind==='object'
+        ?'Kept sharp what\u2019s in focus in your photo, its subject outlined by AI \u2014 tap Pick focus to change it.'
+        :'Kept sharp what\u2019s in focus in your photo \u2014 tap Pick focus to change it.')
       :info.kind==='object'?'Focused on the nearest subject, outlined by AI \u2014 tap Pick focus to change it.'
       :'No clear subject found \u2014 focused on the nearer things in the middle. Tap Pick focus to choose one.';
   }
@@ -9438,7 +9644,7 @@ self.onmessage=e=>{chain=chain.then(()=>handle(e.data));};`;
     const L=edits.lens;
     if(L&&L.on&&item._lens&&item._lens.ready){
       const info=lensInfo(item,L), mp=lensMapsFor(item,L,orientNow(),info);
-      P.lens={canvas:mp.canvas,ver:mp.key,verBase:item._lens.ver+'|'+geoSig(edits,orientNow()),fd:info.fd,protect:info.protect,kind:info.kind};
+      P.lens={canvas:mp.canvas,ver:mp.key,verBase:item._lens.ver+'|'+geoSig(edits,orientNow()),fd:info.fd,protect:info.protect,kind:info.kind,hs:info.hs||0};
     }
     return P;
   }
