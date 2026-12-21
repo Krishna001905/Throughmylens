@@ -1673,6 +1673,11 @@ textarea:focus-visible,select:focus-visible,[tabindex]:focus-visible{
 
   /* Type: nothing much under 12px */
   .hero-eyebrow{font-size:.75rem;letter-spacing:.24em;}
+  /* "Moments found around me" on one line: the line is about 10.3 times its font size wide,
+     so the size gives way only where the phone is too narrow for the usual one. It measures
+     the title's own width (cqi), which leaves out a scrollbar; older browsers use the screen's */
+  .hero{container-type:inline-size;}
+  .hero h1{font-size:min(clamp(2.1rem,6vw,3.8rem),calc((100vw - 2.4rem) / 10.6));font-size:min(clamp(2.1rem,6vw,3.8rem),calc(100cqi / 10.6));}
   .section-count{font-size:.75rem;letter-spacing:.12em;}
   .post-date{font-size:.8rem;}
   .card-photo-count{font-size:.7rem;top:8px;right:8px;padding:.22rem .55rem;border-radius:10px;}
