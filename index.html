@@ -1225,6 +1225,13 @@ input#frame-zoom-slider{
 @media(max-width:600px){.lens-wrap{padding:.2rem .8rem .7rem;}}
 @media (pointer:coarse){.lens-go{min-height:46px;}}
 @media(prefers-reduced-motion:reduce){.lens-bar span,.lens-go{transition:none;}.lens-status.busy::before{animation:none;}}
+/* Focus comes first: what to do on the photo, and what the AI made of it */
+.lens-focus{padding:0 0 .65rem;margin:0 0 .5rem;border-bottom:1px solid #232323;}
+.lens-focus>.lens-row{margin-top:.15rem;}
+.lens-tip{display:flex;align-items:center;gap:.5rem;font-family:var(--fb);font-size:.64rem;line-height:1.45;color:#c4c4b8;margin:.6rem 0 0;}
+.lens-tip svg{width:16px;height:16px;flex-shrink:0;color:#9acc8a;}
+.lens-focus .lens-status{margin:.3rem 0 0;color:#85857b;}
+.lens-focus .lens-status.busy{color:#9acc8a;}
 
 /* ══ MASKS ════════════════════════════════════ */
 .fe-mask-list{
@@ -5765,16 +5772,16 @@ document.getElementById('photo-file-input').addEventListener('change',function()
     lensCacheP={key,levels:lensPyramid(d,W,H,A,L,wt)};
     return lensCacheP;
   }
-  // What is out of focus in front of the subject spreads its blur over it,
-  // as a stem lying across a wing does through a real lens: soft-edged, not
-  // cut out round the subject. Near pixels are sorted into layers by how
-  // far they blur (each pixel shared between the two nearest radii), each
-  // layer is spread by its own disc, and laid over the subject, the
-  // smallest blur first. (Elsewhere the main blur already mixes what is in
-  // front with what is behind, and the depth map is too coarse to do
-  // better: only the subject has an outline sharp enough to show a cut.)
+  // What is out of focus in front of the focus spreads its blur over what
+  // it hides, as a stem lying across a wing does through a real lens: soft-
+  // edged, not cut out round the wing. Near pixels are sorted into layers by
+  // how far they blur (each pixel shared between the two nearest radii),
+  // each layer is spread by its own disc, and laid over the subject and
+  // over anything else in focus, the smallest blur first. Focus on the
+  // background, and the person nearer than it blurs over it the same way.
+  // (What is behind the focus, blurred itself, already takes in the light
+  // in front of it in the main blur.)
   function lensNearField(d,W,H,A,L,D,C,M,S,nearEdge,protect,out){
-    if(!protect)return;
     const lin=srgbToLin(), hb=(L.boost==null?30:L.boost)/100, Y=A.Y, T=A.T, nlv=LENS_R.length;
     const lay=[];
     for(let y=0;y<H;y++)for(let x=0;x<W;x++){
@@ -5815,10 +5822,13 @@ document.getElementById('photo-file-input').addEventListener('change',function()
       const x0=Math.max(0,Lj.x0-gr), y0=Math.max(0,Lj.y0-gr), x1=Math.min(w-1,Lj.x1+gr), y1=Math.min(h-1,Lj.y1+gr);
       if(j===1)blur121(dt,w,h);
       else Lj.data=lensConvolve(dt,w,h,taps,x0,y0,x1,y1);
-      // lay it over the subject, by how much each pixel is subject
+      // lay it over what is in focus behind it (the subject, by how much each
+      // pixel is subject, and anything else, by how sharp it is)
       const X0=x0*f, Y0=y0*f, X1=Math.min(W-1,(x1+1)*f-1), Y1=Math.min(H-1,(y1+1)*f-1);
       for(let y=Y0;y<=Y1;y++)for(let x=X0;x<=X1;x++){
-        const p=y*W+x, rf=M[p];
+        const p=y*W+x, c=C[p];
+        let rf=D[p]>nearEdge?0:c<=0.05?1:c>=0.25?0:1-(c-0.05)/0.2;
+        if(protect&&M[p]>rf)rf=M[p];
         if(rf<=0.02)continue;
         const wv=lensSample(Lj,x,y,V);
         if(wv<0.004)continue;
@@ -7892,17 +7902,49 @@ self.onmessage=e=>{chain=chain.then(()=>handle(e.data));};`;
     }
     if(zs.length<20)return null;
     zs.sort((a,b)=>a-b);
-    const lo=zs[Math.floor(zs.length*0.03)], hi=zs[Math.floor(zs.length*0.97)], frac=inr/n;
+    let lo=zs[Math.floor(zs.length*0.03)], hi=zs[Math.floor(zs.length*0.97)];
+    const frac=inr/n;
     if(frac>0.85||frac<0.04||hi-lo>0.7)return null;
     // where those edges gather
-    const Fs=new Float32Array(n);
-    boxBlurLuma(F,tmp,Fs,mw,mh,Math.max(3,Math.round(Math.max(mw,mh)*0.03)));
+    const Fs=new Float32Array(n), rw=Math.max(3,Math.round(Math.max(mw,mh)*0.03));
+    boxBlurLuma(F,tmp,Fs,mw,mh,rw);
     let top=-1e9, bp=-1;
     for(let y=Math.floor(mh*0.08);y<mh*0.92;y+=2)for(let x=Math.floor(mw*0.08);x<mw*0.92;x+=2){
       const p=y*mw+x, dx=x/mw-0.5, dy=y/mh-0.5, s=Fs[p]*(1-0.8*(dx*dx+dy*dy));
       if(s>top){top=s;bp=p;}
     }
-    return {lo,hi,pt:bp>=0&&Fs[bp]>0.02?[((bp%mw)+0.5)/mw,(Math.floor(bp/mw)+0.5)/mh]:null};
+    const pt=bp>=0&&Fs[bp]>0.02?[((bp%mw)+0.5)/mw,(Math.floor(bp/mw)+0.5)/mh]:null;
+    // A photo with some distance clearly blurred was taken with the depth of
+    // field it shows, and keeps all of lo..hi sharp. One with none (a
+    // phone's, most often) was sharp all through: that says nothing about
+    // what was meant to be sharp beyond the subject. There only the run of
+    // sharp distances the subject stands in is kept, so a calf standing
+    // further back, sharp in the photo, still blurs as a lens would blur it
+    let worst=0;
+    for(const s of sig)if(s!=null&&s>worst)worst=s;
+    if(pt&&worst<best*1.8){
+      // the subject's distance: the middle of the crisp edges round pt
+      const cx=bp%mw, cy=Math.floor(bp/mw), zv=[];
+      for(let y=Math.max(0,cy-rw);y<=Math.min(mh-1,cy+rw);y++)for(let x=Math.max(0,cx-rw);x<=Math.min(mw-1,cx+rw);x++){
+        const p=y*mw+x; if(F[p])zv.push(dep[p]);
+      }
+      zv.sort((a,b)=>a-b);
+      const ok=b=>b>=0&&b<NB&&sig[b]!=null&&sig[b]<=best*1.4;
+      let sb=zv.length?Math.min(NB-1,(zv[zv.length>>1]*NB)|0):-1;
+      if(sb>=0&&!ok(sb))sb=ok(sb-1)?sb-1:ok(sb+1)?sb+1:-1;
+      if(sb>=0){
+        let r0=sb, r1=sb;
+        while(ok(r0-1))r0--;
+        while(ok(r1+1))r1++;
+        const zl2=r0/NB, zh2=(r1+1)/NB, z2=[];
+        for(let p=1;p<n;p+=2)if(F[p]&&dep[p]>=zl2&&dep[p]<zh2)z2.push(dep[p]);
+        if(z2.length>=20){
+          z2.sort((a,b)=>a-b);
+          lo=z2[Math.floor(z2.length*0.03)]; hi=z2[Math.floor(z2.length*0.97)];
+        }
+      }
+    }
+    return {lo,hi,pt};
   }
 
   // Depth and the person matte for one photo (the original, so the maps
@@ -7989,8 +8031,45 @@ self.onmessage=e=>{chain=chain.then(()=>handle(e.data));};`;
       const lo=core[Math.floor(core.length*0.1)], hi=core[Math.floor(core.length*0.9)];
       sDepth=(lo+hi)/2; sSpread=Math.min(0.15,(hi-lo)/2);
     }
+    // Where the focus ring stands while the AI chooses the focus: on a
+    // person, the middle of the top of the matte, where a face usually is
+    // (snapped onto the matte, so it never sits between two people); else
+    // the point found above; failing that, where most of the focused
+    // distance gathers, favouring the middle of the frame
+    let autoPt=null;
+    const at=p=>[((p%mw)+0.5)/mw,(Math.floor(p/mw)+0.5)/mh];
+    if(found){
+      let y0=-1, y1=-1;
+      for(let y=0;y<mh&&y0<0;y++)for(let x=0;x<mw;x++)if(matteF[y*mw+x]>0.5){y0=y;break;}
+      for(let y=mh-1;y>=0&&y1<0;y--)for(let x=0;x<mw;x++)if(matteF[y*mw+x]>0.5){y1=y;break;}
+      const yb=y0+Math.max(1,Math.round((y1-y0)*0.3));
+      let sx=0, sy=0, cnt=0;
+      for(let y=y0;y<=yb;y++)for(let x=0;x<mw;x++)if(matteF[y*mw+x]>0.5){sx+=x;sy+=y;cnt++;}
+      if(cnt){
+        const mx=sx/cnt, my=sy/cnt;
+        let bd=Infinity, bp=-1;
+        for(let y=y0;y<=yb;y++)for(let x=0;x<mw;x++){
+          const p=y*mw+x;
+          if(matteF[p]<=0.5)continue;
+          const dd=(x-mx)*(x-mx)+(y-my)*(y-my);
+          if(dd<bd){bd=dd;bp=p;}
+        }
+        if(bp>=0)autoPt=at(bp);
+      }
+    }else if(auto)autoPt=auto;
+    if(!autoPt){
+      const n=mw*mh, I=new Float32Array(n), Is=new Float32Array(n), tmp=new Float32Array(n), tol=Math.max(0.03,autoSpread);
+      for(let p=0;p<n;p++)I[p]=Math.abs(depthF[p]-autoDepth)<=tol?1:0;
+      boxBlurLuma(I,tmp,Is,mw,mh,Math.max(3,Math.round(Math.max(mw,mh)*0.03)));
+      let top=-1, bp=-1;
+      for(let y=Math.floor(mh*0.1);y<mh*0.9;y+=2)for(let x=Math.floor(mw*0.1);x<mw*0.9;x+=2){
+        const p=y*mw+x, dx=x/mw-0.5, dy=y/mh-0.5, s=Is[p]*(1-0.8*(dx*dx+dy*dy));
+        if(I[p]&&s>top){top=s;bp=p;}
+      }
+      if(bp>=0)autoPt=at(bp);
+    }
     item._lens={ready:true,ver:'L'+(++devSeq),base,mw,mh,W,H,depthF,matteF,
-      subjectFound:found,subjectDepth:sDepth,subjectSpread:sSpread,autoDepth,autoSpread,auto,autoSharp:!!foc};
+      subjectFound:found,subjectDepth:sDepth,subjectSpread:sSpread,autoDepth,autoSpread,auto,autoSharp:!!foc,autoPt};
     item._lensMaps=null;
     return item._lens;
   }
@@ -8179,7 +8258,13 @@ self.onmessage=e=>{chain=chain.then(()=>handle(e.data));};`;
       map.set(key,e);
       e.p=lensOutlineRun(item,focus,auto)
         .then(o=>{e.obj=o;},err=>{e.failed=true;console.warn('Lens blur outline:',err);})
-        .then(()=>{e.done=true;e.p=null;if(queue[queueIdx]===item){syncLensUI();scheduleDraw();}});
+        .then(()=>{
+          e.done=true; e.p=null;
+          if(queue[queueIdx]!==item)return;
+          // the outline the focus uses has come: show what it keeps sharp
+          if(e.obj&&edits.lens&&lensObjCurrent(item,edits.lens)===e)lensFlashPending=true;
+          syncLensUI(); scheduleDraw();
+        });
     }
     return e;
   }
@@ -8236,7 +8321,7 @@ self.onmessage=e=>{chain=chain.then(()=>handle(e.data));};`;
     }
     const cv=newCanvas(mw,mh), g=cv.getContext('2d',RF), id=g.createImageData(mw,mh);
     id.data.set(out); g.putImageData(id,0,0);
-    item._lensMaps={key,canvas:cv};
+    item._lensMaps={key,canvas:cv,data:out};
     return item._lensMaps;
   }
   function lensSampleMap(F,A,u,v){
@@ -8302,19 +8387,23 @@ self.onmessage=e=>{chain=chain.then(()=>handle(e.data));};`;
       </div>
       <p class="lens-error" id="lens-error" hidden></p>
       <div class="lens-controls" id="lens-controls" hidden>
+        <div class="lens-focus">
+          <div class="lens-row">
+            <span class="lens-label">Focus</span>
+            <button type="button" class="fe-reset-btn" id="ln-auto" onclick="feLensAuto()" title="Let the AI choose what stays sharp">Auto</button>
+            <button type="button" class="fe-reset-btn" id="ln-view" onclick="feLensView()" title="See the AI\u2019s depth map: warm is near, cool is far, green is sharp">Show depth</button>
+          </div>
+          <p class="lens-tip"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="6.2"/><circle cx="10" cy="10" r="1.3" fill="currentColor" stroke="none"/><path d="M10 1.2v3.2M10 15.6v3.2M1.2 10h3.2M15.6 10h3.2"/></svg><span id="lens-tip-text"></span></p>
+          <p class="lens-status" id="lens-status" aria-live="polite"></p>
+        </div>
         <div class="fe-adjust-grid lens-grid">
           ${miniRow('ln-amount','Blur',0,100,50,"feSetLens('amount',this.value)")}
-          ${miniRow('ln-range','Focus range',0,100,30,"feSetLens('range',this.value)")}
+          ${miniRow('ln-range','Focus range',0,100,30,"feSetLens('range',this.value)",' data-hold="lensband"')}
           ${miniRow('ln-boost','Highlights',0,100,30,"feSetLens('boost',this.value)")}
         </div>
         <div class="lens-row">
           <span class="lens-label">Bokeh</span>
           ${['soft','round','bubble'].map(k=>`<button type="button" class="mix-mode lens-shape" data-shape="${k}" onclick="feLensShape('${k}')">${k[0].toUpperCase()+k.slice(1)}</button>`).join('')}
-        </div>
-        <div class="lens-row">
-          <span class="lens-label">Focus</span>
-          <button type="button" class="fe-reset-btn" id="ln-focus" onclick="feLensMode('focus')" title="Then tap what should be sharp: the AI outlines it">Pick focus</button>
-          <button type="button" class="fe-reset-btn" id="ln-view" onclick="feLensView()" title="See the AI\u2019s depth map: warm is near, cool is far, green is sharp">Show depth</button>
         </div>
         <div class="lens-row">
           <span class="lens-label">Subject</span>
@@ -8329,7 +8418,6 @@ self.onmessage=e=>{chain=chain.then(()=>handle(e.data));};`;
         <div class="fe-adjust-grid lens-grid" id="ln-brush-row" hidden>
           ${miniRow('ln-brush','Brush',1,100,35,"feLensBrush(this.value)")}
         </div>
-        <p class="lens-status" id="lens-status"></p>
       </div>
     </div>`;
   }
@@ -8362,34 +8450,35 @@ self.onmessage=e=>{chain=chain.then(()=>handle(e.data));};`;
     set('ln-amount',L.amount,0,100,50); set('ln-range',L.range==null?30:L.range,0,100,30);
     set('ln-boost',L.boost==null?30:L.boost,0,100,30); set('ln-brush',lensBrush,1,100,lensBrush);
     wrap.querySelectorAll('.lens-shape').forEach(b=>b.classList.toggle('active',b.dataset.shape===(L.shape||'round')));
-    const tog=(id,on2)=>{const b=document.getElementById(id);if(b)b.classList.toggle('on',!!on2);};
-    tog('ln-focus',lensMode==='focus'); tog('ln-sharp',lensMode==='sharp'); tog('ln-blur',lensMode==='blur');
+    const tog=(id,v)=>{const b=document.getElementById(id);if(b){b.classList.toggle('on',!!v);b.setAttribute('aria-pressed',v?'true':'false');}};
+    tog('ln-auto',!L.focus); tog('ln-sharp',lensMode==='sharp'); tog('ln-blur',lensMode==='blur');
     tog('ln-view',lensView); tog('ln-protect',L.protect!==false);
-    [['ln-focus',lensMode==='focus'],['ln-sharp',lensMode==='sharp'],['ln-blur',lensMode==='blur'],['ln-view',lensView],['ln-protect',L.protect!==false]]
-      .forEach(([id,v])=>{const b=document.getElementById(id);if(b)b.setAttribute('aria-pressed',v?'true':'false');});
     const info=lensInfo(item,L), oe=lensObjCurrent(item,L), outlining=!!(oe&&!oe.done);
     const pr=document.getElementById('ln-protect'); if(pr)pr.disabled=!info.kind;
     const ns=(L.strokes||[]).length, cl=document.getElementById('ln-clear');
     if(cl){cl.disabled=!ns;cl.setAttribute('aria-label',ns?'Clear '+ns+' brush stroke'+(ns>1?'s':''):'No brush strokes to clear');}
     document.getElementById('ln-brush-row').hidden=!(lensMode==='sharp'||lensMode==='blur');
+    // what a tap on the photo does now
+    const tip=document.getElementById('lens-tip-text');
+    if(tip)tip.textContent=lensMode==='sharp'?'Painting what stays sharp \u2014 tap Paint sharp again to stop'
+      :lensMode==='blur'?'Painting what blurs \u2014 tap Paint blur again to stop'
+      :lensTapWord()+' the photo to focus there \u00b7 drag the ring to fine-tune';
     const st=document.getElementById('lens-status');
     if(!st)return;
-    st.classList.toggle('busy',outlining&&!lensMode);
-    st.textContent=lensMode==='focus'?'Tap what should be sharp \u2014 the AI will outline it.'
-      :lensMode==='sharp'?'Paint over anything that should stay sharp.'
-      :lensMode==='blur'?'Paint over anything that should be blurred.'
-      :outlining?(lensOutlineText||'Outlining\u2026')
-      :L.focus?(info.kind==='object'?'Focused on what you tapped \u2014 outlined by AI, so its edges stay crisp.'
-        :info.kind==='person'?'Focused on the subject.'
-        :oe&&oe.failed?'Couldn\u2019t outline that \u2014 focused at its distance instead.'
-        :'Focused at the distance you tapped.')
-      :info.kind==='person'?'Focused on the subject \u2014 tap Pick focus to change it.'
+    st.classList.toggle('busy',outlining);
+    st.textContent=outlining?(lensOutlineText||'Outlining\u2026')
+      :L.focus?(info.kind==='object'?'Focused on what you chose, outlined by AI so its edges stay crisp.'
+        :info.kind==='person'?'Focused on the person.'
+        :oe&&oe.failed?'Couldn\u2019t outline that, so it\u2019s focused at its distance.'
+        :'Focused at the distance you chose.')
+      :info.kind==='person'?'Auto: focused on the person the AI found.'
       :item._lens.autoSharp?(info.kind==='object'
-        ?'Kept sharp what\u2019s in focus in your photo, its subject outlined by AI \u2014 tap Pick focus to change it.'
-        :'Kept sharp what\u2019s in focus in your photo \u2014 tap Pick focus to change it.')
-      :info.kind==='object'?'Focused on the nearest subject, outlined by AI \u2014 tap Pick focus to change it.'
-      :'No clear subject found \u2014 focused on the nearer things in the middle. Tap Pick focus to choose one.';
+        ?'Auto: kept sharp what\u2019s in focus in your photo, its subject outlined by AI.'
+        :'Auto: kept sharp what\u2019s in focus in your photo.')
+      :info.kind==='object'?'Auto: focused on the nearest subject, outlined by AI.'
+      :'Auto: no clear subject, so the nearer things in the middle stay sharp.';
   }
+  function lensTapWord(){return COARSE?'Tap':'Click';}
   function lensMsgProgress(p){lensSetProgress(p);}
   window.feLensStart=async function(){
     const item=queue[queueIdx];
@@ -8413,23 +8502,48 @@ self.onmessage=e=>{chain=chain.then(()=>handle(e.data));};`;
     }
     lensBusy=false; lensProgress=null;
     syncLensUI(); syncSectionState(); scheduleDraw();
+    // done: show what the AI kept sharp, and how to choose something else
+    if(queue[queueIdx]===item&&lensReady()){
+      lensFlashPending=true; idleCursor();
+      flash(lensTapWord()+' the photo to focus',2600);
+    }
   };
   window.feSetLens=function(k,val){
     const L=edits.lens; if(!L)return;
     L[k]=parseInt(val,10)||0;
     if(queue[queueIdx])queue[queueIdx].edits=edits;
-    syncLensUI(); scheduleDraw();
+    syncLensUI();
+    // While Focus range is dragged, what would be sharp glows on the photo
+    // as it goes, and the blur renders once, on letting go: rendering it on
+    // every move can't keep up on a phone
+    if(k==='range'&&holdPreview==='lensband'){lensBandLive=true;scheduleOverlay();return;}
+    if(k==='range')lensFlashPending=true;
+    scheduleDraw();
   };
   window.feLensShape=function(s){
     const L=edits.lens; if(!L||L.shape===s)return;
     pushHistory(); L.shape=s; syncLensUI(); scheduleDraw();
   };
+  // the refine brushes (a tap on the photo focuses, so focus needs no mode)
   window.feLensMode=function(m){
+    if(m!=='sharp'&&m!=='blur')m=null;
     lensMode=lensMode===m?null:m;
     if(lensMode&&pointPick){pointPick=false;syncPointUI();}
-    lensStroke=null; lensCursor=null;
-    if(canvasEl)canvasEl.style.cursor=lensMode?'crosshair':'grab';
+    lensStroke=null; lensCursor=null; lensPress=null;
+    idleCursor();
     syncLensUI(); scheduleOverlay();
+    if(lensMode==='sharp')flash('Paint what should stay sharp');
+    else if(lensMode==='blur')flash('Paint what should blur');
+  };
+  // Back to the AI's choice of focus. Already there, it shows what that keeps sharp
+  window.feLensAuto=function(){
+    const L=edits.lens; if(!L||!lensReady())return;
+    if(lensMode)window.feLensMode(lensMode);
+    if(!L.focus){lensStartFlash();scheduleOverlay();return;}
+    pushHistory(); L.focus=null;
+    if(queue[queueIdx])queue[queueIdx].edits=edits;
+    haptic(8);
+    lensRefocused();
   };
   window.feLensProtect=function(){
     const L=edits.lens; if(!L)return;
@@ -8444,19 +8558,11 @@ self.onmessage=e=>{chain=chain.then(()=>handle(e.data));};`;
   function lensBrushCss(){return Math.min(dispW,dispH)*(0.005+0.16*Math.pow(lensBrush/100,1.5));}
   function lensReady(){const it=queue[queueIdx];return !!(edits.lens&&edits.lens.on&&it&&it._lens&&it._lens.ready);}
 
-  // pointer: a tap picks focus; a drag paints a refine stroke
+  // pointer, while painting: a drag paints a refine stroke
   function lensPointerDown(e){
     if(!lensReady()||!lensMode)return false;
     const f=framePt(e), o=frameToOrig(f.x,f.y);
     if(o.u<0||o.u>1||o.v<0||o.v>1)return 'consumed';
-    if(lensMode==='focus'){
-      pushHistory();
-      edits.lens.focus=[o.u,o.v];
-      lensMode=null;
-      if(canvasEl)canvasEl.style.cursor='grab';
-      syncLensUI(); scheduleDraw();
-      return 'consumed';
-    }
     lensStroke={mode:lensMode,pts:[[o.u,o.v]],rOrig:lensBrushCss()/viewZoom()};
     lensCursor=f;
     return true;
@@ -8485,17 +8591,243 @@ self.onmessage=e=>{chain=chain.then(()=>handle(e.data));};`;
     lensCursor=inside?framePt(e):null;
     scheduleOverlay();
   }
+  // ── Focusing on the photo ──
+  // With Lens blur open, a tap on the photo focuses there, and a ring marks
+  // the focus: the one you chose, or (dashed, AUTO) the AI's. Dragging the
+  // ring makes what would be sharp glow green as it moves, and the blur
+  // renders where it's let go. A drag anywhere else still moves the photo.
+  const LENS_RING_R=17, LENS_TINT_A=0.42;
+  let lensPress=null;        // a press on the photo: {x,y,ring,live,ox,oy,rx,ry,u,v,dirty,rest}
+  let lensRestT=0;
+  let lensFx=null;           // the ring closing in once focused: {t0} (0: still rendering)
+  let lensTintFx=null;       // the glow: {item,canvas,t0,hold,fade} (t0 null: held)
+  let lensFlashPending=false, lensBandLive=false, lensTintCache=null, lensFont=null;
+  function lensTapActive(){
+    return currentTab==='adjust'&&!peeking&&!lensMode&&!pointPick&&!!secOpen.lens&&lensReady();
+  }
+  function lensRingHit(){return COARSE?34:24;}
+  // where the ring stands, in frame px
+  function lensRingPt(){
+    const item=queue[queueIdx], L=edits.lens;
+    if(lensPress&&lensPress.ring&&lensPress.live)return {x:lensPress.rx,y:lensPress.ry,auto:false,drag:true};
+    const f=L.focus||(item&&item._lens&&item._lens.autoPt);
+    if(!f)return null;
+    const p=origToFrame(f[0],f[1]);
+    return {x:p.x,y:p.y,auto:!L.focus,drag:false};
+  }
+  // A press: on the ring it takes the ring (true); anywhere else it may yet
+  // turn out to be a tap, or else a drag that moves the photo
+  function lensPressStart(f){
+    lensPress=null;
+    if(!lensTapActive())return false;
+    const rp=lensRingPt(), ring=!!rp&&Math.hypot(f.x-rp.x,f.y-rp.y)<=lensRingHit();
+    lensPress={x:f.x,y:f.y,ring,live:false,ox:ring?rp.x-f.x:0,oy:ring?rp.y-f.y:0};
+    if(ring&&canvasEl)canvasEl.style.cursor='grabbing';
+    return ring;
+  }
+  function lensRingMove(f){
+    const P=lensPress;
+    if(!P.live&&Math.hypot(f.x-P.x,f.y-P.y)<(COARSE?6:3))return;
+    const rx=Math.max(0,Math.min(dispW,f.x+P.ox)), ry=Math.max(0,Math.min(dispH,f.y+P.oy)), o=frameToOrig(rx,ry);
+    if(!Number.isFinite(o.u)||!Number.isFinite(o.v))return;
+    if(!P.live){P.live=true;lensFx=null;}
+    P.rx=rx; P.ry=ry;
+    P.u=Math.max(0,Math.min(1,o.u)); P.v=Math.max(0,Math.min(1,o.v)); P.dirty=true;
+    // once it rests a moment, the glow takes in the whole layer it's on
+    P.rest=false; clearTimeout(lensRestT);
+    lensRestT=setTimeout(()=>{if(lensPress===P&&P.live){P.rest=true;P.dirty=true;scheduleOverlay();}},140);
+    scheduleOverlay();
+  }
+  // The press is over. A tap focuses where it landed (on the ring too); the
+  // ring, dragged, focuses where it was let go
+  function lensPressEnd(cancel){
+    const P=lensPress; lensPress=null;
+    if(!P)return;
+    if(P.ring&&P.live)lensTintFx=null;
+    if(cancel||!lensTapActive()){scheduleOverlay();idleCursor();return;}
+    if(P.ring&&P.live){lensSetFocus(P.u,P.v);return;}
+    // off the photo (or nowhere: a photo not laid out yet gives NaN)
+    const o=frameToOrig(P.x,P.y);
+    if(!(o.u>=0&&o.u<=1&&o.v>=0&&o.v<=1)){scheduleOverlay();return;}
+    lensSetFocus(o.u,o.v);
+  }
+  function lensSetFocus(u,v){
+    const L=edits.lens; if(!L)return;
+    pushHistory();
+    L.focus=[u,v];
+    if(queue[queueIdx])queue[queueIdx].edits=edits;
+    haptic(8);
+    lensRefocused();
+  }
+  // fn, once the browser has shown what is drawn now (or soon, if it shows nothing)
+  function afterPaint(fn){
+    let done=false; const run=()=>{if(!done){done=true;fn();}};
+    requestAnimationFrame(()=>setTimeout(run,0));
+    setTimeout(run,150);
+  }
+  // Focus moved: the ring goes there at once, wide and faint, while the
+  // blur renders (on a phone that takes a moment), then closes in as a
+  // camera's does once focused, and what is now sharp glows briefly
+  function lensRefocused(){
+    lensFx={t0:0}; lensTintFx=null;
+    syncLensUI(); syncSectionState(); idleCursor();
+    redrawOverlays();
+    afterPaint(()=>{
+      if(!lensReady()){lensFx=null;return;}
+      lensFlashPending=true;
+      draw();
+      lensFx={t0:performance.now()};
+      scheduleOverlay();
+    });
+  }
+  // What would be in focus at a point, before any outline of it is made:
+  // the person there, the layer of the scene it belongs to, or its distance.
+  // quick: its distance only, for a ring on the move (finding the layer
+  // takes too long to do on every frame on a phone; it's found once the
+  // ring rests). subj: the subject the maps hold (the person, or the
+  // outline in use) is under the point, so it would stay sharp too
+  function lensPreviewFocus(item,L,u,v,fx,fy,quick){
+    const A=item._lens;
+    let fd, hs=0;
+    if(A.subjectFound&&lensSampleMap(A.matteF,A,u,v)>0.5){fd=A.subjectDepth;hs=A.subjectSpread||0;}
+    else{
+      const lay=quick?null:lensLayerAt(item,u,v);
+      if(lay){fd=lay.depth;hs=lay.spread;}
+      else fd=lensSampleMap(A.depthF,A,u,v);
+    }
+    let subj=false;
+    const mp=item._lensMaps;
+    if(L.protect!==false&&mp&&mp.data){
+      const I=frameToImg(fx,fy), x=Math.floor(I.u*A.mw), y=Math.floor(I.v*A.mh);
+      if(x>=0&&y>=0&&x<A.mw&&y<A.mh)subj=mp.data[(y*A.mw+x)*4+1]>128;
+    }
+    return {fd,hs,subj};
+  }
+  // What a focus at depth fd keeps sharp, as a green glow on a grid half the
+  // maps' size (drawn smoothed over the photo, placed as the photo is): the
+  // render's own band, refine strokes as the render takes them, and with
+  // subj the subject the maps hold
+  function lensTint(item,L,fd,hs,subj){
+    const A=item._lens, mp=item._lensMaps;
+    if(!A||!mp||!mp.data)return null;
+    const key=mp.key+'|'+fd.toFixed(3)+'|'+hs.toFixed(3)+'|'+(L.range==null?30:L.range)+'|'+(subj?1:0);
+    if(lensTintCache&&lensTintCache.key===key)return lensTintCache.canvas;
+    const {mw,mh}=A, tw=Math.max(1,mw>>1), th=Math.max(1,mh>>1), d=mp.data, band=lensBand(L,hs);
+    let cv=lensTintCache&&lensTintCache.canvas;
+    if(!cv||cv.width!==tw||cv.height!==th)cv=newCanvas(tw,th);
+    const g=cv.getContext('2d'), id=g.createImageData(tw,th), o=id.data;
+    for(let y=0;y<th;y++)for(let x=0;x<tw;x++){
+      const i=(y*2*mw+x*2)*4, q=(y*tw+x)*4;
+      let c=lensCoc(d[i]/255,fd,L,band);
+      const rb=(d[i+2]-128)/127;
+      if(rb<-0.02)c*=1+rb; else if(rb>0.02)c+=(1-c)*rb;
+      let f=c>=0.12?0:1-smooth(c/0.12);
+      if(subj){let m=d[i+1]/255;if(rb>0.02)m*=1-rb;if(m>f)f=m;}
+      o[q]=140; o[q+1]=228; o[q+2]=118; o[q+3]=f*255;
+    }
+    g.putImageData(id,0,0);
+    lensTintCache={key,canvas:cv};
+    return cv;
+  }
+  // the glow over what the current focus keeps sharp, fading after a moment
+  function lensStartFlash(){
+    lensFlashPending=false;
+    const item=queue[queueIdx], L=edits.lens;
+    if(!lensReady()||lensView)return;
+    const info=lensInfo(item,L);
+    lensMapsFor(item,L,orientNow(),info);
+    const cv=lensTint(item,L,info.fd==null?0.6:info.fd,info.hs||0,!!info.protect);
+    lensTintFx=cv?{item,canvas:cv,t0:performance.now(),hold:380,fade:900}:null;
+  }
+  function lensTintNow(item,now){
+    const fx=lensTintFx;
+    if(!fx||fx.item!==item||lensView)return null;
+    if(fx.t0==null)return {canvas:fx.canvas,a:LENS_TINT_A,anim:false};
+    const t=now-fx.t0;
+    if(t>=fx.hold+fx.fade){lensTintFx=null;return null;}
+    return {canvas:fx.canvas,a:LENS_TINT_A*(t<=fx.hold?1:1-smooth((t-fx.hold)/fx.fade)),anim:true};
+  }
+  // the ring: k scales it, a fades it; dashed with AUTO under it when the AI
+  // chose; a green arc runs round it while the AI outlines what it's on
+  function drawFocusRing(p,k,a,auto,busy,drag,now){
+    const R=LENS_RING_R*k;
+    if(!lensFont)lensFont=(getComputedStyle(document.documentElement).getPropertyValue('--fb')||'').trim()||'sans-serif';
+    const both=w=>{ctx.strokeStyle='rgba(0,0,0,.42)';ctx.lineWidth=w+1.9;ctx.stroke();ctx.strokeStyle='rgba(255,255,255,.96)';ctx.lineWidth=w;ctx.stroke();};
+    ctx.save();
+    ctx.globalAlpha=a; ctx.lineCap='round';
+    ctx.setLineDash(auto?[3.6,3.4]:[]);
+    ctx.beginPath(); ctx.arc(p.x,p.y,R,0,Math.PI*2); both(1.4);
+    ctx.setLineDash([]);
+    if(!auto){
+      // four ticks: in towards the point, or out while it's carried
+      ctx.beginPath();
+      [[1,0],[0,1],[-1,0],[0,-1]].forEach(([c,s])=>{
+        const r0=drag?R+2:R-5, r1=drag?R+7:R;
+        ctx.moveTo(p.x+c*r0,p.y+s*r0); ctx.lineTo(p.x+c*r1,p.y+s*r1);
+      });
+      both(1.4);
+    }
+    ctx.beginPath(); ctx.arc(p.x,p.y,1.8,0,Math.PI*2);
+    ctx.shadowColor='rgba(0,0,0,.6)'; ctx.shadowBlur=2; ctx.fillStyle='rgba(255,255,255,.96)'; ctx.fill(); ctx.shadowBlur=0;
+    if(busy){
+      const t=(now%1100)/1100*Math.PI*2;
+      ctx.beginPath(); ctx.arc(p.x,p.y,R,t,t+1.7);
+      ctx.strokeStyle='#b4e89c'; ctx.lineWidth=2.6; ctx.stroke();
+    }
+    if(auto){
+      ctx.font='600 9px '+lensFont; ctx.textAlign='center'; ctx.textBaseline='middle';
+      if('letterSpacing' in ctx)ctx.letterSpacing='1px';
+      const ty=p.y+R+11<=dispH-3?p.y+R+10:p.y-R-10;
+      ctx.shadowColor='rgba(0,0,0,.8)'; ctx.shadowBlur=3; ctx.fillStyle='rgba(255,255,255,.95)';
+      ctx.fillText('AUTO',p.x,ty);
+    }
+    ctx.restore();
+  }
+  function lensHoverRing(e){
+    const r=canvasEl.getBoundingClientRect();
+    if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)return;
+    const f=framePt(e), rp=lensRingPt();
+    canvasEl.style.cursor=splitView&&splitHit(f,false)?'ew-resize'
+      :rp&&Math.hypot(f.x-rp.x,f.y-rp.y)<=lensRingHit()?'move':'crosshair';
+  }
   function drawLensOverlay(){
     if(currentTab!=='adjust'||peeking||!lensReady())return;
-    const L=edits.lens;
+    const L=edits.lens, item=queue[queueIdx], now=performance.now();
+    let again=false;
+    // the glow: held while the ring is carried or Focus range dragged
+    const P=lensPress;
+    if(P&&P.ring&&P.live&&P.dirty){
+      P.dirty=false;
+      const pf=lensPreviewFocus(item,L,P.u,P.v,P.rx,P.ry,!P.rest), cv=lensTint(item,L,pf.fd,pf.hs,pf.subj);
+      lensTintFx=cv?{item,canvas:cv,t0:null}:null;
+    }else if(lensBandLive&&holdPreview==='lensband'){
+      const info=lensInfo(item,L), cv=lensTint(item,L,info.fd==null?0.6:info.fd,info.hs||0,!!info.protect);
+      lensTintFx=cv?{item,canvas:cv,t0:null}:null;
+    }
     ctx.save();
-    if(L.focus&&secOpen.lens){
-      const p=origToFrame(L.focus[0],L.focus[1]);
-      ctx.lineWidth=1.5; ctx.strokeStyle='rgba(255,255,255,.95)'; ctx.shadowColor='rgba(0,0,0,.6)'; ctx.shadowBlur=3;
-      ctx.beginPath(); ctx.arc(p.x,p.y,11,0,Math.PI*2); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(p.x-17,p.y); ctx.lineTo(p.x-6,p.y); ctx.moveTo(p.x+6,p.y); ctx.lineTo(p.x+17,p.y);
-      ctx.moveTo(p.x,p.y-17); ctx.lineTo(p.x,p.y-6); ctx.moveTo(p.x,p.y+6); ctx.lineTo(p.x,p.y+17); ctx.stroke();
-      ctx.shadowBlur=0;
+    const tint=lensTintNow(item,now);
+    if(tint){
+      ctx.globalAlpha=tint.a; ctx.imageSmoothingEnabled=true;
+      drawPlaced(ctx,Object.assign(placement(1),{img:tint.canvas}));
+      ctx.globalAlpha=1;
+      if(tint.anim)again=true;
+    }
+    if(secOpen.lens&&!lensMode){
+      const rp=lensRingPt();
+      if(rp&&rp.x>=-6&&rp.y>=-6&&rp.x<=dispW+6&&rp.y<=dispH+6){
+        const oe=rp.drag?null:lensObjCurrent(item,L), busy=!!(oe&&!oe.done);
+        let k=rp.drag?1.12:1, a=1;
+        if(lensFx&&!rp.drag){
+          if(!lensFx.t0){k=1.55;a=0.55;}
+          else{
+            const t=Math.min(1,(now-lensFx.t0)/280), e=1-Math.pow(1-t,3);
+            k=1.55-0.55*e; a=0.55+0.45*e;
+            if(t>=1)lensFx=null; else again=true;
+          }
+        }
+        drawFocusRing(rp,k,a,rp.auto,busy,rp.drag,now);
+        if(busy)again=true;
+      }
     }
     if(lensStroke){
       const pts=lensStroke.pts.map(q=>origToFrame(q[0],q[1]));
@@ -8505,6 +8837,7 @@ self.onmessage=e=>{chain=chain.then(()=>handle(e.data));};`;
       ctx.beginPath(); ctx.arc(lensCursor.x,lensCursor.y,lensBrushCss(),0,Math.PI*2); strokeTwice(ctx);
     }
     ctx.restore();
+    if(again)scheduleOverlay();
   }
 
   // ══ EDIT UI ══════════════════════════════════
@@ -8515,7 +8848,8 @@ self.onmessage=e=>{chain=chain.then(()=>handle(e.data));};`;
     if(currentTab!==tab)haptic(6);
     currentTab=tab;
     if(tab!=='adjust'&&pointPick){pointPick=false;syncPointUI();}
-    if(tab!=='adjust'){lensMode=null;lensStroke=null;lensCursor=null;lensView=false;}
+    if(tab!=='adjust'){lensMode=null;lensStroke=null;lensCursor=null;lensView=false;lensTintFx=null;lensFx=null;}
+    lensPress=null;
     healCursor=null; healStroke=null;
     ['frame','look','adjust','heal','mask'].forEach(t=>{
       const btn=document.getElementById('fe-tab-'+t);
@@ -8727,6 +9061,11 @@ self.onmessage=e=>{chain=chain.then(()=>handle(e.data));};`;
     }
     if(id==='curve'&&secOpen[id])requestAnimationFrame(drawCurve);
     if(id==='grading'&&secOpen[id])requestAnimationFrame(drawGradeWheel);
+    // Lens blur open: the focus ring shows, and a tap on the photo focuses
+    if(id==='lens'){
+      lensPress=null; idleCursor(); scheduleOverlay();
+      if(secOpen.lens&&currentTab==='adjust'&&lensReady()&&!lensMode)flash(lensTapWord()+' the photo to focus',2200);
+    }
   };
 
   window.feResetSection=function(id){
@@ -9305,13 +9644,13 @@ self.onmessage=e=>{chain=chain.then(()=>handle(e.data));};`;
     flash('Applied to '+n+' more photo'+(n===1?'':'s'));
   };
 
-  function flash(msg){
+  function flash(msg,ms){
     const el=document.getElementById('fe-toast');
     if(!el)return;
     el.textContent=msg;
     el.classList.add('show');
     clearTimeout(el._t);
-    el._t=setTimeout(()=>el.classList.remove('show'),1600);
+    el._t=setTimeout(()=>el.classList.remove('show'),ms||1600);
   }
 
   // Commit a slider gesture to the undo stack when the user lets go
@@ -9412,6 +9751,7 @@ self.onmessage=e=>{chain=chain.then(()=>handle(e.data));};`;
     activeMaskId=null; activeCompId=null; handleDrag=null; brushErase=false;
     activeSpotId=null; healStroke=null; healDrag=null; healCursor=null; pointPick=false; pointSel=0;
     lensMode=null; lensView=false; lensError=null; lensStroke=null; lensCursor=null;
+    lensPress=null; lensTintFx=null; lensFx=null; lensBandLive=false; lensFlashPending=false;
     beforeCache=null; frameCache=null;
     invalidateMaskCache();
     ratioBase=lockedRatio?[lockedRatio[0],lockedRatio[1]]:[4,3];
@@ -9500,6 +9840,7 @@ self.onmessage=e=>{chain=chain.then(()=>handle(e.data));};`;
     activeMaskId=null; activeCompId=null; handleDrag=null;
     activeSpotId=null; healStroke=null; healDrag=null; pointSel=0; beforeCache=null;
     lensMode=null; lensView=false; lensError=null; lensStroke=null;
+    lensPress=null; lensTintFx=null; lensFx=null; lensBandLive=false; lensFlashPending=false;
     if(!edits.heal)edits.heal=[];
     // lens blur copied here from another photo: analyse this one too, if
     // the AI is already loaded (otherwise the section offers a button)
@@ -9676,6 +10017,10 @@ self.onmessage=e=>{chain=chain.then(()=>handle(e.data));};`;
     if(!frameCache||frameCache.width!==cw||frameCache.height!==ch)frameCache=newCanvas(cw,ch);
     const fg=frameCache.getContext('2d');
     fg.clearRect(0,0,cw,ch); fg.drawImage(canvasEl,0,0);
+    // lens blur: once the blur for a new focus (or Focus range) is on screen,
+    // what it keeps sharp glows for a moment
+    if(lensBandLive&&holdPreview!=='lensband'){lensBandLive=false;lensFlashPending=true;}
+    if(lensFlashPending&&!drafting&&!peeking)lensStartFlash();
     drawOverlays();
   }
   function redrawOverlays(){
@@ -9826,8 +10171,12 @@ self.onmessage=e=>{chain=chain.then(()=>handle(e.data));};`;
   function setSplitFrom(f){splitX=Math.max(0.02,Math.min(0.98,f.x/dispW));scheduleDraw();}
   function idleCursor(){
     if(!canvasEl||currentTab==='mask'||currentTab==='heal')return;
-    canvasEl.style.cursor=((pointPick||lensMode)&&currentTab==='adjust')?'crosshair':'grab';
+    canvasEl.style.cursor=((pointPick||lensMode||lensTapActive())&&currentTab==='adjust')?'crosshair':'grab';
   }
+  // A press moves the photo only once it has gone a few pixels: a tap then
+  // neither nudges it nor renders it again at draft quality, and with Lens
+  // blur open it focuses where it lands
+  let pressX=0, pressY=0, panLive=false;
   function onMouseDown(e){
     const f=framePt(e);
     if(e.button===0&&splitHit(f,false)){splitDrag=true;e.preventDefault();return;}
@@ -9847,16 +10196,21 @@ self.onmessage=e=>{chain=chain.then(()=>handle(e.data));};`;
       if(maskPointerActive()&&maskPointerDown(e,false)===true){maskDragging=true;beginDraft();}
       scheduleDraw(); e.preventDefault(); return;
     }
-    dragging=true;beginDraft();lastX=e.clientX;lastY=e.clientY;canvasEl.style.cursor='grabbing';hideHint();e.preventDefault();}
+    if(!panKey&&e.button===0){if(lensPressStart(f)){e.preventDefault();return;}}
+    else lensPress=null;
+    dragging=true;panLive=false;pressX=lastX=e.clientX;pressY=lastY=e.clientY;
+    canvasEl.style.cursor='grabbing';hideHint();e.preventDefault();}
   function onMouseMove(e){
     if(splitDrag){setSplitFrom(framePt(e));e.preventDefault();return;}
     if(healDragging){healPointerMove(e);e.preventDefault();return;}
     if(lensPainting){lensPointerMove(e);e.preventDefault();return;}
     if(maskDragging){maskPointerMove(e);scheduleDraw();e.preventDefault();return;}
+    if(lensPress&&lensPress.ring){lensRingMove(framePt(e));e.preventDefault();return;}
     if(!dragging){
       if(currentTab==='mask')maskHover(e);
       else if(currentTab==='heal')healHover(e);
       else if(currentTab==='adjust'&&lensMode&&lensReady())lensHover(e);
+      else if(canvasEl&&lensTapActive())lensHoverRing(e);
       else if(splitView&&canvasEl){
         const r=canvasEl.getBoundingClientRect();
         if(e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom){
@@ -9864,6 +10218,10 @@ self.onmessage=e=>{chain=chain.then(()=>handle(e.data));};`;
         }
       }
       return;
+    }
+    if(!panLive){
+      if(Math.hypot(e.clientX-pressX,e.clientY-pressY)<3)return;
+      panLive=true; lensPress=null; beginDraft();
     }
     panBy(e.clientX-lastX, e.clientY-lastY);
     lastX=e.clientX;lastY=e.clientY;
@@ -9873,8 +10231,9 @@ self.onmessage=e=>{chain=chain.then(()=>handle(e.data));};`;
     if(healDragging){healDragging=false;healPointerUp(false);}
     if(lensPainting){lensPainting=false;lensPointerUp(false);}
     if(maskDragging){maskPointerUp(false);maskDragging=false;endDraft();renderMaskUI();}
+    if(lensPress)lensPressEnd(false);
     if(dragging)endDraft();
-    dragging=false;
+    dragging=false; panLive=false;
     idleCursor();}
   function onWheel(e){
     e.preventDefault();hideHint();
@@ -9898,6 +10257,7 @@ self.onmessage=e=>{chain=chain.then(()=>handle(e.data));};`;
       if(maskDragging){maskPointerUp(true);maskDragging=false;}
       if(healDragging){healDragging=false;healPointerUp(true);}
       if(lensPainting){lensPainting=false;lensPointerUp(true);}
+      if(lensPress)lensPressEnd(true);
       splitDrag=false;
     }
     if(e.touches.length===1){
@@ -9916,11 +10276,15 @@ self.onmessage=e=>{chain=chain.then(()=>handle(e.data));};`;
         if(maskPointerActive()&&maskPointerDown(t,true)===true){maskDragging=true;beginDraft();}
         scheduleDraw(); e.preventDefault(); return;
       }
+      if(lensPressStart(f)){e.preventDefault();return;}
+      // one finger moves the photo, once it has moved (see pressX)
+      hideHint();
+      dragging=true; panLive=false; pressX=lastX=t.clientX; pressY=lastY=t.clientY;
+      e.preventDefault(); return;
     }
     beginDraft();
     hideHint();
-    if(e.touches.length===1){dragging=true;lastX=e.touches[0].clientX;lastY=e.touches[0].clientY;}
-    if(e.touches.length===2){dragging=false;pinchDist=dist(e.touches);lastMid=midOf(e.touches);}
+    if(e.touches.length===2){dragging=false;panLive=false;pinchDist=dist(e.touches);lastMid=midOf(e.touches);}
     e.preventDefault();
   }
   function onTouchMove(e){
@@ -9928,9 +10292,15 @@ self.onmessage=e=>{chain=chain.then(()=>handle(e.data));};`;
     if(healDragging&&e.touches.length===1){healPointerMove(e.touches[0]);e.preventDefault();return;}
     if(lensPainting&&e.touches.length===1){lensPointerMove(e.touches[0]);e.preventDefault();return;}
     if(maskDragging&&e.touches.length===1){maskPointerMove(e.touches[0]);scheduleDraw();e.preventDefault();return;}
+    if(lensPress&&lensPress.ring&&e.touches.length===1){lensRingMove(framePt(e.touches[0]));e.preventDefault();return;}
     if(e.touches.length===1&&dragging){
-      panBy(e.touches[0].clientX-lastX, e.touches[0].clientY-lastY);
-      lastX=e.touches[0].clientX;lastY=e.touches[0].clientY;
+      const t=e.touches[0];
+      if(!panLive){
+        if(Math.hypot(t.clientX-pressX,t.clientY-pressY)<8){e.preventDefault();return;}
+        panLive=true; lensPress=null; beginDraft();
+      }
+      panBy(t.clientX-lastX, t.clientY-lastY);
+      lastX=t.clientX;lastY=t.clientY;
     }
     if(e.touches.length===2&&pinchDist!==null){
       const nd=dist(e.touches), m=midOf(e.touches);
@@ -9950,7 +10320,8 @@ self.onmessage=e=>{chain=chain.then(()=>handle(e.data));};`;
       if(lensPainting){lensPainting=false;lensPointerUp(false);}
       healCursor=null; lensCursor=null;
       if(maskDragging){maskPointerUp(true);maskDragging=false;renderMaskUI();}
-      dragging=false;endDraft();
+      if(lensPress)lensPressEnd(e.type==='touchcancel');
+      dragging=false;panLive=false;endDraft();
     }}
 
   // Save whatever is on screen now as a reusable look
@@ -10115,7 +10486,9 @@ self.onmessage=e=>{chain=chain.then(()=>handle(e.data));};`;
         // the input never sees this pointer (the track owns it), so its own
         // onpointerdown can't start the undo step: start it here
         window.feGestureStart();
-        beginDraft();
+        // Focus range shows its effect over the photo as it moves, and renders
+        // only on letting go: a draft render would be wasted
+        if(holdPreview!=='lensband')beginDraft();
         track.classList.add('dragging');
       };
 
