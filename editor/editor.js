@@ -483,16 +483,14 @@
   // The random field is fixed per session, so preview and export match.
   function grainTile(cell,rough){
     const key=cell.toFixed(2)+'|'+rough.toFixed(2);
-    if(noiseTile&&noiseTile.key===key)return noiseTile.canvas;
+    if(noiseTile&&noiseTile.key===key)return noiseTile;
     const T=Math.max(64,Math.min(512,Math.round(cell*48)));
     const cells=Math.max(2,Math.round(T/cell));
     if(!grainTile.seedVals||grainTile.seedVals.length<cells*cells+T*T){
       grainTile.seedVals=new Float32Array(cells*cells+T*T+4096);
       for(let i=0;i<grainTile.seedVals.length;i++)grainTile.seedVals[i]=Math.random();
     }
-    const R=grainTile.seedVals, n=document.createElement('canvas');
-    n.width=n.height=T;
-    const nc=n.getContext('2d'), img=nc.createImageData(T,T), d=img.data;
+    const R=grainTile.seedVals, g0=new Float32Array(T*T);
     const cs=T/cells;
     for(let y=0;y<T;y++){
       const gy=y/cs, y0=Math.floor(gy), fy=gy-y0, y1=(y0+1)%cells, sy=fy*fy*(3-2*fy);
@@ -505,14 +503,10 @@
         const hard=a, fine=R[cells*cells+y*T+x];
         let g=sm*(1-rough)+hard*rough;
         g+= (fine-0.5)*0.45*rough;
-        g=g<0?0:g>1?1:g;
-        const i=(y*T+x)*4;
-        d[i]=d[i+1]=d[i+2]=g*255; d[i+3]=255;
+        g0[y*T+x]=g<0?0:g>1?1:g;
       }
     }
-    nc.putImageData(img,0,0);
-    noiseTile={key,canvas:n};
-    return n;
+    return noiseTile={key,T,g:g0};
   }
 
   // ── Tone & colour pipeline ───────────────────
@@ -525,10 +519,14 @@
   // Order follows Lightroom: white balance, exposure, contrast, levels, then
   // highlights/shadows, the tone curve, the colour mixer, vibrance/saturation.
   // The per-channel parts collapse into lookup tables built once per render.
-  const lutR=new Float32Array(256), lutG=new Float32Array(256), lutB=new Float32Array(256);
-  const lutHS=new Float32Array(256);
+  // They are read between their entries, never at the nearest one: going from
+  // one whole step to the next draws a line across a smooth sky. (The spare
+  // entry at the end is the neighbour of a value right on the last one.)
+  const lutR=new Float32Array(257), lutG=new Float32Array(257), lutB=new Float32Array(257);
+  const lutHS=new Float32Array(257);
   let lutCR=null, lutCG=null, lutCB=null;
-  const mixH=new Float32Array(360), mixS=new Float32Array(360), mixL=new Float32Array(360);
+  const mixH=new Float32Array(361), mixS=new Float32Array(361), mixL=new Float32Array(361);
+  function readAt(T,x){const i=x|0, a=T[i];return a+(T[i+1]-a)*(x-i);}
 
   const MIX_BANDS=[
     {id:'red',name:'Red',hue:0,css:'#e0483c'},   {id:'orange',name:'Orange',hue:30,css:'#ec8a2e'},
@@ -564,7 +562,7 @@
     const knee=0.75, R=1-knee;
     [[lutR,gains[0]],[lutG,gains[1]],[lutB,gains[2]]].forEach(([lut,gain])=>{
       const G=gain*ex, D=G-knee;
-      for(let i=0;i<256;i++){
+      for(let i=0;i<257;i++){
         let y=i/255*G;
         if(G>1&&y>knee){const d=y-knee; y=knee+d/(1+d*(D-R)/(R*D));}
         y=y-ka*Math.sin(2*Math.PI*y)/(2*Math.PI);
@@ -577,7 +575,7 @@
     // grey. 0.7 keeps the slowest tone moving at 0.3: strong recovery, but the
     // order of tones always survives.
     const hi=(v.highlights||0)/100, sh=(v.shadows||0)/100;
-    for(let i=0;i<256;i++){
+    for(let i=0;i<257;i++){
       const t=i/255;
       // the lift fades out towards pure black, so black stays black instead of
       // turning into a grey veil over the darkest parts
@@ -590,8 +588,8 @@
   // point, and never overshoots between them, so a steep bend cannot ring
   // into a tone reversal the way a plain spline does.
   function curveLUT(pts){
-    const lut=new Float32Array(256);
-    if(!pts||pts.length<2){for(let i=0;i<256;i++)lut[i]=i;return lut;}
+    const lut=new Float32Array(257);
+    if(!pts||pts.length<2){for(let i=0;i<257;i++)lut[i]=i;return lut;}
     const P=pts.slice().sort((a,b)=>a[0]-b[0]);
     const n=P.length, xs=P.map(p=>p[0]), ys=P.map(p=>p[1]);
     const d=[], m=new Array(n).fill(0);
@@ -604,7 +602,7 @@
       if(s>9){const t=3/Math.sqrt(s);m[i]=t*a*d[i];m[i+1]=t*b*d[i];}
     }
     let seg=0;
-    for(let i=0;i<256;i++){
+    for(let i=0;i<257;i++){
       const x=i/255; let y;
       if(x<=xs[0])y=ys[0];
       else if(x>=xs[n-1])y=ys[n-1];
@@ -628,16 +626,14 @@
   // toward a straight line by its strength, then the photo's curve on top.
   function buildCurveLUTs(curves){
     if(!curves||!curves.length){lutCR=lutCG=lutCB=null;return false;}
-    const chans=[new Float32Array(256),new Float32Array(256),new Float32Array(256)];
-    chans.forEach(c=>{for(let i=0;i<256;i++)c[i]=i;});
+    const chans=[0,1,2].map(()=>curveLUT(null)), in255=x=>x<0?0:x>255?255:x;
     curves.forEach(({c,k})=>{
       const M=curveLUT(c.rgb);
       [c.r,c.g,c.b].forEach((pts,ci)=>{
         const C=curveLUT(pts), out=chans[ci];
-        for(let i=0;i<256;i++){
-          const x=out[i], xi=x<0?0:x>255?255:Math.round(x);
-          const m=M[xi], mi=m<0?0:m>255?255:Math.round(m);
-          out[i]=x+(C[mi]-x)*k;
+        for(let i=0;i<257;i++){
+          const x=out[i];
+          out[i]=x+(readAt(C,in255(readAt(M,in255(x))))-x)*k;
         }
       });
     });
@@ -665,6 +661,7 @@
       mixL[h]=lerp('l')*0.3;
       if(mixH[h]||mixS[h]!==1||mixL[h])any=true;
     }
+    mixH[360]=mixH[0]; mixS[360]=mixS[0]; mixL[360]=mixL[0];
     return any;
   }
   function mixIsActive(mix){
@@ -680,7 +677,7 @@
   // It runs after saturation, so a black-and-white photo can still be toned.
   // Everything depends on the pixel's luminance alone, so it is three tables.
   const GRADE_REGIONS=['shadows','midtones','highlights','global'];
-  const gradeR=new Float32Array(256), gradeG=new Float32Array(256), gradeB=new Float32Array(256);
+  const gradeR=new Float32Array(257), gradeG=new Float32Array(257), gradeB=new Float32Array(257);
   function gradeIsActive(g){
     return !!g&&GRADE_REGIONS.some(k=>{const r=g[k];return r&&((r.s||0)>0||(r.l||0)!==0);});
   }
@@ -700,8 +697,8 @@
         const r=g[id]||{}, S=Math.max(0,Math.min(100,r.s||0))/100*k;
         return {id, c:S?hueChroma(r.h):[0,0,0], S:S*[0.30,0.22,0.25,0.20][j], Lm:(r.l||0)/100*k};
       });
-      for(let i=0;i<256;i++){
-        const L=i/255, Lb=Math.pow(L,ex);
+      for(let i=0;i<257;i++){
+        const L=Math.min(1,i/255), Lb=Math.pow(L,ex);
         const ws=Math.pow(1-Lb,q), wh=Math.pow(Lb,q), wm=Math.max(0,1-ws-wh);
         // pure black and pure white stay neutral; tones just inside them don't
         const pb=smooth(L/0.12), ph=1-0.6*smooth((L-0.85)/0.15);
@@ -756,30 +753,23 @@
     return [f(h+1/3),f(h),f(h-1/3)];
   }
 
-  function pixelPass(c,v){
-    const cv=c.canvas, w=cv.width, h=cv.height;
-    if(!w||!h)return;
-    const img=c.getImageData(0,0,w,h);
-    pixelData(img.data,v,w,h);
-    c.putImageData(img,0,0);
-  }
   // Highlights and Shadows go by how bright a pixel's surroundings are, not
   // the pixel itself. Going by the pixel lifted the dark specks of a shadow
   // more than its light ones and pulled them together: shadows opened up, but
   // flat and grey. The surroundings come from an edge-keeping blur, so the
   // texture riding on them keeps its full contrast and no glow forms along a
   // ridge or a roofline. Returns the change in brightness for every pixel.
-  function localToneShift(d,W,H){
+  function localToneShift(s,W,H){
     const n=W*H, Y=fbuf(20,n), B=fbuf(21,n);
     for(let i=0,p=0;p<n;i+=4,p++){
-      const l=0.2126*lutR[d[i]]+0.7152*lutG[d[i+1]]+0.0722*lutB[d[i+2]];
+      const l=0.2126*readAt(lutR,s[i])+0.7152*readAt(lutG,s[i+1])+0.0722*readAt(lutB,s[i+2]);
       Y[p]=l<0?0:l>255?255:l;
     }
     const r=Math.max(2,Math.round(W*fvZ*0.02));
     guidedFast(Y,Y,B,W,H,r,30*30,Math.max(1,Math.round(r/5)),0);
     for(let p=0;p<n;p++){
       let b=B[p]; b=b<0?0:b>255?255:b;
-      const bi=b|0, dl=lutHS[bi]+(lutHS[bi<255?bi+1:255]-lutHS[bi])*(b-bi), l=Y[p];
+      const dl=readAt(lutHS,b), l=Y[p];
       // the shift acts like light on the surroundings, so detail grows with a
       // lift instead of being left behind, within reason where it is very dark
       const g=Math.max(0.5,Math.min(1.6,(b+dl+6)/(b+6)));
@@ -787,10 +777,11 @@
     }
     return B;
   }
-  function pixelData(d,v,W,H){
+  // Reads the frame s and writes d, which may be the same one.
+  function pixelData(s,d,v,W,H){
     buildToneLUTs(v);
-    const doHS=!!(v.highlights||v.shadows);
-    const shift=doHS&&W&&H?localToneShift(d,W,H):null;
+    const doHS=!!(v.highlights||v.shadows), n=W*H*4;
+    const shift=doHS?localToneShift(s,W,H):null;
     const doCurve=buildCurveLUTs(v.curves);
     const doMix=buildMix(v.mix);
     const pts=(v.points||[]).filter(p=>p&&(p.dh||p.ds||p.dl));
@@ -801,21 +792,20 @@
     const sat=Math.max(0,(1+(v.saturation||0)/100)*(1-(v.monoAmount||0)));
     const vib=(v.vibrance||0)/100;
     const doSat=(sat!==1||vib!==0);
-    for(let i=0;i<d.length;i+=4){
+    for(let i=0;i<n;i+=4){
       let vis=1;
-      let r=lutR[d[i]], g=lutG[d[i+1]], b=lutB[d[i+2]];
+      let r=readAt(lutR,s[i]), g=readAt(lutG,s[i+1]), b=readAt(lutB,s[i+2]);
       if(doHS){
         let l=0.2126*r+0.7152*g+0.0722*b;
         l=l<0?0:l>255?255:l;
-        // interpolated, so stepping between table entries can't reverse tones
-        const li=l|0, dl=shift?shift[i>>2]:lutHS[li]+(lutHS[li<255?li+1:255]-lutHS[li])*(l-li);
+        const dl=shift[i>>2];
         // colour rises and falls with the light: adding the same to all three
         // channels washed the colour out of every shadow it opened
         const k=1+(Math.max(0.55,Math.min(1.9,(l+dl+10)/(l+10)))-1)*0.7, l2=l+dl;
         r=l2+(r-l)*k; g=l2+(g-l)*k; b=l2+(b-l)*k;
       }
       if(doCurve){
-        r=lutCR[r<0?0:r>255?255:r|0]; g=lutCG[g<0?0:g>255?255:g|0]; b=lutCB[b<0?0:b>255?255:b|0];
+        r=readAt(lutCR,r<0?0:r>255?255:r); g=readAt(lutCG,g<0?0:g>255?255:g); b=readAt(lutCB,b<0?0:b>255?255:b);
       }
       if(doHSL){
         const R=(r<0?0:r>255?255:r)/255, G=(g<0?0:g>255?255:g)/255, B=(b<0?0:b>255?255:b)/255;
@@ -828,9 +818,10 @@
           // the luminance shift only acts on real colour, never on greys
           const cw=dd>=0.2?1:dd/0.2;
           if(doMix){
-            const k=hh|0;
-            hh=hh+mixH[k]*cw; hh-=Math.floor(hh/360)*360;
-            S=Math.min(1,S*(1+(mixS[k]-1)*cw)); L=Math.max(0,Math.min(1,L+mixL[k]*cw));
+            const k=hh|0, f=hh-k;
+            S=Math.min(1,S*(1+(mixS[k]+(mixS[k+1]-mixS[k])*f-1)*cw));
+            L=Math.max(0,Math.min(1,L+(mixL[k]+(mixL[k+1]-mixL[k])*f)*cw));
+            hh+=(mixH[k]+(mixH[k+1]-mixH[k])*f)*cw; hh-=Math.floor(hh/360)*360;
           }
           if(doPts){
             if(showPt)vis=pointWeight(showPt,hh,S,L,dd);
@@ -866,10 +857,7 @@
       if(doGrade){
         let l=0.2126*r+0.7152*g+0.0722*b;
         l=l<0?0:l>255?255:l;
-        const li=l|0, lj=li<255?li+1:255, f=l-li;
-        r+=gradeR[li]+(gradeR[lj]-gradeR[li])*f;
-        g+=gradeG[li]+(gradeG[lj]-gradeG[li])*f;
-        b+=gradeB[li]+(gradeB[lj]-gradeB[li])*f;
+        r+=readAt(gradeR,l); g+=readAt(gradeG,l); b+=readAt(gradeB,l);
       }
       if(vis<1){
         // "Show range": the picked colour stays, everything else goes dim grey
@@ -879,6 +867,7 @@
       d[i]  =r<0?0:r>255?255:r;
       d[i+1]=g<0?0:g>255?255:g;
       d[i+2]=b<0?0:b>255?255:b;
+      d[i+3]=s[i+3];
     }
   }
 
@@ -949,25 +938,48 @@
   function shrinkPlane(src,w,h,dst,w2,h2,f){
     dst.fill(0,0,w2*h2);
     for(let y=0;y<h;y++){
-      const r2=(y/f|0)*w2, row=y*w;
-      for(let x=0;x<w;x++)dst[r2+(x/f|0)]+=src[row+x];
+      const row=y*w, end=row+w;
+      for(let p=row,q=(y/f|0)*w2;p<end;q++){
+        let s=0;
+        for(const e=p+f<end?p+f:end;p<e;p++)s+=src[p];
+        dst[q]+=s;
+      }
     }
     for(let y2=0;y2<h2;y2++){
       const ch=Math.min(f,h-y2*f);
       for(let x2=0;x2<w2;x2++)dst[y2*w2+x2]/=ch*Math.min(f,w-x2*f);
     }
   }
-  // out = a*I + b, with a and b given at 1/f size and interpolated up
+  // Where each pixel of a line falls between cells f pixels wide: the cell on
+  // its left, and how far on towards the next
+  let upAt=null, upBy=null, upKey='';
+  function spanCells(w,f){
+    if(upKey===w+'/'+f)return;
+    upKey=w+'/'+f; upAt=new Int32Array(w); upBy=new Float32Array(w);
+    for(let x=0,top=Math.ceil(w/f)-1;x<w;x++){
+      const g=Math.max(0,Math.min(top,(x+0.5)/f-0.5));
+      upAt[x]=g; upBy[x]=g-(g|0);
+    }
+  }
+  // out = a*I + b, with a and b given at 1/f size and interpolated up: down
+  // first, between the two nearest rows, once a line; then across
   function applyCoeffsUp(A,B,w2,h2,f,I,out,w,h){
+    spanCells(w,f);
+    const at=upAt, by=upBy, ra=fbuf(11,w2+1), rb=fbuf(12,w2+1);
     for(let y=0;y<h;y++){
-      let gy=(y+0.5)/f-0.5; if(gy<0)gy=0; if(gy>h2-1)gy=h2-1;
-      const y0=gy|0, y1=y0+1<h2?y0+1:y0, fy=gy-y0, r0=y0*w2, r1=y1*w2, row=y*w;
-      for(let x=0;x<w;x++){
-        let gx=(x+0.5)/f-0.5; if(gx<0)gx=0; if(gx>w2-1)gx=w2-1;
-        const x0=gx|0, x1=x0+1<w2?x0+1:x0, fx=gx-x0;
-        const a=(A[r0+x0]*(1-fx)+A[r0+x1]*fx)*(1-fy)+(A[r1+x0]*(1-fx)+A[r1+x1]*fx)*fy;
-        const b=(B[r0+x0]*(1-fx)+B[r0+x1]*fx)*(1-fy)+(B[r1+x0]*(1-fx)+B[r1+x1]*fx)*fy;
-        out[row+x]=I?a*I[row+x]+b:b;
+      const gy=Math.max(0,Math.min(h2-1,(y+0.5)/f-0.5)), y0=gy|0, t=gy-y0, row=y*w;
+      const r0=y0*w2, r1=y0+1<h2?r0+w2:r0;
+      for(let q=0;q<w2;q++){
+        const a=A[r0+q], b=B[r0+q];
+        ra[q]=a+(A[r1+q]-a)*t; rb[q]=b+(B[r1+q]-b)*t;
+      }
+      ra[w2]=ra[w2-1]; rb[w2]=rb[w2-1];
+      if(I)for(let x=0;x<w;x++){
+        const j=at[x], s=by[x], a=ra[j], b=rb[j];
+        out[row+x]=(a+(ra[j+1]-a)*s)*I[row+x]+b+(rb[j+1]-b)*s;
+      }else for(let x=0;x<w;x++){
+        const j=at[x], b=rb[j];
+        out[row+x]=b+(rb[j+1]-b)*by[x];
       }
     }
   }
@@ -1020,14 +1032,14 @@
   // hard, bright regions barely at all, so shadow detail opens up without the
   // sky washing out. Fine detail rides on top of the blurred mask rather than
   // being flattened by it, which is why the mask is blurred and not per-pixel.
-  let luxGain=new Float32Array(256);
+  const luxGain=new Float32Array(257);
 
   function luxData(d,w,h,radius,amount){
     if(!w||!h||amount<=0)return;
     const n=w*h;
     if(!blurA||blurA.length<n){blurA=new Float32Array(n);blurB=new Float32Array(n);}
     const luma=fbuf(28,n);
-    for(let i=0,p=0;i<d.length;i+=4,p++)
+    for(let i=0,p=0;p<n;i+=4,p++)
       luma[p]=0.2126*d[i]+0.7152*d[i+1]+0.0722*d[i+2];
     // The neighbourhood brightness is a very wide blur, so it is worked out on
     // a small copy and interpolated back up: same result, a fraction the cost.
@@ -1044,7 +1056,7 @@
     // as L tends to 1, so highlights are left alone for free.
     const g=1+amount*1.25;
     const invG=1/g;
-    for(let i=0;i<256;i++){
+    for(let i=0;i<257;i++){
       const L=Math.max(i,2)/255;
       luxGain[i]=Math.pow(L,invG)/L;
     }
@@ -1053,10 +1065,8 @@
     // Soft knee so recovered detail rolls into white instead of clipping
     const knee=224, span=255-knee;
 
-    for(let i=0,p=0;i<d.length;i+=4,p++){
-      let m=blurB[p]|0;
-      if(m<0)m=0; else if(m>255)m=255;
-      const gn=luxGain[m];
+    for(let i=0,p=0;p<n;i+=4,p++){
+      const m=blurB[p], gn=readAt(luxGain,m<0?0:m>255?255:m);
       let r=d[i]*gn, gg=d[i+1]*gn, b=d[i+2]*gn;
       const lm=0.2126*r+0.7152*gg+0.0722*b;
       r=lm+(r-lm)*satComp; gg=lm+(gg-lm)*satComp; b=lm+(b-lm)*satComp;
@@ -1139,7 +1149,9 @@
       }else{
         for(let i=0,p=0;p<n;i+=4,p++){
           const dl=D[p];
-          if(dl){d[i]+=dl;d[i+1]+=dl;d[i+2]+=dl;}
+          if(!dl)continue;
+          const r=d[i]+dl, g=d[i+1]+dl, b=d[i+2]+dl;
+          d[i]=r<0?0:r>255?255:r; d[i+1]=g<0?0:g>255?255:g; d[i+2]=b<0?0:b>255?255:b;
         }
       }
     }
@@ -1201,8 +1213,8 @@
       guidedFast(Y,Cr,O,W,H,rc*f,eps,f,0); Cr.set(O.subarray(0,n));
     }
     for(let i=0,p=0;p<n;i+=4,p++){
-      const y=Y[p], r=y+Cr[p], b=y+Cb[p];
-      d[i]=r; d[i+2]=b; d[i+1]=(y-0.2126*r-0.0722*b)/0.7152;
+      const y=Y[p], r=y+Cr[p], b=y+Cb[p], g=(y-0.2126*r-0.0722*b)/0.7152;
+      d[i]=r<0?0:r>255?255:r; d[i+1]=g<0?0:g>255?255:g; d[i+2]=b<0?0:b>255?255:b;
     }
   }
 
@@ -1288,14 +1300,11 @@
         const i=(y*W+x)*4;
         const Yp=(0.2126*d[i]+0.7152*d[i+1]+0.0722*d[i+2])/255;
         let t=a*Yp+b; t=t<0.05?0.05:t>1?1:t;
+        // I + (A - I) * m, either way: m is below 0 when haze comes off
+        const m=amount>0?1-1/Math.max(t0,1-k*(1-t)):k*(0.3+0.5*(1-t));
         for(let ch=0;ch<3;ch++){
-          const I=d[i+ch], Ac=A3[ch];
-          if(amount>0){
-            const tt=Math.max(t0,1-k*(1-t));
-            d[i+ch]=(I-Ac)/tt+Ac;
-          }else{
-            d[i+ch]=I+(Ac-I)*k*(0.3+0.5*(1-t));
-          }
+          const I=d[i+ch], J=I+(A3[ch]-I)*m;
+          d[i+ch]=J<0?0:J>255?255:J;
         }
       }
     }
@@ -1307,53 +1316,177 @@
     return Math.max(0.01,(p.w*(c.canvas.width/Math.max(1,w)))/iw);
   }
 
-  // Noise reduction and dehaze act on the photo before any tone work, the way
-  // a raw converter orders them. Their result is cached, so dragging a tone
-  // slider afterwards does not pay for them again.
-  let preCache=null, baseCache=null;
-  function lensParamKey(L){return L?[L.amount,L.range,L.boost,L.shape||'round'].join(','):'';}
-  function preTone(c,w,h,p,v){
-    const nr=(v.noise||0)>0||(v.colorNoise||0)>0, dz=!!v.dehaze;
-    const ln=lensActive(v,p)||!!(v._lensView&&p.lens&&p.lens.canvas);
-    if(!nr&&!dz&&!ln)return false;
-    const cv=c.canvas, W=cv.width, H=cv.height;
-    const cacheable=!!(p.img&&p.img._srcKey);
-    const baseKey=cacheable?[p.img._srcKey,W,H,w,h,p.cx,p.cy,p.w,p.h,p.rot,p.fh,p.fv,
-      v.noise,v.nrDetail,v.colorNoise,v.dehaze,p.ss].join('|'):null;
-    let key=null;
-    if(cacheable){
-      key=baseKey+(ln?'|L'+[p.lens.ver,p.lens.fd,p.lens.protect,p.lens.hs,lensParamKey(v.lens),v._lensView?1:0].join(','):'');
-      if(preCache&&preCache.key===key){
-        c.save(); c.setTransform(1,0,0,1,0,0); c.drawImage(preCache.canvas,0,0); c.restore();
-        return true;
+  // ── The photo in fine numbers ────────────────
+  // A photo has 256 steps to a channel, and a smooth sky uses only a few of
+  // them: it arrives as flat patches one step apart, cut into the 8 and 16
+  // pixel squares of its JPEG. Nobody sees those until an edit pulls them
+  // apart. Then the sky turns to bands and squares, however finely the edit
+  // itself is worked out. So where the photo is flat, the gradient behind the
+  // patches is worked out again: the photo is averaged in cells of a few
+  // pixels, each cell with those along its row and column that differ from it
+  // by no more than a patch does, and the pixels move to what that gives. (A
+  // JPEG keeps colour more coarsely than brightness, so colour may differ by
+  // more.) Anything with texture or grain in it, and every edge, stays exactly
+  // as it is, and no pixel moves further than such a step, so nothing that was
+  // really in the photo is smoothed away.
+  const CELLS=300;      // across the whole frame: the same at every zoom and in the export
+  function refineFlat(F,W,H){
+    const fw=W*fvZ, n=W*H;
+    if(fw<CELLS)return;                        // a thumbnail
+    const f=Math.max(1,Math.round(fw/CELLS)), st=Math.max(1,Math.round(fw/1200));
+    const w=Math.ceil(W/f), h=Math.ceil(H/f), m=w*h;
+    const L=fbuf(20,n), Q=new Float32Array(m), K=new Float32Array(m);
+    // S: each cell's brightness, and its blue and red less that. Q: how much
+    // its pixels differ from those beside and below them, for the same distance
+    // in the photo whatever the size it is drawn at
+    let S=[new Float32Array(m),new Float32Array(m),new Float32Array(m)], any=false;
+    for(let i=0,p=0;p<n;i+=4,p++)L[p]=0.2126*F[i]+0.7152*F[i+1]+0.0722*F[i+2];
+    const sk=f>3?2:1;                          // every other line says enough
+    for(let y=0;y<H;y+=y%f+sk<f?sk:f-y%f){
+      const row=y*W, dn=y+st<H?st*W:0;
+      for(let x=0,q=(y/f|0)*w;x<W;q++){
+        let a=0, b=0, c=0, e=0;
+        for(const x1=x+f<W?x+f:W;x<x1;x++){
+          const p=row+x, l=L[p], dx=l-L[x+st<W?p+st:p], dy=l-L[p+dn];
+          a+=l; b+=F[p*4+2]-l; c+=F[p*4]-l; e+=(dx<0?-dx:dx)+(dy<0?-dy:dy);
+        }
+        S[0][q]+=a; S[1][q]+=b; S[2][q]+=c; Q[q]+=e;
       }
     }
-    if(!W||!H)return true;
-    // The photo with noise and haze handled: cached on its own, so moving a
-    // lens blur slider never redoes them
-    let img;
-    if(cacheable&&baseCache&&baseCache.key===baseKey){
-      img=c.createImageData(W,H); img.data.set(baseCache.data);
-    }else{
-      c.save(); drawPlaced(c,p); c.restore();
-      img=c.getImageData(0,0,W,H);
-      if(nr)noiseData(img.data,W,H,v,p.ss||srcScale(c,w,p));
-      if(dz)dehazeData(img.data,W,H,Math.max(-1,Math.min(1,v.dehaze/100)));
-      if(cacheable)baseCache={key:baseKey,data:new Uint8ClampedArray(img.data)};
+    for(let y=0,q=0;y<h;y++)for(let x=0;x<w;x++,q++){
+      const k=1/(Math.min(f,W-x*f)*Math.ceil(Math.min(f,H-y*f)/sk));
+      S[0][q]*=k; S[1][q]*=k; S[2][q]*=k; Q[q]=Math.min(6,Q[q]*k*fw/(1200*st));
     }
-    if(ln){
-      const maps=placeLensMaps(c,w,h,p);
-      lensData(img.data,W,H,maps,v.lens||{amount:0},{fd:p.lens.fd,protect:p.lens.protect,kind:p.lens.kind,hs:p.lens.hs},
-        (baseKey||'x')+'|'+W+'x'+H+'|'+p.lens.ver,!!v._lensView);
+    // K: 1 where a cell and those around it are flat, 0 where there is texture
+    for(let y=0,q=0;y<h;y++)for(let x=0;x<w;x++,q++){
+      let s=0, c=0;
+      for(let j=y?y-1:0;j<=y+1&&j<h;j++)for(let i=x?x-1:0;i<=x+1&&i<w;i++){s+=Q[j*w+i];c++;}
+      if((K[q]=1-smooth(s/c-0.5))>0)any=true;
     }
-    c.putImageData(img,0,0);
-    if(cacheable){
-      const reuse=preCache&&preCache.canvas.width===W&&preCache.canvas.height===H;
-      const cc=reuse?preCache.canvas:newCanvas(W,H);
-      const g=cc.getContext('2d'); g.clearRect(0,0,W,H); g.drawImage(cv,0,0);
-      preCache={key,canvas:cc};
+    if(!any)return;
+    // along rows, then columns, as far as a square of colour reaches; and once
+    // more, near by and less strictly, to round off what steps are left
+    for(let k=0;k<4;k++)S=k<2?likeCells(S,K,w,h,k,4,1/2.25,1/36):likeCells(S,K,w,h,k-2,2,1/6.75,1/72);
+    spanCells(W,f);
+    const at=upAt, by=upBy, R=[0,0,0,0].map(()=>new Float32Array(w+1)), [rk,ry,ru,rv]=R, G=[K,...S];
+    for(let y=0;y<H;y++){
+      const gy=Math.max(0,Math.min(h-1,(y+0.5)/f-0.5)), r0=(gy|0)*w, r1=(gy|0)+1<h?r0+w:r0, t=gy-(gy|0);
+      for(let j=0;j<4;j++){
+        const r=R[j], g=G[j];
+        for(let q=0;q<w;q++)r[q]=g[r0+q]+(g[r1+q]-g[r0+q])*t;
+        r[w]=r[w-1];
+      }
+      for(let x=0,p=y*W;x<W;x++,p++){
+        const j=at[x], s=by[x], k=rk[j]+(rk[j+1]-rk[j])*s;
+        if(k<=0)continue;
+        const i=p*4, l=L[p], u=F[i+2]-l, o=F[i]-l;
+        const dy=ry[j]+(ry[j+1]-ry[j])*s-l, du=ru[j]+(ru[j+1]-ru[j])*s-u, dv=rv[j]+(rv[j+1]-rv[j])*s-o;
+        // further off than a patch's step, it is something in the photo
+        const a=dy<0?-dy:dy, c=du*du+dv*dv;
+        let g=k;
+        if(a>1.5)g*=1-smooth((a-1.5)/3);
+        if(c>16)g*=1-smooth((c-16)/48);
+        if(g<=0)continue;
+        // the squares are mostly colour and faint texture, like fur in shadow,
+        // is brightness, so where some may be left only the colour moves
+        const Y=l+dy*(k<1?g*smooth((k-0.4)/0.6):g), r=Y+o+dv*g, b=Y+u+du*g, e=(Y-0.2126*r-0.0722*b)*(1/0.7152);
+        F[i]=r<0?0:r>255?255:r; F[i+1]=e<0?0:e>255?255:e; F[i+2]=b<0?0:b>255?255:b;
+      }
     }
-    return true;
+  }
+  // Each flat cell averaged with those up to r either way along its row (or
+  // column), in pairs, one from each side: on an even slope a pair's middle is
+  // the cell itself, so a soft edge keeps its softness. (Taking in whichever
+  // neighbours are alike, one by one, pulls a slope apart into flat areas with
+  // an edge between, as in a painting.) A pair counts less the further its
+  // middle is from the cell, and not at all from 1/sqrt(iy) in brightness or
+  // 1/sqrt(ic) in colour. Where a pair straddles a real edge, whichever of the
+  // two is on the cell's side still counts
+  function likeCells([Y,U,V],K,w,h,down,r,iy,ic){
+    const m=w*h, y2=new Float32Array(m), u2=new Float32Array(m), v2=new Float32Array(m);
+    const step=down?w:1, last=(down?h:w)-1;
+    for(let y=0,q=0;y<h;y++)for(let x=0;x<w;x++,q++){
+      const a=Y[q], b=U[q], c=V[q], at=down?y:x;
+      let sy=0, su=0, sv=0, sw=1;
+      if(K[q]>0)for(let k=1;k<=r;k++){
+        const s=at>=k?q-k*step:q, t=at+k<=last?q+k*step:q;
+        const y0=Y[s]-a, u0=U[s]-b, v0=V[s]-c, y1=Y[t]-a, u1=U[t]-b, v1=V[t]-c;
+        const dy=(y0+y1)/2, du=(u0+u1)/2, dv=(v0+v1)/2;
+        let g=1-dy*dy*iy-(du*du+dv*dv)*ic;
+        if(g>0){g*=2*g;sy+=dy*g;su+=du*g;sv+=dv*g;sw+=g;continue;}
+        g=1-y0*y0*iy-(u0*u0+v0*v0)*ic;
+        if(g>0){g*=g;sy+=y0*g;su+=u0*g;sv+=v0*g;sw+=g;}
+        g=1-y1*y1*iy-(u1*u1+v1*v1)*ic;
+        if(g>0){g*=g;sy+=y1*g;su+=u1*g;sv+=v1*g;sw+=g;}
+      }
+      y2[q]=a+sy/sw; u2[q]=b+su/sw; v2[q]=c+sv/sw;
+    }
+    return [y2,u2,v2];
+  }
+
+  function lensParamKey(L){return L?[L.amount,L.range,L.boost,L.shape||'round'].join(','):'';}
+  function lensShows(v,p){return lensActive(v,p)||!!(v._lensView&&p.lens&&p.lens.canvas);}
+
+  // The photo where it is placed, as a frame of fine numbers: what every other
+  // stage starts from. Noise reduction and dehaze act on it before any tone
+  // work, the way a raw converter orders them, and lens blur follows. Each of
+  // these steps is kept, so dragging a tone slider pays for none of them again
+  // and a lens slider only for its own. What comes back may be one of those
+  // kept, so it is read and never written on.
+  // An export (p.once) is drawn once and its frames are large: it keeps none,
+  // and what comes back is free to write on.
+  // While the photo itself is being moved every frame is a new one, so its flat
+  // areas wait until it comes to rest.
+  let fineCache=null, baseCache=null, preCache=null, lastPlace='';
+  function photoFrame(c,w,h,p,v){
+    const W=c.canvas.width, H=c.canvas.height, n=W*H*4, keep=!p.once&&!!(p.img&&p.img._srcKey);
+    const place=keep||p.once?[p.img._srcKey,w,h,p.cx,p.cy,p.w,p.h,p.rot,p.fh,p.fv].join('|'):'x';
+    const moving=keep&&drafting&&place!==lastPlace;
+    if(keep)lastPlace=place;
+    let F=null, key=place+'|'+W+'x'+H+(moving?'|moving':'');
+    const kept=old=>keep&&old&&old.key===key;
+    // somewhere to write the next step, starting from F as it is
+    const room=old=>{
+      if(!keep&&F)return F;
+      const B=keep&&old&&old.F.length===n?old.F:new Float32Array(n);
+      if(F)B.set(F);
+      return B;
+    };
+    if(kept(fineCache))F=fineCache.F;
+    else{
+      c.save();
+      c.beginPath();c.rect(0,0,w,h);c.clip();
+      drawPlaced(c,p);
+      c.restore();
+      const d=c.getImageData(0,0,W,H).data;
+      F=room(fineCache); F.set(d);
+      if(!moving)refineFlat(F,W,H);
+      if(keep)fineCache={key,F};
+    }
+    if((v.noise||0)>0||(v.colorNoise||0)>0||v.dehaze){
+      key+='|'+[v.noise,v.nrDetail,v.colorNoise,v.dehaze].join(',');
+      if(kept(baseCache))F=baseCache.F;
+      else{
+        F=room(baseCache);
+        photoStages(F,W,H,v,srcScale(c,w,p));
+        if(keep)baseCache={key,F};
+      }
+    }
+    if(lensShows(v,p)){
+      const from=key+'|'+p.lens.ver;
+      key+='|L'+[p.lens.ver,p.lens.fd,p.lens.protect,p.lens.hs,lensParamKey(v.lens),v._lensView?1:0].join(',');
+      if(kept(preCache))return preCache.F;
+      const d=toBytes(F,new Uint8ClampedArray(n),W,H);
+      F=room(preCache);
+      lensData(d,F,W,H,placeLensMaps(c,w,h,p),v.lens||{amount:0},
+        {fd:p.lens.fd,protect:p.lens.protect,kind:p.lens.kind,hs:p.lens.hs},from,!!v._lensView);
+      if(keep)preCache={key,F};
+    }
+    return F;
+  }
+  function photoStages(F,W,H,v,ss){
+    if((v.noise||0)>0||(v.colorNoise||0)>0)noiseData(F,W,H,v,ss);
+    if(v.dehaze)dehazeData(F,W,H,Math.max(-1,Math.min(1,v.dehaze/100)));
   }
 
   // ── Finishing: fade, vignette, grain ─────────
@@ -1404,65 +1537,108 @@
       }
     }
   }
-  function grainPass(c,v,ox,oy){
-    const W=c.canvas.width, H=c.canvas.height;
-    if(v.grain>0&&W&&H){
-      // Grain over everything, as on film. Cell size is a fraction of the
-      // canvas width, so the grain looks the same on the preview and export.
-      const size=(v.grainSize==null?25:v.grainSize)/100, rough=(v.grainRough==null?50:v.grainRough)/100;
-      const cell=Math.max(0.6,(W*fvZ/GRAIN_REF)*(0.4+2.4*size));
-      const pat=c.createPattern(grainTile(cell,rough),'repeat');
-      if(pat){
-        c.save();
-        c.setTransform(1,0,0,1,0,0);
-        c.globalCompositeOperation='overlay';
-        c.globalAlpha=Math.min(1,v.grain/100*0.42);
-        c.fillStyle=pat;
-        c.translate(ox||0,oy||0);          // the grain stays put on the photo
-        c.fillRect(-(ox||0),-(oy||0),W,H);
-        c.restore();
+  function grainData(d,W,H,v,ox,oy){
+    // Grain over everything, as on film. Cell size is a fraction of the
+    // canvas width, so the grain looks the same on the preview and export.
+    // It is laid on as an overlay: most in the midtones, none in pure black or
+    // white. ox, oy: where the frame's corner is, so it stays put on the photo.
+    const size=(v.grainSize==null?25:v.grainSize)/100, rough=(v.grainRough==null?50:v.grainRough)/100;
+    const {T,g}=grainTile(Math.max(0.6,(W*fvZ/GRAIN_REF)*(0.4+2.4*size)),rough);
+    const k=Math.min(1,v.grain/100*0.42), from=o=>((Math.round(-o)%T)+T)%T, x0=from(ox), y0=from(oy);
+    for(let y=0,i=0;y<H;y++){
+      const row=((y+y0)%T)*T;
+      for(let x=0,t=x0;x<W;x++,i+=4){
+        const a=(2*g[row+t]-1)*k, r=d[i], gg=d[i+1], b=d[i+2];
+        d[i]=r+(r<127.5?r:255-r)*a; d[i+1]=gg+(gg<127.5?gg:255-gg)*a; d[i+2]=b+(b<127.5?b:255-b)*a;
+        if(++t===T)t=0;
       }
     }
+  }
+
+  // ── Back to 256 steps ──
+  // Rounding alone would bring bands back: every pixel between two steps would
+  // go the same way until the tone crosses the middle, and then all the other.
+  // So a fixed pattern of less than half a step goes on first. The share of
+  // pixels going each way then follows the tone, and the eye sees the tone.
+  // The pattern is even, without clumps ("blue noise"); the same on every
+  // render, so nothing shimmers while a slider moves; and the same for all
+  // three channels, so greys stay grey. A tone right on a step stays there.
+  const DITHER=64;
+  let dither=null;
+  function ditherTile(){
+    if(dither)return dither;
+    const S=DITHER, n=S*S, a=new Float32Array(n), b=new Float32Array(n), order=new Uint16Array(n);
+    for(let i=0,s=1;i<n;i++){s=(Math.imul(s,1664525)+1013904223)|0;a[i]=(s>>>8)/16777216;order[i]=i;}
+    // take out of a random pattern what is smooth in it, spread what is left
+    // evenly again, and repeat
+    const w=[1,4,7,4,1];
+    for(let k=0;k<6;k++){
+      for(let y=0;y<S;y++)for(let x=0;x<S;x++){
+        let s=0;
+        for(let j=0;j<5;j++)for(let i=0;i<5;i++)s+=w[j]*w[i]*a[((y+j-2+S)%S)*S+(x+i-2+S)%S];
+        b[y*S+x]=a[y*S+x]-s/289;
+      }
+      order.sort((p,q)=>b[p]-b[q]);
+      for(let r=0;r<n;r++)a[order[r]]=(r+0.5)/n;
+    }
+    // from just above 0 to just below 1: what is cut off after it is a rounding
+    for(let i=0;i<n;i++)a[i]=0.002+a[i]*0.996;
+    return dither=a;
+  }
+  function toBytes(F,d,W,H){
+    // the four bytes of a pixel go in together, which is twice as quick. What
+    // is in F lies within 0..255 already, and with the pattern stays there
+    const N=ditherTile(), px=new Int32Array(d.buffer,d.byteOffset,W*H);
+    for(let y=0,i=0,p=0;y<H;y++){
+      const row=(y%DITHER)*DITHER;
+      for(let x=0;x<W;x++,i+=4,p++){
+        const z=N[row+(x&(DITHER-1))];
+        px[p]=(F[i]+z)|(F[i+1]+z)<<8|(F[i+2]+z)<<16|F[i+3]<<24;
+      }
+    }
+    return d;
   }
 
   // ── The one render path. Preview, thumbnails and export all call this. ──
   // c: target context. w/h: frame size in that context's units.
   // p: placement {img,cx,cy,w,h,rot,fh,fv}. v: effective adjustment values.
+  // masks: laid on the developed photo in turn, each with its own adjustments.
   // Order follows a raw converter: noise and haze on the photo itself, then
   // tone and colour, local tone (Lux), detail, and finishing touches last.
+  // From the photo to the last mask it all happens on one frame that keeps
+  // fractions, and only the finished picture is rounded to a screen's steps.
+  // Rounding after each stage, as before, cost a smooth sky a little more of
+  // its gradient every time.
   // Zoomed in to look closer, the canvas shows only part of the frame (fvZ times
   // its size, its corner at fvX,fvY). Whatever is sized or placed by the frame —
   // the vignette, the grain, the reach of Clarity, Lux or a lens — works from the
-  // whole of it, so the photo looks the same at every zoom. A mask's layer (it
-  // has ss) is laid over the view just rendered, and keeps that one.
+  // whole of it, so the photo looks the same at every zoom.
   let fvZ=1, fvX=0, fvY=0, hazeAir=null;
-  function renderBase(c,w,h,p,v){
-    if(p.ss==null){fvZ=p.vz||1;fvX=p.vx||0;fvY=p.vy||0;}
-    c.save();
-    c.beginPath();c.rect(0,0,w,h);c.clip();
-    if(!preTone(c,w,h,p,v)){
-      c.save();
-      drawPlaced(c,p);
-      c.restore();
-    }
-    // Every per-pixel stage works on one shared copy of the pixels: reading
-    // and writing a large canvas costs as much as a stage itself, so it is
-    // done once rather than once per stage.
-    const W=c.canvas.width, H=c.canvas.height;
-    const pix=needsPixelPass(v), lx=v.lux>0;
-    const det=!!(v.texture||v.sharpen||v.sharpness||v._showSharpMask);
-    const fin=(v.fade>0||!!v.vignette);
-    if((pix||lx||det||fin)&&W&&H){
-      const img=c.getImageData(0,0,W,H), d=img.data;
-      if(pix)pixelData(d,v,W,H);
-      // Lux first: it is a tone map, so detail work should act on its result
-      if(lx)luxData(d,W,H,W*fvZ*0.06,v.lux/100);
-      if(det)detailData(d,W,H,v);
-      if(fin)finishData(d,W,H,v,fvX*W/w,fvY*H/h);
-      c.putImageData(img,0,0);
-    }
-    grainPass(c,v,fvX*W/w,fvY*H/h);
-    c.restore();
+  function hasDetail(v){return !!(v.texture||v.sharpen||v.sharpness||v._showSharpMask);}
+  function isDeveloped(v,p){
+    return needsPixelPass(v)||v.lux>0||hasDetail(v)||v.fade>0||!!v.vignette||v.grain>0||
+      v.noise>0||v.colorNoise>0||!!v.dehaze||lensShows(v,p);
+  }
+  // Every stage after the photo's own, on the frame F. from: the frame to start
+  // from, when that isn't F itself
+  function develop(F,W,H,v,ox,oy,from){
+    if(needsPixelPass(v))pixelData(from||F,F,v,W,H);
+    else if(from)F.set(from.subarray(0,W*H*4));
+    // Lux first: it is a tone map, so detail work should act on its result
+    if(v.lux>0)luxData(F,W,H,W*fvZ*0.06,v.lux/100);
+    if(hasDetail(v))detailData(F,W,H,v);
+    if(v.fade>0||v.vignette)finishData(F,W,H,v,ox,oy);
+    if(v.grain>0)grainData(F,W,H,v,ox,oy);
+  }
+  // The frames being worked on. They are used again for the next render: a new
+  // one each time would keep the garbage collector busy
+  let workA=null, workB=null, outImg=null;
+  function renderBase(c,w,h,p,v){renderPhoto(c,w,h,p,v,null,null);}
+  // Everything this big that is kept between renders, given back: an export's
+  // frames are larger than the screen's, and a closed editor needs none
+  function dropFrames(){
+    workA=workB=outImg=blurA=blurB=fineCache=baseCache=preCache=null;
+    fpool.length=0;
   }
 
 
@@ -2317,14 +2493,14 @@
   let linToSrgbLut=null;
   function linToSrgb(x){
     if(!linToSrgbLut){
-      linToSrgbLut=new Float32Array(LIN_LUT_N+1);
-      for(let i=0;i<=LIN_LUT_N;i++){const c=i/LIN_LUT_N;
+      linToSrgbLut=new Float32Array(LIN_LUT_N+2);
+      for(let i=0;i<=LIN_LUT_N+1;i++){const c=i/LIN_LUT_N;
         linToSrgbLut[i]=255*(c<=0.0031308?c*12.92:1.055*Math.pow(c,1/2.4)-0.055);}
     }
     // bright bokeh is allowed above white; roll it off rather than clip hard
     if(x>0.9)x=0.9+0.1*(1-Math.exp(-(x-0.9)/0.1));
     if(x<=0)return 0;
-    return linToSrgbLut[(x*LIN_LUT_N)|0];
+    return readAt(linToSrgbLut,x*LIN_LUT_N);
   }
   function lensActive(v,p){return !!(v&&v.lens&&v.lens.amount>0&&p&&p.lens&&p.lens.canvas);}
 
@@ -2796,11 +2972,12 @@
     return c<0.2?c*c*2.77778:(c-0.1)*1.11111;
   }
 
-  // The whole effect, on canvas pixels d (W x H). maps: placed RGBA maps.
+  // The whole effect, from the photo's pixels d (W x H) onto the frame F, which
+  // already holds the photo: only what blurs is written. maps: placed RGBA maps.
   // info: {fd: focus depth, protect: keep the subject sharp, kind: 'person'
   // or 'object' (an outline)}. key names the photo and its maps. view: draw
   // the depth map instead (near warm, far cool, the in-focus band green).
-  function lensData(d,W,H,maps,L,info,key,view){
+  function lensData(d,F,W,H,maps,L,info,key,view){
     const n=W*H, lin=srgbToLin();
     const fd=info.fd==null?0.6:info.fd, protect=!!info.protect, band=lensBand(L,info.hs);
     const A=lensPrepareA(d,W,H,maps,key);
@@ -2816,7 +2993,7 @@
         r=r*(1-0.45*inF); g=g*(1-0.45*inF)+120*inF; b=b*(1-0.45*inF);
         const rb=maps[i+2]-128;
         if(rb<-20){r=r*0.6;g=g*0.6+100;b=b*0.6;} else if(rb>20){r=r*0.6+100;g*=0.6;b*=0.6;}
-        d[i]=r; d[i+1]=g; d[i+2]=b;
+        F[i]=Math.min(255,r); F[i+1]=Math.min(255,g); F[i+2]=Math.min(255,b);
       }
       return;
     }
@@ -2865,7 +3042,7 @@
         if(protect)k*=1-M[p];
         const z=grainN(x,y)*gs*k; r+=z; g+=z; b+=z;
       }
-      d[i]=r; d[i+1]=g; d[i+2]=b;
+      F[i]=r<0?0:r>255?255:r; F[i+1]=g<0?0:g>255?255:g; F[i+2]=b<0?0:b>255?255:b;
     }
   }
 
@@ -3505,55 +3682,63 @@
   let maskOverlayStyle='tint';      // 'tint' | 'onblack' | 'mask'
 
   function renderPhoto(c,w,h,p,v,masks,overlayId){
-    renderBase(c,w,h,p,v);
-    if(!masks||!masks.length)return;
-    const cw=c.canvas.width, ch=c.canvas.height;   // device pixels
-    const visible=masks.filter(m=>!m.hidden);
-    if(!visible.length)return;
-
-    // Range components select on the globally adjusted photo. They used to read
-    // the live canvas, which by then held earlier masks' results and even the
-    // red overlay tint — and the cache then kept that wrong selection after the
-    // overlay was switched off. A clean snapshot, taken before any mask is
-    // composited, fixes both. It is only made when a range component exists.
-    let rangeSrc=null;
-    if(visible.some(m=>normaliseMask(m).components.some(k=>k.type==='lum'||k.type==='color'))){
-      const snap=newCanvas(cw,ch);
-      snap.getContext('2d',RF).drawImage(c.canvas,0,0);
-      rangeSrc=snap.getContext('2d',RF);
-    }
-    // Everything that changes the base image, so a cached range selection is
-    // dropped whenever what it selected from changes (the curve and mixer used
-    // to be missing, which left a stale selection behind)
-    const baseSig=JSON.stringify([ADJUSTMENTS.map(a=>v[a.key]),v.monoAmount,v.curves,v.mix,v.grades,
-      v.points,p.img&&p.img._srcKey,p.rot,p.cx,p.cy,p.w,p.h,p.fh,p.fv]);
-
-    // Each mask applies its own adjustments ON TOP of everything so far, so
-    // where masks overlap their effects accumulate. Re-rendering each mask from
-    // the source photo, as before, meant a later mask replaced an earlier one
-    // in the overlap: a warmth-only sun radial undid the sky gradient around it.
-    const zero=effective(blankEdits());
-    const frame={img:c.canvas,cx:w/2,cy:h/2,w:w,h:h,rot:0,fh:1,fv:1,ss:srcScale(c,w,p)};
-    let overlayMask=null;
-    for(const m of visible){
-      const edited=maskIsEdited(m);
-      const showing=!!overlayId&&overlayId===m.id;
-      if(!edited&&!showing)continue;
-      const mc=buildMaskCanvas(m,cw,ch,rangeSrc,baseSig,{w,h,p});
-      if(showing)overlayMask=mc;
-      if(!edited)continue;
-      const layer=newCanvas(cw,ch), lg=layer.getContext('2d',RF);
-      lg.scale(cw/w,ch/h);
-      renderBase(lg,w,h,frame,combineAdjust(zero,m.adj));
-      lg.setTransform(1,0,0,1,0,0);
-      lg.globalCompositeOperation='destination-in';
-      lg.drawImage(mc,0,0);
+    fvZ=p.vz||1; fvX=p.vx||0; fvY=p.vy||0;
+    const cw=c.canvas.width, ch=c.canvas.height, n=cw*ch*4;   // device pixels
+    const shown=(masks||[]).filter(m=>!m.hidden&&(maskIsEdited(m)||m.id===overlayId));
+    if(!shown.length&&!isDeveloped(v,p)){
       c.save();
-      c.setTransform(1,0,0,1,0,0);
-      c.globalAlpha=Math.max(0,Math.min(1,(m.opacity==null?100:m.opacity)/100));
-      c.drawImage(layer,0,0);
+      c.beginPath();c.rect(0,0,w,h);c.clip();
+      drawPlaced(c,p);
       c.restore();
+      return;
     }
+    const photo=photoFrame(c,w,h,p,v);
+    if(!p.once&&(!workA||workA.length<n))workA=new Float32Array(n);
+    const F=p.once?photo:workA;
+    develop(F,cw,ch,v,fvX*cw/w,fvY*ch/h,F===photo?null:photo);
+
+    let overlayMask=null;
+    if(shown.length){
+      // Range components select on the globally adjusted photo. They used to read
+      // the live canvas, which by then held earlier masks' results and even the
+      // red overlay tint — and the cache then kept that wrong selection after the
+      // overlay was switched off. A clean snapshot, taken before any mask is
+      // composited, fixes both. It is only made when a range component exists.
+      let rangeSrc=null;
+      if(shown.some(m=>normaliseMask(m).components.some(k=>k.type==='lum'||k.type==='color'))){
+        rangeSrc=newCanvas(cw,ch).getContext('2d',RF);
+        const id=rangeSrc.createImageData(cw,ch);
+        toBytes(F,id.data,cw,ch);
+        rangeSrc.putImageData(id,0,0);
+      }
+      // Everything that changes the base image, so a cached range selection is
+      // dropped whenever what it selected from changes (the curve and mixer used
+      // to be missing, which left a stale selection behind)
+      const baseSig=JSON.stringify([ADJUSTMENTS.map(a=>v[a.key]),v.monoAmount,v.curves,v.mix,v.grades,
+        v.points,p.img&&p.img._srcKey,p.rot,p.cx,p.cy,p.w,p.h,p.fh,p.fv]);
+
+      // Each mask applies its own adjustments ON TOP of everything so far, so
+      // where masks overlap their effects accumulate. Re-rendering each mask from
+      // the source photo, as before, meant a later mask replaced an earlier one
+      // in the overlap: a warmth-only sun radial undid the sky gradient around it.
+      const zero=effective(blankEdits());
+      let L=p.once?null:workB;
+      for(const m of shown){
+        const mc=buildMaskCanvas(m,cw,ch,rangeSrc,baseSig,{w,h,p});
+        if(m.id===overlayId)overlayMask=mc;
+        if(!maskIsEdited(m))continue;
+        if(!L||L.length<n)L=new Float32Array(n);
+        const a=combineAdjust(zero,m.adj), own=a.noise>0||!!a.dehaze;
+        if(own){L.set(F.subarray(0,n));photoStages(L,cw,ch,a,srcScale(c,w,p));}
+        develop(L,cw,ch,a,0,0,own?null:F);
+        layMask(F,L,mc.getContext('2d').getImageData(0,0,cw,ch).data,(m.opacity==null?100:m.opacity)/100,n);
+      }
+      if(!p.once)workB=L;
+    }
+    const img=outImg&&outImg.width===cw&&outImg.height===ch?outImg:c.createImageData(cw,ch);
+    if(!p.once)outImg=img;
+    toBytes(F,img.data,cw,ch);
+    c.putImageData(img,0,0);
 
     // Overlays go last, so no mask can ever be built from a tinted image
     if(overlayMask){
@@ -3580,6 +3765,16 @@
         c.drawImage(tint,0,0);
       }
       c.restore();
+    }
+  }
+
+  // A mask's layer over the frame, as far as the mask (A: its bytes) lets it through
+  function layMask(F,L,A,opacity,n){
+    const k=Math.max(0,Math.min(1,opacity))/255;
+    for(let i=0;i<n;i+=4){
+      const t=A[i+3]*k;
+      if(!t)continue;
+      F[i]+=(L[i]-F[i])*t; F[i+1]+=(L[i+1]-F[i+1])*t; F[i+2]+=(L[i+2]-F[i+2])*t;
     }
   }
 
@@ -9669,8 +9864,9 @@ self.onmessage=e=>{chain=chain.then(()=>handle(e.data));};`;
     const sc=off.getContext('2d',RF);
     sc.imageSmoothingQuality='high';
     // the photo developed at exactly the export's pixel density
-    renderPhoto(sc,targetW,targetH,devPlacement(sf,scale*sf),effective(edits),edits.masks,null);
+    renderPhoto(sc,targetW,targetH,Object.assign(devPlacement(sf,scale*sf),{once:true}),effective(edits),edits.masks,null);
     // full-size developed copies are only needed once
+    dropFrames();
     if(item&&item._devCache)item._devCache.clear();
     lensCacheA=lensCacheB=lensCacheP=null;
     snapForget();
@@ -9756,6 +9952,7 @@ self.onmessage=e=>{chain=chain.then(()=>handle(e.data));};`;
   }
 
   function closeEditor(){
+    dropFrames();
     const overlay=document.getElementById('frame-overlay');
     overlay.style.animation='none';
     overlay.style.opacity='0';
