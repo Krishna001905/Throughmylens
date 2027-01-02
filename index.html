@@ -961,8 +961,11 @@ textarea:focus-visible,select:focus-visible,[tabindex]:focus-visible{
   .nav-mobile li.nav-mobile-admin{margin-top:auto;padding-top:1.5rem;}
   .nav-mobile li.nav-mobile-admin a{font-family:var(--fb);font-size:.78rem;font-weight:400;letter-spacing:.16em;text-transform:uppercase;color:var(--bark-light);min-height:48px;padding:0;border-top:1px solid var(--border);}
 
-  /* Type: nothing much under 12px */
-  .hero-eyebrow,.hero-hint{font-size:.75rem;letter-spacing:.24em;}
+  /* Type: nothing much under 12px. The hint to focus is the exception: it is
+     only an aside, and stays very small beside the title */
+  .hero-eyebrow{font-size:.75rem;letter-spacing:.24em;}
+  .hero-hint{font-size:.5rem;letter-spacing:.2em;gap:.3rem;margin-top:.9rem;}
+  .hero-hint svg{width:9px;height:9px;}
   .hero-hud{font-size:.75rem;letter-spacing:.12em;}
   /* "Moments found around me" on one line: the line is about 10.3 times its font size wide,
      so the size gives way only where the phone is too narrow for the usual one. It measures
