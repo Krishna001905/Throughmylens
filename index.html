@@ -619,7 +619,7 @@ nav.hero-clear .nav-burger,nav.hero-over .nav-burger{color:#fff;}
   background:none;border:none;cursor:pointer;
   width:32px;height:32px;border-radius:50%;
   display:flex;align-items:center;justify-content:center;
-  color:#666;transition:background .15s,color .15s;
+  color:#98988c;transition:background .15s,color .15s;
 }
 .fe-close:hover{background:#2a2a2a;color:#e8e0d4;}
 .fe-close svg{width:14px;height:14px;}
@@ -679,7 +679,7 @@ nav.hero-clear .nav-burger,nav.hero-over .nav-burger{color:#fff;}
 .fe-ratio-strip::-webkit-scrollbar{display:none;}
 .fe-ratio-strip-label{
   font-family:var(--fb);font-size:.55rem;letter-spacing:.18em;
-  text-transform:uppercase;color:#555;align-self:center;
+  text-transform:uppercase;color:#8b8b80;align-self:center;
   margin-right:.85rem;white-space:nowrap;flex-shrink:0;
 }
 
@@ -707,9 +707,9 @@ nav.hero-clear .nav-burger,nav.hero-over .nav-burger{color:#fff;}
 /* ratio sizes — keep total card height consistent at ~28px shapes */
 .rc-4-3  .rc-shape{width:24px;height:18px;}
 .rc-1-1  .rc-shape{width:20px;height:20px;}
-.rc-3-4  .rc-shape{width:18px;height:24px;}
+.rc-5-4  .rc-shape{width:23px;height:19px;}
+.rc-3-2  .rc-shape{width:26px;height:17px;}
 .rc-16-9 .rc-shape{width:28px;height:16px;}
-.rc-9-16 .rc-shape{width:16px;height:28px;}
 .rc-21-9 .rc-shape{width:32px;height:14px;}
 .rc-free .rc-shape{
   width:22px;height:22px;border-style:dashed;border-color:#3a3a3a;
@@ -722,7 +722,7 @@ nav.hero-clear .nav-burger,nav.hero-over .nav-burger{color:#fff;}
 }
 .rc-label{
   font-family:var(--fb);font-size:.55rem;letter-spacing:.06em;
-  color:#555;white-space:nowrap;text-transform:uppercase;
+  color:#8b8b80;white-space:nowrap;text-transform:uppercase;
   transition:color .2s;
 }
 
@@ -760,9 +760,12 @@ input#frame-zoom-slider{
   -webkit-appearance:none;appearance:none;margin:0;
 }
 .fe-zoom-val{
-  font-family:var(--fb);font-size:.68rem;color:#666;
+  font-family:var(--fb);font-size:.68rem;color:#98988c;
   min-width:2.8rem;text-align:right;letter-spacing:.04em;flex-shrink:0;
+  background:none;border:none;padding:.5rem 0;cursor:pointer;
 }
+.fe-zoom-val:hover{color:#9acc8a;}
+.fe-zoom-val:focus-visible{outline:2px solid #7aaa6a;outline-offset:2px;border-radius:3px;}
 
 /* Divider */
 .fe-divider{width:1px;height:24px;background:#2a2a2a;margin:0 1rem;flex-shrink:0;}
@@ -770,7 +773,7 @@ input#frame-zoom-slider{
 /* Actions */
 .fe-actions{display:flex;align-items:center;gap:.55rem;flex-shrink:0;}
 .fe-skip-btn{
-  background:transparent;border:1px solid #2e2e2e;color:#666;
+  background:transparent;border:1px solid #2e2e2e;color:#98988c;
   padding:.5rem 1rem;font-family:var(--fb);font-size:.64rem;
   letter-spacing:.1em;text-transform:uppercase;border-radius:4px;
   cursor:pointer;transition:border-color .2s,color .2s;white-space:nowrap;
@@ -798,7 +801,7 @@ input#frame-zoom-slider{
 .fe-tab{
   background:none;border:none;cursor:pointer;
   font-family:var(--fb);font-size:.62rem;letter-spacing:.14em;
-  text-transform:uppercase;color:#555;
+  text-transform:uppercase;color:#8b8b80;
   padding:.5rem .85rem .6rem;position:relative;
   transition:color .18s;
 }
@@ -843,7 +846,7 @@ input#frame-zoom-slider{
 .look-card.active .look-thumb{border-color:#7aaa6a;box-shadow:0 0 0 2px rgba(122,170,106,.28);}
 .look-name{
   font-family:var(--fb);font-size:.56rem;letter-spacing:.08em;
-  color:#5a5a5a;white-space:nowrap;transition:color .2s;
+  color:#8b8b80;white-space:nowrap;transition:color .2s;
 }
 .look-card.active .look-name{color:#9acc8a;}
 .look-card:focus-visible{outline:none;}
@@ -865,7 +868,7 @@ input#frame-zoom-slider{
 .adj-row{display:flex;align-items:center;gap:.7rem;height:34px;}
 .adj-name{
   font-family:var(--fb);font-size:.58rem;letter-spacing:.11em;
-  text-transform:uppercase;color:#5f5f5f;
+  text-transform:uppercase;color:#8f8f84;
   white-space:nowrap;flex-shrink:0;min-width:4.4rem;
 }
 .adj-row.changed .adj-name{color:#9acc8a;}
@@ -893,7 +896,7 @@ input#frame-zoom-slider{
   outline:2px solid #7aaa6a;outline-offset:3px;border-radius:50%;
 }
 .adj-val{
-  font-family:var(--fb);font-size:.6rem;color:#5f5f5f;
+  font-family:var(--fb);font-size:.6rem;color:#8f8f84;
   min-width:2.1rem;text-align:right;flex-shrink:0;
   font-variant-numeric:tabular-nums;
 }
@@ -901,7 +904,7 @@ input#frame-zoom-slider{
 
 /* Reset control */
 .fe-reset-btn{
-  background:transparent;border:1px solid #2e2e2e;color:#666;
+  background:transparent;border:1px solid #2e2e2e;color:#98988c;
   padding:.42rem .8rem;font-family:var(--fb);font-size:.58rem;
   letter-spacing:.11em;text-transform:uppercase;border-radius:4px;
   cursor:pointer;transition:border-color .2s,color .2s;white-space:nowrap;
@@ -911,7 +914,7 @@ input#frame-zoom-slider{
 
 /* Before/after peek */
 .fe-compare-btn{
-  background:transparent;border:1px solid #2e2e2e;color:#666;
+  background:transparent;border:1px solid #2e2e2e;color:#98988c;
   width:32px;height:32px;border-radius:50%;cursor:pointer;
   display:flex;align-items:center;justify-content:center;flex-shrink:0;
   transition:border-color .15s,color .15s,background .15s;
@@ -933,7 +936,7 @@ input#frame-zoom-slider{
 
 /* Icon buttons: undo / redo / auto / rotate / flip */
 .fe-icon-btn{
-  background:transparent;border:1px solid #2e2e2e;color:#777;
+  background:transparent;border:1px solid #2e2e2e;color:#a0a094;
   width:30px;height:30px;border-radius:6px;cursor:pointer;flex-shrink:0;
   display:flex;align-items:center;justify-content:center;
   transition:border-color .15s,color .15s,background .15s,transform .1s;
@@ -963,7 +966,7 @@ input#frame-zoom-slider{
 }
 .fe-adjust-hint{
   font-family:var(--fb);font-size:.55rem;letter-spacing:.09em;
-  text-transform:uppercase;color:#4a4a4a;text-align:right;
+  text-transform:uppercase;color:#7d7d73;text-align:right;
 }
 
 /* Transient confirmation toast */
@@ -1024,7 +1027,7 @@ input#frame-zoom-slider{
 
 .fe-collapse-btn{
   margin-left:auto;background:transparent;border:none;cursor:pointer;
-  color:#5a5a5a;width:30px;height:30px;border-radius:5px;
+  color:#8b8b80;width:30px;height:30px;border-radius:5px;
   display:flex;align-items:center;justify-content:center;
   transition:color .16s,background .16s,transform .2s;
 }
@@ -1046,6 +1049,50 @@ input#frame-zoom-slider{
   .fe-panes,.fe-collapse-btn,.fe-grip-bar{transition:none;}
 }
 
+/* A wide screen: the photo takes the room, the tools stand beside it */
+@media(min-width:900px) and (min-height:480px){
+  .frame-overlay.open{display:grid;grid-template:52px minmax(0,1fr)/minmax(0,1fr) clamp(348px,31vw,430px);}
+  .frame-overlay.open.fe-solo{grid-template-columns:minmax(0,1fr) 0;}
+  .fe-topbar{grid-column:1/-1;}
+  .fe-panel{display:flex;flex-direction:column;min-width:0;min-height:0;overflow:hidden;border-top:none;border-left:1px solid #2a2a2a;}
+  .fe-grip,.fe-tabs .fe-collapse-btn{display:none;}
+  .fe-panes,.fe-panel.collapsed .fe-panes{flex:1;min-height:0;height:auto!important;scrollbar-width:thin;scrollbar-color:#3a3a3a transparent;}
+  .fe-tabs{justify-content:space-between;padding:.5rem .9rem 0;}
+  .fe-tab{padding-left:.55rem;padding-right:.55rem;}
+  .fe-panel .fe-adjust-grid{grid-template-columns:1fr;}
+  .fe-look-strip{flex-wrap:wrap;gap:.7rem .55rem;overflow:visible;}
+  .fe-look-strip .look-group-label{flex:1 0 100%;writing-mode:horizontal-tb;transform:none;height:auto;padding:.5rem 0 0;border:none;margin:0;text-align:left;scroll-margin-top:3rem;}
+  .look-groups{position:sticky;top:0;z-index:3;background:#161616;}
+  .fe-ratio-strip{flex-wrap:wrap;gap:.25rem;}
+  .fe-geo-row{flex-wrap:wrap;}
+  .fe-geo-btns{width:100%;justify-content:flex-start;gap:.5rem;}
+  #fe-histogram{flex:1;width:auto;min-width:0;height:64px;}
+  .fe-adjust-hint{display:none;}
+  .fe-bottom-row{flex-wrap:wrap;gap:.7rem;border-top:1px solid #222;}
+  .fe-bottom-row>.fe-divider{display:none;}
+  .fe-zoom-group{flex:1 0 100%;}
+  .fe-actions{flex:1;flex-wrap:wrap;}
+  .fe-actions .fe-confirm-btn{margin-left:auto;}
+}
+.look-groups{display:flex;gap:.35rem;padding:.6rem 1.2rem .1rem;overflow-x:auto;scrollbar-width:none;}
+.look-groups::-webkit-scrollbar{display:none;}
+.look-groups .mix-mode{flex-shrink:0;}
+.look-card{position:relative;}
+.look-fav{
+  position:absolute;top:1px;left:4px;z-index:2;width:22px;height:22px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;font-size:12px;line-height:1;
+  background:rgba(10,10,10,.62);color:#e8e0d4;opacity:0;transition:opacity .15s;
+}
+.look-fav.on{color:#e0cc7a;}
+.look-card.active .look-fav{opacity:1;}
+@media (hover:hover){.look-card:hover .look-fav{opacity:1;}}
+@media (pointer:coarse){.look-fav{width:28px;height:28px;font-size:15px;top:-2px;left:1px;}.look-card:not(.active) .look-fav{pointer-events:none;}}
+.wb-row{display:flex;align-items:center;gap:.7rem;padding:.1rem 1.2rem .45rem;}
+.wb-row .fe-reset-btn{display:inline-flex;align-items:center;gap:.45rem;}
+.wb-row svg{width:14px;height:14px;}
+.fe-reset-btn.on{border-color:#7aaa6a;color:#9acc8a;background:#1c241c;}
+@media (pointer:coarse){.wb-row .fe-reset-btn{min-height:40px;}}
+@media(max-width:600px){.look-groups{padding:.55rem .8rem .05rem;}.wb-row{padding:.1rem .8rem .45rem;}}
 .hue-swatch{width:22px;height:22px;border-radius:50%;border:2px solid #2e2e2e;flex-shrink:0;}
 /* Component stack inside a mask */
 .fe-comp-strip{display:flex;align-items:center;gap:.3rem;flex-wrap:wrap;padding:.55rem 1.2rem .1rem;}
@@ -1054,24 +1101,24 @@ input#frame-zoom-slider{
   background:#161616;border:1px solid #2a2a2a;border-radius:14px;
   padding:.3rem .5rem .3rem .45rem;cursor:pointer;
   font-family:var(--fb);font-size:.56rem;letter-spacing:.07em;
-  text-transform:uppercase;color:#6a6a5a;transition:border-color .15s,color .15s,background .15s;
+  text-transform:uppercase;color:#98988c;transition:border-color .15s,color .15s,background .15s;
 }
 .comp-chip:hover{border-color:#4a4a4a;color:#9a9a8a;}
 .comp-chip.active{border-color:#7aaa6a;color:#9acc8a;background:#1c241c;}
 .comp-mode{font-size:.72rem;line-height:1;opacity:.9;}
 .comp-chip.mode-subtract .comp-mode{color:#d08a6a;}
 .comp-chip.mode-intersect .comp-mode{color:#7ab0d0;}
-.comp-del{margin-left:.1rem;color:#5a5a5a;font-size:12px;line-height:1;}
+.comp-del{margin-left:.1rem;color:#8b8b80;font-size:12px;line-height:1;}
 .comp-del:hover{color:#d07a7a;}
 .comp-add{
-  background:#161616;border:1px dashed #3a3a3a;border-radius:14px;color:#7a7a6a;
+  background:#161616;border:1px dashed #3a3a3a;border-radius:14px;color:#a0a094;
   font-family:var(--fb);font-size:.56rem;letter-spacing:.07em;text-transform:uppercase;
   padding:.32rem .5rem;cursor:pointer;outline:none;
 }
 .comp-add:hover{border-color:#7aaa6a;color:#9acc8a;}
 .mask-chip-dup{
   width:16px;height:16px;border-radius:4px;display:flex;align-items:center;justify-content:center;
-  color:#5a5a5a;font-size:11px;flex-shrink:0;transition:background .15s,color .15s;
+  color:#8b8b80;font-size:11px;flex-shrink:0;transition:background .15s,color .15s;
 }
 .mask-chip-dup:hover{background:#2a3a2a;color:#9acc8a;}
 @media (pointer:coarse){
@@ -1101,7 +1148,7 @@ input#frame-zoom-slider{
 .adj-sec.edited .adj-sec-dot{opacity:1;}
 .adj-sec-reset{
   visibility:hidden;background:transparent;border:1px solid #2e2e2e;border-radius:4px;
-  color:#777;font-family:var(--fb);font-size:.55rem;letter-spacing:.1em;text-transform:uppercase;
+  color:#a0a094;font-family:var(--fb);font-size:.55rem;letter-spacing:.1em;text-transform:uppercase;
   padding:.3rem .6rem;cursor:pointer;
 }
 .adj-sec.edited .adj-sec-reset{visibility:visible;}
@@ -1116,12 +1163,12 @@ input#frame-zoom-slider{
 .curve-chan{
   background:#161616;border:1px solid #2a2a2a;border-radius:14px;cursor:pointer;
   font-family:var(--fb);font-size:.58rem;letter-spacing:.08em;text-transform:uppercase;
-  color:#7a7a6a;padding:.3rem .7rem;
+  color:#a0a094;padding:.3rem .7rem;
 }
 .curve-chan.active{border-color:var(--c);color:var(--c);background:#1c1c1c;}
 .curve-chan:focus-visible{outline:2px solid #7aaa6a;outline-offset:2px;}
 .curve-canvas{display:block;width:100%;max-width:420px;height:200px;border-radius:4px;touch-action:none;cursor:crosshair;}
-.curve-hint{font-family:var(--fb);font-size:.6rem;color:#5a5a5a;margin:.45rem 0 0;line-height:1.5;}
+.curve-hint{font-family:var(--fb);font-size:.6rem;color:#8b8b80;margin:.45rem 0 0;line-height:1.5;}
 
 /* Colour mixer */
 .mix-wrap{padding:.2rem 0 .4rem;}
@@ -1174,7 +1221,7 @@ input#frame-zoom-slider{
 .grade-region{
   display:flex;align-items:center;gap:.4rem;background:#161616;border:1px solid #2a2a2a;border-radius:14px;
   cursor:pointer;font-family:var(--fb);font-size:.56rem;letter-spacing:.08em;text-transform:uppercase;
-  color:#7a7a6a;padding:.32rem .65rem;
+  color:#a0a094;padding:.32rem .65rem;
 }
 .grade-region.active{border-color:#7aaa6a;color:#9acc8a;background:#1c241c;}
 .grade-dot{width:9px;height:9px;border-radius:50%;border:1px solid #555;flex-shrink:0;}
@@ -1191,7 +1238,7 @@ input#frame-zoom-slider{
 .mix-modes{display:flex;gap:.3rem;padding:0 1.2rem .5rem;}
 .mix-mode{
   background:#161616;border:1px solid #2a2a2a;border-radius:14px;cursor:pointer;
-  font-family:var(--fb);font-size:.56rem;letter-spacing:.08em;text-transform:uppercase;color:#7a7a6a;padding:.32rem .75rem;
+  font-family:var(--fb);font-size:.56rem;letter-spacing:.08em;text-transform:uppercase;color:#a0a094;padding:.32rem .75rem;
 }
 .mix-mode.active{border-color:#7aaa6a;color:#9acc8a;background:#1c241c;}
 .point-wrap{padding:0 0 .4rem;}
@@ -1206,14 +1253,14 @@ input#frame-zoom-slider{
 }
 .pt-add.on{border-style:solid;border-color:#e0cc7a;color:#e0cc7a;}
 .pt-tools{display:flex;gap:.35rem;flex-wrap:wrap;padding:.3rem 1.2rem 0;}
-.pt-hint{font-family:var(--fb);font-size:.6rem;color:#5a5a5a;margin:.4rem 1.2rem 0;line-height:1.5;}
+.pt-hint{font-family:var(--fb);font-size:.6rem;color:#8b8b80;margin:.4rem 1.2rem 0;line-height:1.5;}
 .fe-reset-btn.on{border-color:#7aaa6a;color:#9acc8a;background:#1c241c;}
 
 /* Heal */
 .heal-modes{display:flex;gap:.35rem;padding:.7rem 1.2rem .35rem;flex-wrap:wrap;}
 .heal-mode{
   display:flex;align-items:center;gap:.45rem;background:#161616;border:1px solid #2a2a2a;border-radius:16px;
-  cursor:pointer;font-family:var(--fb);font-size:.6rem;letter-spacing:.09em;text-transform:uppercase;color:#7a7a6a;
+  cursor:pointer;font-family:var(--fb);font-size:.6rem;letter-spacing:.09em;text-transform:uppercase;color:#a0a094;
   padding:.42rem .85rem .42rem .6rem;transition:border-color .15s,color .15s,background .15s;
 }
 .heal-mode svg{width:17px;height:17px;}
@@ -1222,9 +1269,9 @@ input#frame-zoom-slider{
 .heal-mode:focus-visible{outline:2px solid #7aaa6a;outline-offset:2px;}
 .heal-grid{border-bottom:none;padding-top:.3rem;}
 .heal-tools{display:flex;align-items:center;gap:.35rem;flex-wrap:wrap;padding:.2rem 1.2rem .3rem;}
-.heal-status{font-family:var(--fb);font-size:.58rem;letter-spacing:.08em;text-transform:uppercase;color:#6a6a5a;margin-left:.3rem;}
+.heal-status{font-family:var(--fb);font-size:.58rem;letter-spacing:.08em;text-transform:uppercase;color:#98988c;margin-left:.3rem;}
 #fe-pane-heal.busy .heal-status{color:#e0cc7a;}
-.heal-hint{font-family:var(--fb);font-size:.6rem;color:#5a5a5a;margin:.35rem 1.2rem .6rem;line-height:1.5;}
+.heal-hint{font-family:var(--fb);font-size:.6rem;color:#8b8b80;margin:.35rem 1.2rem .6rem;line-height:1.5;}
 
 /* Perspective, in the Frame tab */
 .fe-persp{border-top:1px solid #202020;}
@@ -1234,7 +1281,7 @@ input#frame-zoom-slider{
 /* Group labels in the look strip */
 .look-group-label{
   flex-shrink:0;align-self:center;writing-mode:vertical-rl;transform:rotate(180deg);
-  font-family:var(--fb);font-size:.5rem;letter-spacing:.18em;text-transform:uppercase;color:#4a4a4a;
+  font-family:var(--fb);font-size:.5rem;letter-spacing:.18em;text-transform:uppercase;color:#7d7d73;
   border-left:1px solid #2a2a2a;padding-left:.35rem;margin:0 .1rem;height:56px;text-align:center;
 }
 
@@ -1284,7 +1331,7 @@ input#frame-zoom-slider{
 .lens-go svg{width:18px;height:18px;}
 .lens-go:hover{background:#243024;border-color:#9acc8a;}
 .lens-go:focus-visible{outline:2px solid #9acc8a;outline-offset:3px;}
-.lens-small{font-family:var(--fb);font-size:.58rem;line-height:1.5;color:#5a5a5a;margin:.6rem 0 0;}
+.lens-small{font-family:var(--fb);font-size:.58rem;line-height:1.5;color:#8b8b80;margin:.6rem 0 0;}
 .lens-progress{display:flex;flex-direction:column;gap:.45rem;padding:.3rem 0 .4rem;}
 .lens-bar{height:4px;border-radius:2px;background:#262626;overflow:hidden;max-width:360px;}
 .lens-bar span{display:block;height:100%;width:0;background:#7aaa6a;transition:width .25s;}
@@ -1292,8 +1339,8 @@ input#frame-zoom-slider{
 .lens-error{font-family:var(--fb);font-size:.62rem;color:#e09080;margin:.2rem 0 .6rem;}
 .lens-grid{padding:0;border:none;}
 .lens-row{display:flex;align-items:center;gap:.35rem;flex-wrap:wrap;margin:.45rem 0 0;}
-.lens-label{font-family:var(--fb);font-size:.56rem;letter-spacing:.12em;text-transform:uppercase;color:#5a5a5a;min-width:4.2rem;}
-.lens-status{font-family:var(--fb);font-size:.6rem;color:#6a6a5a;margin:.55rem 0 0;line-height:1.5;}
+.lens-label{font-family:var(--fb);font-size:.56rem;letter-spacing:.12em;text-transform:uppercase;color:#8b8b80;min-width:4.2rem;}
+.lens-status{font-family:var(--fb);font-size:.6rem;color:#98988c;margin:.55rem 0 0;line-height:1.5;}
 .lens-status.busy{color:#9acc8a;}
 .lens-status.busy::before{
   content:'';display:inline-block;width:.62rem;height:.62rem;margin-right:.45rem;vertical-align:-.1rem;
@@ -1315,7 +1362,7 @@ input#frame-zoom-slider{
   display:flex;align-items:center;gap:.4rem;flex-wrap:wrap;
   padding:.6rem 1.2rem .5rem;min-height:34px;
 }
-.fe-mask-empty{font-family:var(--fb);font-size:.6rem;letter-spacing:.1em;text-transform:uppercase;color:#4a4a4a;}
+.fe-mask-empty{font-family:var(--fb);font-size:.6rem;letter-spacing:.1em;text-transform:uppercase;color:#7d7d73;}
 .mask-chip{
   display:flex;align-items:center;gap:.4rem;
   background:#1a1a1a;border:1px solid #2e2e2e;border-radius:16px;
@@ -1336,7 +1383,7 @@ input#frame-zoom-slider{
 .mask-chip-del{
   margin-left:.15rem;width:16px;height:16px;border-radius:50%;
   display:flex;align-items:center;justify-content:center;
-  color:#5a5a5a;font-size:13px;line-height:1;flex-shrink:0;
+  color:#8b8b80;font-size:13px;line-height:1;flex-shrink:0;
   transition:background .15s,color .15s;
 }
 .mask-chip-del:hover{background:#7a3535;color:#fff;}
@@ -1346,14 +1393,14 @@ input#frame-zoom-slider{
 }
 .fe-mask-add-label{
   font-family:var(--fb);font-size:.55rem;letter-spacing:.14em;
-  text-transform:uppercase;color:#4a4a4a;margin-right:.2rem;
+  text-transform:uppercase;color:#7d7d73;margin-right:.2rem;
 }
 .mask-add-btn{
   display:flex;align-items:center;gap:.35rem;
   background:#161616;border:1px solid #2a2a2a;border-radius:5px;
   padding:.38rem .6rem;cursor:pointer;
   font-family:var(--fb);font-size:.58rem;letter-spacing:.08em;
-  text-transform:uppercase;color:#6a6a5a;
+  text-transform:uppercase;color:#98988c;
   transition:border-color .16s,color .16s,background .16s;
 }
 .mask-add-btn svg{width:16px;height:16px;flex-shrink:0;}
@@ -1367,7 +1414,7 @@ input#frame-zoom-slider{
 .fe-mask-shape{padding:.2rem 1.2rem .3rem;}
 .fe-mask-adj-head{
   padding:.5rem 1.2rem .1rem;font-family:var(--fb);font-size:.55rem;
-  letter-spacing:.14em;text-transform:uppercase;color:#4a4a4a;
+  letter-spacing:.14em;text-transform:uppercase;color:#7d7d73;
   border-top:1px solid #202020;margin-top:.3rem;
 }
 #fe-pane-mask .fe-adjust-grid{max-height:170px;border-bottom:none;}
@@ -1385,13 +1432,61 @@ input#frame-zoom-slider{
 }
 @media(prefers-reduced-motion:reduce){.mask-chip,.mask-add-btn{transition:none;}}
 
+/* AI selections: the row that adds them, how one is getting on, and Remove's
+   Brush / Object switch */
+.ai-badge{
+  font-family:var(--fb);font-size:.48rem;letter-spacing:.1em;line-height:1.3;color:#9acc8a;border:1px solid #3e5a36;
+  border-radius:3px;padding:.02rem .26rem;margin-left:.4rem;
+}
+.fe-mask-add.ai{border-bottom:none;padding-bottom:.35rem;}
+.fe-mask-add .fe-mask-add-label{min-width:3.9rem;}
+.fe-mask-add.ai .mask-add-btn svg{color:#9acc8a;}
+.mask-ai-note{font-family:var(--fb);font-size:.58rem;line-height:1.5;color:#85857b;margin:0 1.2rem .5rem;}
+.mask-chip-dot[data-t="subject"],.mask-chip-dot[data-t="object"]{border-radius:50%;background:#9acc8a;}
+.mask-chip-dot[data-t="background"]{background:radial-gradient(circle,#1a1a1a 38%,#9acc8a 42%);}
+.mask-chip-dot[data-t="sky"]{background:linear-gradient(#6fb2dc 55%,#4a5a3a 55%);}
+.mask-chip-dot[data-t="depth"]{background:linear-gradient(#333,#d8d8c8);}
+.mask-ai{display:flex;flex-wrap:wrap;align-items:center;gap:.45rem .6rem;padding:.3rem 1.2rem .2rem;}
+.mask-ai[hidden],.mask-ai [hidden],.heal-tool[hidden],.heal-hint[hidden],.adj-row[hidden]{display:none!important;}
+.mask-ai .lens-progress{flex:1 1 100%;padding:0;}
+.mask-ai-msg{font-family:var(--fb);font-size:.64rem;line-height:1.5;color:#a8a89c;margin:0;flex:1 1 15rem;max-width:58ch;}
+.mask-ai-msg.bad{color:#e09080;}
+.heal-tool{display:inline-flex;gap:2px;margin:.15rem 1.2rem .2rem;padding:2px;background:#141414;border:1px solid #2a2a2a;border-radius:16px;}
+.heal-tool-btn{
+  display:flex;align-items:center;background:transparent;border:none;border-radius:13px;cursor:pointer;color:#8c8c82;
+  font-family:var(--fb);font-size:.58rem;letter-spacing:.08em;text-transform:uppercase;padding:.34rem .8rem;
+  transition:background-color .18s ease,color .18s ease;
+}
+.heal-tool-btn:hover{color:#bdbdad;}
+.heal-tool-btn.active{background:#26301f;color:#9acc8a;}
+.heal-tool-btn:focus-visible{outline:2px solid #7aaa6a;outline-offset:1px;}
+@media (pointer:coarse){
+  .fe-mask-tools .fe-reset-btn,.mask-ai .fe-reset-btn,.heal-tools .fe-reset-btn{min-height:44px;}
+  .heal-tool-btn{min-height:44px;padding:.4rem 1.1rem;font-size:.62rem;}
+  .heal-tool{border-radius:24px;}
+  .heal-tool-btn{border-radius:21px;}
+}
+@media(max-width:600px){
+  /* five to a row, the icon over its name: two short rows instead of four tall ones */
+  .fe-mask-add{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.3rem;}
+  .fe-mask-add .fe-mask-add-label{grid-column:1/-1;margin:0;}
+  .fe-mask-add .mask-add-btn{
+    flex-direction:column;justify-content:center;gap:.22rem;min-height:52px;padding:.35rem .05rem;
+    font-size:.62rem;letter-spacing:0;text-transform:none;
+  }
+  .fe-mask-add .mask-add-btn svg{width:18px;height:18px;}
+  .mask-ai{padding:.3rem .8rem .2rem;}
+  .mask-ai-note{margin:0 .8rem .45rem;}
+  .heal-tool{margin:.15rem .8rem .2rem;}
+}
+
 /* Landscape / portrait, the way Instagram's crop screen offers it */
 .fe-orient{display:flex;gap:.2rem;background:#161616;border:1px solid #2a2a2a;border-radius:6px;padding:2px;flex-shrink:0;}
 .fe-orient.disabled{opacity:.3;pointer-events:none;}
 .orient-btn{
   background:transparent;border:none;border-radius:4px;cursor:pointer;
   width:32px;height:28px;display:flex;align-items:center;justify-content:center;
-  color:#5a5a5a;transition:background .16s,color .16s;
+  color:#8b8b80;transition:background .16s,color .16s;
 }
 .orient-btn svg{width:18px;height:18px;}
 .orient-btn:hover{color:#9a9a8a;}
@@ -1584,7 +1679,7 @@ textarea:focus-visible,select:focus-visible,[tabindex]:focus-visible{
   padding:.42rem .6rem;outline:none;transition:border-color .2s;
 }
 .fe-look-name:focus{border-color:#7aaa6a;}
-.fe-look-name::placeholder{color:#555;}
+.fe-look-name::placeholder{color:#8b8b80;}
 
 /* Original-ratio card shape */
 .rc-orig .rc-shape{
@@ -1601,7 +1696,7 @@ textarea:focus-visible,select:focus-visible,[tabindex]:focus-visible{
 /* Clipping toggle + readout */
 .fe-adjust-right{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;justify-content:flex-end;}
 .fe-clip-btn{
-  background:transparent;border:1px solid #2e2e2e;color:#666;
+  background:transparent;border:1px solid #2e2e2e;color:#98988c;
   padding:.3rem .65rem;font-family:var(--fb);font-size:.55rem;
   letter-spacing:.11em;text-transform:uppercase;border-radius:4px;
   cursor:pointer;transition:border-color .2s,color .2s,background .2s;white-space:nowrap;
@@ -1703,10 +1798,10 @@ textarea:focus-visible,select:focus-visible,[tabindex]:focus-visible{
   background:#c8d8b8;border:2px solid #4a7a4a;
   box-shadow:0 2px 8px rgba(0,0,0,.5);pointer-events:none;
 }
-.cpm-zoom-val{font-size:.68rem;color:#666;min-width:2.5rem;text-align:right;}
+.cpm-zoom-val{font-size:.68rem;color:#98988c;min-width:2.5rem;text-align:right;}
 .cpm-actions{display:flex;gap:.55rem;flex-shrink:0;}
 .cpm-reset-btn{
-  background:transparent;border:1px solid #2e2e2e;color:#666;
+  background:transparent;border:1px solid #2e2e2e;color:#98988c;
   padding:.5rem 1rem;font-family:var(--fb);font-size:.64rem;
   letter-spacing:.1em;text-transform:uppercase;border-radius:4px;
   cursor:pointer;transition:border-color .2s,color .2s;
@@ -2470,6 +2565,7 @@ textarea:focus-visible,select:focus-visible,[tabindex]:focus-visible{
 
     <!-- LOOK pane -->
     <div class="fe-pane" id="fe-pane-look" role="tabpanel" aria-labelledby="fe-tab-look">
+      <div class="look-groups" id="fe-look-groups" role="group" aria-label="Kinds of look"></div>
       <div class="fe-look-strip" id="fe-look-strip"></div>
       <div class="fe-lux-row">
         <span class="adj-name lux-label" data-reset-key="lux" ondblclick="feResetOne('lux')">
@@ -2516,6 +2612,10 @@ textarea:focus-visible,select:focus-visible,[tabindex]:focus-visible{
           <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="7" r="4"/><circle cx="13" cy="13" r="4" stroke-dasharray="2 2"/></svg>
           Clone</button>
       </div>
+      <div class="heal-tool" id="heal-tool" role="group" aria-label="How to remove">
+        <button type="button" class="heal-tool-btn active" data-tool="brush" onclick="feHealTool('brush')" aria-pressed="true" title="Paint over what you want gone">Brush</button>
+        <button type="button" class="heal-tool-btn" data-tool="object" onclick="feHealTool('object')" aria-pressed="false" title="Tap a thing to outline and remove it">Object<span class="ai-badge">AI</span></button>
+      </div>
       <div class="fe-adjust-grid heal-grid">
         <div class="adj-row" id="row-hl-size">
           <span class="adj-name">Size</span>
@@ -2547,11 +2647,31 @@ textarea:focus-visible,select:focus-visible,[tabindex]:focus-visible{
         <span class="heal-status" id="heal-status"></span>
       </div>
       <p class="heal-hint" id="heal-hint">Paint over anything you want gone. Tap a spot&rsquo;s pin to change it; drag its source circle to choose what it copies.</p>
+      <p class="heal-hint" id="heal-tap-hint" hidden></p>
     </div>
 
     <!-- MASK pane -->
     <div class="fe-pane" id="fe-pane-mask" role="tabpanel" aria-labelledby="fe-tab-mask">
       <div class="fe-mask-list" id="fe-mask-list"></div>
+      <div class="fe-mask-add ai" id="fe-mask-add-ai">
+        <span class="fe-mask-add-label">Select<span class="ai-badge">AI</span></span>
+        <button type="button" class="mask-add-btn" onclick="feAddMask('subject')" title="Select the main subject">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="7" r="3.1"/><path d="M4 16.5c.6-3.4 3-5 6-5s5.4 1.6 6 5"/></svg>
+          Subject</button>
+        <button type="button" class="mask-add-btn" onclick="feAddMask('background')" title="Select everything but the subject">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="3.5" width="15" height="13" rx="1.5"/><path d="M5 3.8L2.8 6M9 3.8L2.8 10M6 11.2l-3.2 3.2M17.2 6l-2.6 2.6M17.2 10.4l-2.4 2.4M17.2 14.6l-1.6 1.6"/><circle cx="10.4" cy="9" r="2.1"/><path d="M6.8 16.2c.3-2.3 1.7-3.6 3.6-3.6s3.3 1.3 3.6 3.6"/></svg>
+          Background</button>
+        <button type="button" class="mask-add-btn" onclick="feAddMask('sky')" title="Select the sky">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.6" cy="6" r="2.3"/><path d="M5.4 14.5a2.9 2.9 0 0 1 .3-5.8 4 4 0 0 1 7.5 1.3 2.3 2.3 0 0 1 .4 4.5z"/></svg>
+          Sky</button>
+        <button type="button" class="mask-add-btn" onclick="feAddMask('object')" title="Tap anything on the photo to select it">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6.5V4.5A1.5 1.5 0 0 1 4.5 3h2M13.5 3h2A1.5 1.5 0 0 1 17 4.5v2M17 13.5v2a1.5 1.5 0 0 1-1.5 1.5h-2M6.5 17h-2A1.5 1.5 0 0 1 3 15.5v-2"/><circle cx="10" cy="10" r="3.1"/></svg>
+          Object</button>
+        <button type="button" class="mask-add-btn" onclick="feAddMask('depth')" title="Select by how far away things are">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 16.5h15M5 12.8h10M7 9.7h6M8.5 7.2h3"/></svg>
+          Depth</button>
+      </div>
+      <p class="mask-ai-note" id="mask-ai-note" hidden>These run on your device. The first time, they download about 50 MB and keep it; your photo is never uploaded.</p>
       <div class="fe-mask-add" id="fe-mask-add">
         <span class="fe-mask-add-label">Add</span>
         <button type="button" class="mask-add-btn" onclick="feAddMask('linear')" title="Drag across the photo">
@@ -2606,6 +2726,10 @@ textarea:focus-visible,select:focus-visible,[tabindex]:focus-visible{
         <div class="rc-shape"></div>
         <span class="rc-label">Orig</span>
       </button>
+      <button class="ratio-card rc-free" data-ratio="free" onclick="setFrameRatio(0,0,this)">
+        <div class="rc-shape"></div>
+        <span class="rc-label">Free</span>
+      </button>
       <button class="ratio-card rc-4-3 active" data-ratio="4/3" onclick="setFrameRatio(4,3,this)">
         <div class="rc-shape"></div>
         <span class="rc-label">4:3</span>
@@ -2614,21 +2738,17 @@ textarea:focus-visible,select:focus-visible,[tabindex]:focus-visible{
         <div class="rc-shape"></div>
         <span class="rc-label">1:1</span>
       </button>
-      <button class="ratio-card rc-3-4" data-ratio="3/4" onclick="setFrameRatio(3,4,this)">
+      <button class="ratio-card rc-5-4" data-ratio="5/4" onclick="setFrameRatio(5,4,this)">
         <div class="rc-shape"></div>
-        <span class="rc-label">3:4</span>
+        <span class="rc-label">5:4</span>
+      </button>
+      <button class="ratio-card rc-3-2" data-ratio="3/2" onclick="setFrameRatio(3,2,this)">
+        <div class="rc-shape"></div>
+        <span class="rc-label">3:2</span>
       </button>
       <button class="ratio-card rc-16-9" data-ratio="16/9" onclick="setFrameRatio(16,9,this)">
         <div class="rc-shape"></div>
         <span class="rc-label">16:9</span>
-      </button>
-      <button class="ratio-card rc-9-16" data-ratio="9/16" onclick="setFrameRatio(9,16,this)">
-        <div class="rc-shape"></div>
-        <span class="rc-label">9:16</span>
-      </button>
-      <button class="ratio-card rc-free" data-ratio="free" onclick="setFrameRatio(0,0,this)">
-        <div class="rc-shape"></div>
-        <span class="rc-label">Free</span>
       </button>
 
     </div>
@@ -2696,7 +2816,7 @@ textarea:focus-visible,select:focus-visible,[tabindex]:focus-visible{
           <div class="fe-zoom-thumb" id="fe-zoom-thumb" style="left:0%"></div>
           <input type="range" id="frame-zoom-slider" min="100" max="400" value="100" oninput="onZoomSlider(this.value)">
         </div>
-        <span class="fe-zoom-val" id="frame-zoom-val">1.0×</span>
+        <button type="button" class="fe-zoom-val" id="frame-zoom-val" onclick="feZoomFit()" title="Back to the whole photo (0)" aria-label="Back to the whole photo">1.0×</button>
       </div>
 
       <div class="fe-divider"></div>
@@ -3712,13 +3832,13 @@ document.getElementById('photo-file-input').addEventListener('change',function()
   // ── Geometry snapshot, for per-photo state and undo ──
   function geoSnapshot(){
     return {straighten,rotQuarter,flipH,flipV,cx,cy,scale,frameW,frameH,isFree,
-            ratioBase:ratioBase.slice(),portrait};
+            ratioBase:ratioBase.slice(),portrait,freeR};
   }
   function geoRestore(g){
     if(!g)return;
     straighten=g.straighten; rotQuarter=g.rotQuarter;
     flipH=g.flipH; flipV=g.flipV;
-    frameW=g.frameW; frameH=g.frameH; isFree=g.isFree;
+    frameW=g.frameW; frameH=g.frameH; isFree=g.isFree; freeR=g.freeR||null;
     if(g.ratioBase)ratioBase=g.ratioBase.slice();
     if(typeof g.portrait==='boolean')portrait=g.portrait;
     buildCanvas();
@@ -3742,6 +3862,7 @@ document.getElementById('photo-file-input').addEventListener('change',function()
     if(queue[queueIdx])queue[queueIdx].edits=edits;
     geoRestore(st.geo);
     syncEditUI(); syncGeoUI(); draw();
+    if(currentTab==='mask')renderMaskUI();
   }
   window.feUndo=function(){
     if(!undoStack.length)return;
@@ -4000,7 +4121,9 @@ document.getElementById('photo-file-input').addEventListener('change',function()
     const hi=(v.highlights||0)/100, sh=(v.shadows||0)/100;
     for(let i=0;i<256;i++){
       const t=i/255;
-      lutHS[i]=(hi*t*t+sh*(1-t)*(1-t))*127.5*0.7;
+      // the lift fades out towards pure black, so black stays black instead of
+      // turning into a grey veil over the darkest parts
+      lutHS[i]=(hi*t*t+sh*(1-t)*(1-t)*(0.3+0.7*smooth(t/0.22)))*127.5*0.7;
     }
   }
 
@@ -4179,12 +4302,37 @@ document.getElementById('photo-file-input').addEventListener('change',function()
     const cv=c.canvas, w=cv.width, h=cv.height;
     if(!w||!h)return;
     const img=c.getImageData(0,0,w,h);
-    pixelData(img.data,v);
+    pixelData(img.data,v,w,h);
     c.putImageData(img,0,0);
   }
-  function pixelData(d,v){
+  // Highlights and Shadows go by how bright a pixel's surroundings are, not
+  // the pixel itself. Going by the pixel lifted the dark specks of a shadow
+  // more than its light ones and pulled them together: shadows opened up, but
+  // flat and grey. The surroundings come from an edge-keeping blur, so the
+  // texture riding on them keeps its full contrast and no glow forms along a
+  // ridge or a roofline. Returns the change in brightness for every pixel.
+  function localToneShift(d,W,H){
+    const n=W*H, Y=fbuf(20,n), B=fbuf(21,n);
+    for(let i=0,p=0;p<n;i+=4,p++){
+      const l=0.2126*lutR[d[i]]+0.7152*lutG[d[i+1]]+0.0722*lutB[d[i+2]];
+      Y[p]=l<0?0:l>255?255:l;
+    }
+    const r=Math.max(2,Math.round(W*fvZ*0.02));
+    guidedFast(Y,Y,B,W,H,r,30*30,Math.max(1,Math.round(r/5)),0);
+    for(let p=0;p<n;p++){
+      let b=B[p]; b=b<0?0:b>255?255:b;
+      const bi=b|0, dl=lutHS[bi]+(lutHS[bi<255?bi+1:255]-lutHS[bi])*(b-bi), l=Y[p];
+      // the shift acts like light on the surroundings, so detail grows with a
+      // lift instead of being left behind, within reason where it is very dark
+      const g=Math.max(0.5,Math.min(1.6,(b+dl+6)/(b+6)));
+      B[p]=dl+(l-b)*(g-1);
+    }
+    return B;
+  }
+  function pixelData(d,v,W,H){
     buildToneLUTs(v);
     const doHS=!!(v.highlights||v.shadows);
+    const shift=doHS&&W&&H?localToneShift(d,W,H):null;
     const doCurve=buildCurveLUTs(v.curves);
     const doMix=buildMix(v.mix);
     const pts=(v.points||[]).filter(p=>p&&(p.dh||p.ds||p.dl));
@@ -4202,8 +4350,11 @@ document.getElementById('photo-file-input').addEventListener('change',function()
         let l=0.2126*r+0.7152*g+0.0722*b;
         l=l<0?0:l>255?255:l;
         // interpolated, so stepping between table entries can't reverse tones
-        const li=l|0, dl=lutHS[li]+(lutHS[li<255?li+1:255]-lutHS[li])*(l-li);
-        r+=dl; g+=dl; b+=dl;
+        const li=l|0, dl=shift?shift[i>>2]:lutHS[li]+(lutHS[li<255?li+1:255]-lutHS[li])*(l-li);
+        // colour rises and falls with the light: adding the same to all three
+        // channels washed the colour out of every shadow it opened
+        const k=1+(Math.max(0.55,Math.min(1.9,(l+dl+10)/(l+10)))-1)*0.7, l2=l+dl;
+        r=l2+(r-l)*k; g=l2+(g-l)*k; b=l2+(b-l)*k;
       }
       if(doCurve){
         r=lutCR[r<0?0:r>255?255:r|0]; g=lutCG[g<0?0:g>255?255:g|0]; b=lutCB[b<0?0:b>255?255:b|0];
@@ -4465,6 +4616,7 @@ document.getElementById('photo-file-input').addEventListener('change',function()
   // share one read and one write of the canvas. Radii are fractions of the
   // canvas's own pixel width, so the preview, a phone and the export agree.
   function detailData(d,W,H,v){
+    const FW=W*fvZ;
     const tex=v.texture||0, cla=v.sharpen||0, sh=v.sharpness||0, showM=!!v._showSharpMask;
     if(tex||cla||sh>0||showM){
       if(!W||!H)return;
@@ -4478,7 +4630,7 @@ document.getElementById('photo-file-input').addEventListener('change',function()
         // gradients don't. Negative smooths that band away.
         // (the larger one must smooth texture-sized swings, so its eps sits
         // above a typical texture's variance and below a real edge's)
-        const r1=Math.max(1,Math.round(W*0.0012)), r2=Math.max(2,Math.round(W*0.008));
+        const r1=Math.max(1,Math.round(FW*0.0012)), r2=Math.max(2,Math.round(FW*0.008));
         guidedFast(L,L,T,W,H,r2,35*35,Math.max(1,Math.round(r2/6)),0);
         const F=fbuf(23,n); boxBlurLuma(L,fbuf(24,n),F,W,H,r1);
         const k=tex/100*(tex>0?1.6:1.0);
@@ -4489,7 +4641,7 @@ document.getElementById('photo-file-input').addEventListener('change',function()
         // old box-blur version drew a bright halo along every strong edge
         // (a ridge against the sky); this one stops at the edge. Weighted to
         // the midtones so it does not clip blacks or whites.
-        const rc=Math.max(2,Math.round(W*0.012));
+        const rc=Math.max(2,Math.round(FW*0.012));
         guidedFast(L,L,T,W,H,rc,22*22,Math.max(1,Math.round(rc/6)),0);
         const k=cla/100*(cla>0?0.8:0.85);
         for(let p=0;p<n;p++){
@@ -4502,7 +4654,7 @@ document.getElementById('photo-file-input').addEventListener('change',function()
         // finds. Detail: low values damp the big swings that cause halos,
         // high values let fine texture through at full strength. Masking:
         // limits sharpening to real edges so skies and skin stay smooth.
-        const rs=W*0.0012*(0.4+1.6*(v.shRadius==null?30:v.shRadius)/100);
+        const rs=FW*0.0012*(0.4+1.6*(v.shRadius==null?30:v.shRadius)/100);
         const B=fbuf(23,n); boxBlurLuma(L,fbuf(24,n),B,W,H,Math.max(1,Math.round(rs)));
         const det=(v.shDetail==null?25:v.shDetail)/100;
         const Tk=8+60*Math.pow(det,1.5);
@@ -4540,7 +4692,7 @@ document.getElementById('photo-file-input').addEventListener('change',function()
   // blur. Inside a mask this is the way to throw a background out of focus.
   function softenData(d,W,H,amt){
     if(!W||!H)return;
-    const rb=W*0.012*Math.pow(amt,1.5);
+    const rb=W*fvZ*0.012*Math.pow(amt,1.5);
     if(rb<0.3)return;
     const n=W*H;
     // a wide blur loses nothing by being worked out at a fraction of the size
@@ -4644,7 +4796,7 @@ document.getElementById('photo-file-input').addEventListener('change',function()
       lum[q]=0.2126*sr[q]+0.7152*sg[q]+0.0722*sb[q];
     }
     // 2. airlight: the colour of the haziest 0.2% (highest dark channel)
-    const rp=Math.max(2,Math.round(Math.max(w2,h2)*0.02));
+    const rp=Math.max(2,Math.round(Math.max(w2,h2)*0.02*fvZ));
     const dmin=new Float32Array(n2), dark=new Float32Array(n2), tmp=new Float32Array(n2);
     for(let q=0;q<n2;q++)dmin[q]=Math.min(sr[q],sg[q],sb[q]);
     minFilter(dmin,dark,w2,h2,rp,tmp);
@@ -4655,6 +4807,8 @@ document.getElementById('photo-file-input').addEventListener('change',function()
     let Ar=0,Ag=0,Ab=0,An=0;
     for(let q=0;q<n2;q++)if((dark[q]*1023|0)>=thr){Ar+=sr[q];Ag+=sg[q];Ab+=sb[q];An++;}
     Ar=Math.max(0.25,Ar/An); Ag=Math.max(0.25,Ag/An); Ab=Math.max(0.25,Ab/An);
+    // up close, the haze keeps the colour it has in the whole frame
+    if(fvZ===1)hazeAir=[Ar,Ag,Ab]; else if(hazeAir)[Ar,Ag,Ab]=hazeAir;
     // 3. raw transmission from the airlight-normalised dark channel
     for(let q=0;q<n2;q++)dmin[q]=Math.min(sr[q]/Ar,sg[q]/Ag,sb[q]/Ab);
     minFilter(dmin,dark,w2,h2,rp,tmp);
@@ -4745,7 +4899,7 @@ document.getElementById('photo-file-input').addEventListener('change',function()
   }
 
   // ── Finishing: fade, vignette, grain ─────────
-  function finishData(d,W,H,v){
+  function finishData(d,W,H,v,ox,oy){
     const fade=v.fade||0, vig=v.vignette||0;
     if((fade>0||vig)&&W&&H){
       // Fade lifts the blacks only, the way film does. Warm for colour work,
@@ -4760,9 +4914,9 @@ document.getElementById('photo-file-input').addEventListener('change',function()
       const a=vig/100, mid=(v.vigMid==null?50:v.vigMid)/100, fe=(v.vigFeather==null?50:v.vigFeather)/100;
       const ro=(v.vigRound||0)/100, hp=(v.vigHi||0)/100;
       const rin=0.12+0.6*mid, span=0.08+fe;      // defaults: 0.42 to 1.0
-      const hw=W/2, hh=H/2, R=Math.sqrt(hw*hw+hh*hh);
+      const hw=W*fvZ/2, hh=H*fvZ/2, R=Math.sqrt(hw*hw+hh*hh), ccx=(ox||0)+hw, ccy=(oy||0)+hh;
       for(let y=0;y<H;y++){
-        const py=y+0.5-hh, vy=py/hh;
+        const py=y+0.5-ccy, vy=py/hh;
         for(let x=0;x<W;x++){
           const i=(y*W+x)*4;
           let r=d[i], g=d[i+1], b=d[i+2];
@@ -4770,7 +4924,7 @@ document.getElementById('photo-file-input').addEventListener('change',function()
             r+=(r<fr?fr-r:0)*fa; g+=(g<fg?fg-g:0)*fa; b+=(b<fb?fb-b:0)*fa;
           }
           if(vig){
-            const px=x+0.5-hw, ux=px/hw;
+            const px=x+0.5-ccx, ux=px/hw;
             const de=Math.sqrt(ux*ux+vy*vy)*0.70710678;
             let dist;
             if(ro>=0)dist=de+(Math.sqrt(px*px+py*py)/R-de)*ro;
@@ -4792,13 +4946,13 @@ document.getElementById('photo-file-input').addEventListener('change',function()
       }
     }
   }
-  function grainPass(c,v){
+  function grainPass(c,v,ox,oy){
     const W=c.canvas.width, H=c.canvas.height;
     if(v.grain>0&&W&&H){
       // Grain over everything, as on film. Cell size is a fraction of the
       // canvas width, so the grain looks the same on the preview and export.
       const size=(v.grainSize==null?25:v.grainSize)/100, rough=(v.grainRough==null?50:v.grainRough)/100;
-      const cell=Math.max(0.6,(W/GRAIN_REF)*(0.4+2.4*size));
+      const cell=Math.max(0.6,(W*fvZ/GRAIN_REF)*(0.4+2.4*size));
       const pat=c.createPattern(grainTile(cell,rough),'repeat');
       if(pat){
         c.save();
@@ -4806,7 +4960,8 @@ document.getElementById('photo-file-input').addEventListener('change',function()
         c.globalCompositeOperation='overlay';
         c.globalAlpha=Math.min(1,v.grain/100*0.42);
         c.fillStyle=pat;
-        c.fillRect(0,0,W,H);
+        c.translate(ox||0,oy||0);          // the grain stays put on the photo
+        c.fillRect(-(ox||0),-(oy||0),W,H);
         c.restore();
       }
     }
@@ -4817,7 +4972,14 @@ document.getElementById('photo-file-input').addEventListener('change',function()
   // p: placement {img,cx,cy,w,h,rot,fh,fv}. v: effective adjustment values.
   // Order follows a raw converter: noise and haze on the photo itself, then
   // tone and colour, local tone (Lux), detail, and finishing touches last.
+  // Zoomed in to look closer, the canvas shows only part of the frame (fvZ times
+  // its size, its corner at fvX,fvY). Whatever is sized or placed by the frame —
+  // the vignette, the grain, the reach of Clarity, Lux or a lens — works from the
+  // whole of it, so the photo looks the same at every zoom. A mask's layer (it
+  // has ss) is laid over the view just rendered, and keeps that one.
+  let fvZ=1, fvX=0, fvY=0, hazeAir=null;
   function renderBase(c,w,h,p,v){
+    if(p.ss==null){fvZ=p.vz||1;fvX=p.vx||0;fvY=p.vy||0;}
     c.save();
     c.beginPath();c.rect(0,0,w,h);c.clip();
     if(!preTone(c,w,h,p,v)){
@@ -4834,14 +4996,14 @@ document.getElementById('photo-file-input').addEventListener('change',function()
     const fin=(v.fade>0||!!v.vignette);
     if((pix||lx||det||fin)&&W&&H){
       const img=c.getImageData(0,0,W,H), d=img.data;
-      if(pix)pixelData(d,v);
+      if(pix)pixelData(d,v,W,H);
       // Lux first: it is a tone map, so detail work should act on its result
-      if(lx)luxData(d,W,H,W*0.06,v.lux/100);
+      if(lx)luxData(d,W,H,W*fvZ*0.06,v.lux/100);
       if(det)detailData(d,W,H,v);
-      if(fin)finishData(d,W,H,v);
+      if(fin)finishData(d,W,H,v,fvX*W/w,fvY*H/h);
       c.putImageData(img,0,0);
     }
-    grainPass(c,v);
+    grainPass(c,v,fvX*W/w,fvY*H/h);
     c.restore();
   }
 
@@ -5045,6 +5207,10 @@ document.getElementById('photo-file-input').addEventListener('change',function()
   //            corrects its colour and brightness with a smooth membrane so
   //            the edges vanish.
   //   Clone  — copies a nearby area exactly, with a soft edge.
+  // A Remove made by tapping an object keeps the object's outline instead of a
+  // stroke: rings of points in the same coordinates, as whole numbers of
+  // 0..10000 to stay small. pts is then just where its pin goes, and size
+  // half its longer side.
   // Each spot is analysed once, at a resolution chosen for its size, into an
   // offset field (where every pixel copies from) plus a correction. Those are
   // resolution-independent, so the small preview and the full-size export
@@ -5055,6 +5221,13 @@ document.getElementById('photo-file-input').addEventListener('change',function()
     const rim=Math.max(0.8,r*0.9*(spot.feather==null?40:spot.feather)/100);
     const pts=(spot.pts||[]).map(p=>[p[0]*W,p[1]*H]);
     let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity;
+    if(spot.rings){
+      // feather here softens the edge, not a share of the whole object
+      const soft=Math.max(0.8,Math.min(r,m*0.02)*0.9*(spot.feather==null?40:spot.feather)/100);
+      const rings=spot.rings.map(a=>a.map((v,i)=>v/10000*(i&1?H:W)));
+      rings.forEach(a=>{for(let i=0;i<a.length;i+=2){x0=Math.min(x0,a[i]);y0=Math.min(y0,a[i+1]);x1=Math.max(x1,a[i]);y1=Math.max(y1,a[i+1]);}});
+      return {pts,rings,r,rim:soft,x0:x0-soft,y0:y0-soft,x1:x1+soft,y1:y1+soft,W,H};
+    }
     pts.forEach(p=>{x0=Math.min(x0,p[0]);y0=Math.min(y0,p[1]);x1=Math.max(x1,p[0]);y1=Math.max(y1,p[1]);});
     const pad=r+rim;
     return {pts,r,rim,x0:x0-pad,y0:y0-pad,x1:x1+pad,y1:y1+pad,W,H};
@@ -5071,6 +5244,23 @@ document.getElementById('photo-file-input').addEventListener('change',function()
       if(d<best)best=d;
     }
     return Math.sqrt(best);
+  }
+  // distance from (x,y) to an outline made of rings: 0 anywhere inside it
+  function distRings(x,y,rings){
+    let best=Infinity, inside=false;
+    for(const a of rings){
+      let ax=a[a.length-2], ay=a[a.length-1];
+      for(let i=0;i<a.length;i+=2){
+        const px=a[i], py=a[i+1], bx=px-ax, by=py-ay;
+        if((ay>y)!==(py>y)&&x<bx*(y-ay)/by+ax)inside=!inside;
+        const L=bx*bx+by*by;
+        let t=L>0?((x-ax)*bx+(y-ay)*by)/L:0; t=t<0?0:t>1?1:t;
+        const dx=x-ax-bx*t, dy=y-ay-by*t, d=dx*dx+dy*dy;
+        if(d<best)best=d;
+        ax=px; ay=py;
+      }
+    }
+    return inside?0:Math.sqrt(best);
   }
 
   // A crop of the photo at working scale ws, with earlier spots already
@@ -5380,10 +5570,10 @@ document.getElementById('photo-file-input').addEventListener('change',function()
     const bw=Math.min(cx1,Math.ceil(G.x1*ws))-bx, bh=Math.min(cy1,Math.ceil(G.y1*ws))-by;
     if(bw<1||bh<1)return null;
     const n=bw*bh, alpha=new Float32Array(n), fill=new Uint8Array(n), ring=new Uint8Array(n);
-    const ringW=Math.max(2/ws,G.r*0.15);
+    const ringW=Math.max(2/ws,G.rings?Math.min(G.r*0.15,Math.max(W,H)*0.012):G.r*0.15);
     let nFill=0;
     for(let j=0;j<bh;j++)for(let i=0;i<bw;i++){
-      const X=(bx+i+0.5)/ws, Y=(by+j+0.5)/ws, d=distPoly(X,Y,G.pts), p=j*bw+i;
+      const X=(bx+i+0.5)/ws, Y=(by+j+0.5)/ws, d=G.rings?G.r+distRings(X,Y,G.rings):distPoly(X,Y,G.pts), p=j*bw+i;
       if(d<=G.r)alpha[p]=1;
       else if(d<rOut)alpha[p]=1-smooth((d-G.r)/G.rim);
       if(d<rOut){fill[p]=1;nFill++;}
@@ -5711,7 +5901,7 @@ document.getElementById('photo-file-input').addEventListener('change',function()
     }
     // snap both maps to the photo's own edges (they are made at ~768px)
     const D=new Float32Array(n), M=new Float32Array(n);
-    const rD=Math.max(2,Math.round(W*0.006)), rM=Math.max(1,Math.round(W*0.004));
+    const rD=Math.max(2,Math.round(W*fvZ*0.006)), rM=Math.max(1,Math.round(W*fvZ*0.004));
     guidedFast(Y,D0,D,W,H,rD,90,Math.max(1,Math.round(rD/4)),0);
     guidedFast(Y,M0,M,W,H,rM,60,Math.max(1,Math.round(rM/3)),0);
     for(let p=0;p<n;p++){
@@ -5728,7 +5918,7 @@ document.getElementById('photo-file-input').addEventListener('change',function()
     // their brightness when blurred
     const T=new Float32Array(n);
     {
-      const r=Math.max(2,Math.round(W*0.005)), t=fbuf(36,n);
+      const r=Math.max(2,Math.round(W*fvZ*0.005)), t=fbuf(36,n);
       morph(Y,t,W,H,r,false); morph(t,T,W,H,r,true);     // opening
       // a square can't follow a curved edge, so the opening misses slivers
       // up to 0.42r thick along it; widening it by that much closes them,
@@ -5756,7 +5946,7 @@ document.getElementById('photo-file-input').addEventListener('change',function()
     // round anything out of focus. There each pixel takes the depth of
     // whichever side it is closer to, so the jump is clean
     {
-      const rS=Math.max(1,Math.round(W*0.004)), lo=fbuf(48,n), hi=fbuf(49,n);
+      const rS=Math.max(1,Math.round(W*fvZ*0.004)), lo=fbuf(48,n), hi=fbuf(49,n);
       const nearEdge=fd+band.hw, farEdge=fd-band.hw;
       morph(D,lo,W,H,rS,false); morph(D,hi,W,H,rS,true);
       let Ds=null;
@@ -5808,7 +5998,7 @@ document.getElementById('photo-file-input').addEventListener('change',function()
     }
     const F=fbuf(37,n), G=fbuf(38,n), out=new Float32Array(n);
     for(let p=0;p<n;p++)F[p]=lab[p]?keep[lab[p]]:0;
-    morph(F,G,W,H,Math.max(2,Math.round(Math.max(W,H)*0.01)),true);
+    morph(F,G,W,H,Math.max(2,Math.round(Math.max(W,H)*fvZ*0.01)),true);
     for(let p=0;p<n;p++)out[p]=M0[p]*(lab[p]?F[p]:G[p]);
     return out;
   }
@@ -5826,7 +6016,7 @@ document.getElementById('photo-file-input').addEventListener('change',function()
     let any=0;
     for(let p=0;p<n;p++){const b=M[p]>0.5?1:0;Mb[p]=b;any+=b;}
     if(any<n*0.0005)return D;
-    const r1=Math.max(2,Math.round(Math.max(W,H)*0.012)), r2=r1*2;
+    const r1=Math.max(2,Math.round(Math.max(W,H)*fvZ*0.012)), r2=r1*2;
     const Md=fbuf(42,n), tmp=fbuf(43,n), num=fbuf(44,n), den=fbuf(45,n), a1=fbuf(46,n), Ms=fbuf(47,n);
     morph(Mb,Md,W,H,r1,true);                   // the subject, grown by r1
     for(let p=0;p<n;p++){const o=1-Md[p];num[p]=D[p]*o;den[p]=o;}
@@ -6005,7 +6195,7 @@ document.getElementById('photo-file-input').addEventListener('change',function()
     }
     for(let q=0;q<w2*h2;q++){const sc=1/((Math.min(2,W-(q%w2)*2))*(Math.min(2,H-((q/w2)|0)*2)));
       base[q*4]*=sc;base[q*4+1]*=sc;base[q*4+2]*=sc;base[q*4+3]*=sc;}
-    const levels=[], smaxAll=W*LENS_MAX, taps=lensKernel(L.shape||'round'), R=Math.ceil(LENS_RHO);
+    const levels=[], smaxAll=W*fvZ*LENS_MAX, taps=lensKernel(L.shape||'round'), R=Math.ceil(LENS_RHO);
     const l1=new Float32Array(base); blur121(l1,w2,h2);
     levels.push({w:w2,h:h2,f:2,data:l1});
     let cur=base, cw=w2, ch=h2, f=2;
@@ -6172,7 +6362,7 @@ document.getElementById('photo-file-input').addEventListener('change',function()
       }
       return;
     }
-    const smax=W*LENS_MAX*Math.max(0,Math.min(1,L.amount/100));
+    const smax=W*fvZ*LENS_MAX*Math.max(0,Math.min(1,L.amount/100));
     if(smax<0.3)return;
     const P=lensPyramids(d,W,H,A,B,L,protect,keyB+'|'+(L.boost==null?30:L.boost)+'|'+(L.shape||'round'));
     const levels=P.levels, nl=levels.length;
@@ -6230,7 +6420,7 @@ document.getElementById('photo-file-input').addEventListener('change',function()
     // knit) would spatter dots along it. And only near-white points: light
     // that isn't clipped is already as bright as it really was
     const Smin=fbuf(51,W*H);
-    morph(S,Smin,W,H,Math.max(2,Math.round(W*0.006)),false);
+    morph(S,Smin,W,H,Math.max(2,Math.round(W*fvZ*0.006)),false);
     for(let y=0;y<H;y++)for(let x=0;x<W;x++){
       const p=y*W+x, i=p*4, Yv=0.2126*d[i]+0.7152*d[i+1]+0.0722*d[i+2];
       const q=((y/B)|0)*bw+((x/B)|0);
@@ -6299,6 +6489,12 @@ document.getElementById('photo-file-input').addEventListener('change',function()
     {id:'brush',  name:'Brush',     hint:'Paint directly onto the photo'},
     {id:'lum',    name:'Luminance', hint:'Select by brightness'},
     {id:'color',  name:'Colour',    hint:'Select by hue'},
+    // found by AI on the device (see AI SELECTIONS)
+    {id:'subject',    name:'Subject',    hint:'The main subject'},
+    {id:'background', name:'Background', hint:'Everything but the subject'},
+    {id:'sky',        name:'Sky',        hint:'The sky'},
+    {id:'object',     name:'Object',     hint:'Tap anything to select it'},
+    {id:'depth',      name:'Depth',      hint:'Select by distance'},
   ];
 
   // A mask is a stack of components. The first establishes the shape; later
@@ -6319,6 +6515,9 @@ document.getElementById('photo-file-input').addEventListener('change',function()
     if(type==='brush')  Object.assign(c,{strokes:[],size:0.10,flow:100});
     if(type==='lum')    Object.assign(c,{lo:0,hi:38,soft:22});
     if(type==='color')  Object.assign(c,{hue:210,range:34,soft:22});
+    if(isAiPart(type))  Object.assign(c,{feather:0,grow:0});
+    if(type==='object') Object.assign(c,{u:null,v:null,lv:0});      // where you tapped; lv: which size of it
+    if(type==='depth')  Object.assign(c,{near:0,far:45,soft:15});
     return c;
   }
 
@@ -6520,12 +6719,319 @@ document.getElementById('photo-file-input').addEventListener('change',function()
     return inv;
   }
 
+  // ── Snapping a mask to the photo's edges ─────
+  // The AI's maps are made at about 768px, and a brush is only as exact as the
+  // hand holding it. Both are taken to the photo's own edges here, at the size
+  // being drawn, so an export's are as crisp as its pixels. A brush or a shape
+  // goes through the guided filter above. The AI's get more than that, in the
+  // same spirit: within a small window the mask is a straight
+  // line through the photo's colours. But the line is fitted only to what is
+  // surely in or surely out, and then asked about the pixels between. Fitted
+  // to the rough edge itself, as the plain filter is, it leaves a halo as wide
+  // as the error. Pixels in between get a faint vote, for places too fine to
+  // hold anything sure, like twigs against the sky; and it goes round twice,
+  // the second time learning from what the first settled right beside the edge.
+  // Where the colours can't tell the two sides apart, the mask is left alone.
+  const SNAP_WEAK=0.02;
+  let snapCache=new Map(), snapLast=new Map(), snapGuide=null;
+  function snapForget(){snapCache.clear();snapLast.clear();snapGuide=null;}
+  function planes(at,k,n){const a=[];for(let i=0;i<k;i++){const b=fbuf(at+i,n);b.fill(0,0,n);a.push(b);}return a;}
+  // The fit over one grid of sums S (colour, its products, and both again
+  // weighted by the mask; 13: weight). Six numbers a cell: the line (3 slopes
+  // and where it starts), how much of the mask it explains, and its say, each
+  // times that say, averaged over the windows that hold the cell
+  function snapFit(S,w,h,r,at){
+    const n=w*h, tmp=fbuf(at,n);
+    let spare=fbuf(at+1,n);
+    for(let k=0;k<14;k++){boxBlurLuma(S[k],tmp,spare,w,h,r);const a=S[k];S[k]=spare;spare=a;}
+    const A=planes(at+2,6,n), eps=60;
+    for(let q=0;q<n;q++){
+      const wt=S[13][q], wi=S[9][q], wo=wt-wi;
+      if(wt<1e-5||wi<wt*1e-3||wo<wt*1e-3)continue;       // only one side in reach: nothing to learn
+      const iw=1/wt, mr=S[0][q]*iw, mg=S[1][q]*iw, mb=S[2][q]*iw, mp=wi*iw, vp=mp*(1-mp);
+      const rr=S[3][q]*iw-mr*mr+eps, rg=S[4][q]*iw-mr*mg, rb=S[5][q]*iw-mr*mb;
+      const gg=S[6][q]*iw-mg*mg+eps, gb=S[7][q]*iw-mg*mb, bb=S[8][q]*iw-mb*mb+eps;
+      const cr=S[10][q]*iw-mr*mp, cg=S[11][q]*iw-mg*mp, cb=S[12][q]*iw-mb*mp;
+      const c00=gg*bb-gb*gb, c01=gb*rb-rg*bb, c02=rg*gb-gg*rb, det=rr*c00+rg*c01+rb*c02;
+      if(!(det>1e-9))continue;
+      const c11=rr*bb-rb*rb, c12=rg*rb-rr*gb, c22=rr*gg-rg*rg, id=1/det;
+      let ar=(c00*cr+c01*cg+c02*cb)*id, ag=(c01*cr+c11*cg+c12*cb)*id, ab=(c02*cr+c12*cg+c22*cb)*id;
+      const told=(ar*cr+ag*cg+ab*cb)/vp;
+      // stretched so the outside's mean colour reads 0 and the inside's 1: a
+      // fit always falls short of that, by more where one side is scarce
+      const ii=1/wi, io=1/wo, or=(S[0][q]-S[10][q])*io, og=(S[1][q]-S[11][q])*io, ob=(S[2][q]-S[12][q])*io;
+      const span=ar*(S[10][q]*ii-or)+ag*(S[11][q]*ii-og)+ab*(S[12][q]*ii-ob);
+      if(span<0.02)continue;
+      const say=vp*wt, k=say/span;
+      ar*=k; ag*=k; ab*=k;
+      A[0][q]=ar; A[1][q]=ag; A[2][q]=ab; A[3][q]=-(ar*or+ag*og+ab*ob);
+      A[4][q]=(told<0?0:told>1?1:told)*say; A[5][q]=say;
+    }
+    const F=fbuf(at+8,n*6), r2=Math.max(1,r>>1);
+    for(let k=0;k<6;k++){boxBlurLuma(A[k],tmp,spare,w,h,r2);for(let q=0;q<n;q++)F[q*6+k]=spare[q];}
+    return F;
+  }
+  // P: the mask, 0..1. lab: 255 surely in, 0 surely out, anything between not
+  // sure. d: the photo, W x H, whose long edge is L at this size. win: the
+  // window, as a share of L. keep: leave a wide soft edge as it is (the falloff
+  // of a depth range). zone: where leaves break up the sky; what the fit can't
+  // settle there goes by likeness to the sky's colour.
+  function snapMask(P,lab,d,W,H,L,win,keep,zone){
+    const n=W*H, out=new Float32Array(n), IN=212, OUT=44;
+    let x0=W, y0=H, x1=-1, y1=-1;
+    for(let y=0,p=0;y<H;y++)for(let x=0;x<W;x++,p++){
+      const l=lab[p];
+      if(l>IN){out[p]=1;continue;}
+      if(l<OUT)continue;
+      if(x<x0)x0=x; if(x>x1)x1=x; if(y<y0)y0=y; if(y>y1)y1=y;
+    }
+    if(x1<0)return out;
+    // only the part of the frame with something to settle, and what it can learn from
+    const rw=Math.max(3,Math.round(L*win)), m=rw*4;
+    x0=Math.max(0,x0-m); y0=Math.max(0,y0-m); x1=Math.min(W-1,x1+m); y1=Math.min(H-1,y1+m);
+    const bw=x1-x0+1, bh=y1-y0+1, f1=Math.max(1,Math.round(rw/6)), f2=f1*4;
+    const w1=Math.ceil(bw/f1), h1=Math.ceil(bh/f1), w2=Math.ceil(w1/4), h2=Math.ceil(h1/4), n2=w2*h2;
+    const lb=new Uint8Array(bw*bh), ask=new Uint8Array(bw*bh), val=fbuf(60,bw*bh), sure=fbuf(61,bw*bh);
+    for(let y=0,q=0;y<bh;y++)for(let x=0,p=(y0+y)*W+x0;x<bw;x++,q++,p++){const l=lab[p];lb[q]=l>IN?1:l<OUT?0:2;ask[q]=lb[q]===2?1:0;}
+    // (a cell of the wide grid sums sixteen of the near one's)
+    const V=new Float64Array(6), WIDE=0.02/16;
+    let S2=null;
+    for(let go=0;go<2;go++){
+      const S=planes(62,14,w1*h1);
+      for(let y=0,q=0;y<bh;y++){
+        const c0=((y/f1)|0)*w1;
+        for(let x=0,p=(y0+y)*W+x0;x<bw;x++,q++,p++){
+          let l=lb[q], k=1;
+          if(l===2){k=SNAP_WEAK;l=P[p];}
+          const c=c0+((x/f1)|0), i=p*4, r=d[i], g=d[i+1], b=d[i+2], rk=r*k, gk=g*k, bk=b*k;
+          S[13][c]+=k; S[0][c]+=rk; S[1][c]+=gk; S[2][c]+=bk;
+          S[3][c]+=r*rk; S[4][c]+=r*gk; S[5][c]+=r*bk; S[6][c]+=g*gk; S[7][c]+=g*bk; S[8][c]+=b*bk;
+          if(l>0){S[9][c]+=l*k; S[10][c]+=rk*l; S[11][c]+=gk*l; S[12][c]+=bk*l;}
+        }
+      }
+      // the same sums on a coarser grid, for windows three times as wide: they
+      // speak only where the near ones see just one side
+      S2=planes(78,14,n2);
+      for(let k=0;k<14;k++){const a=S[k], b=S2[k];for(let y=0,c=0;y<h1;y++){const r=(y>>2)*w2;for(let x=0;x<w1;x++,c++)b[r+(x>>2)]+=a[c];}}
+      const rr=go?Math.max(3,Math.round(rw*0.6)):rw;
+      const F1=snapFit(S,w1,h1,Math.max(1,Math.round(rr/f1)),94), F2=snapFit(S2,w2,h2,Math.max(1,Math.round(rr*3/f2)),104);
+      for(let y=0,q=0;y<bh;y++){
+        let a=(y+0.5)/f1-0.5; a=a<0?0:a>h1-1?h1-1:a;
+        let b=(y+0.5)/f2-0.5; b=b<0?0:b>h2-1?h2-1:b;
+        const ay=a|0, af=a-ay, ay1=(ay+1<h1?ay+1:ay)*w1, ay0=ay*w1, by=b|0, bf=b-by, by1=(by+1<h2?by+1:by)*w2, by0=by*w2;
+        for(let x=0;x<bw;x++,q++){
+          if(!ask[q])continue;
+          let u=(x+0.5)/f1-0.5; u=u<0?0:u>w1-1?w1-1:u;
+          let v=(x+0.5)/f2-0.5; v=v<0?0:v>w2-1?w2-1:v;
+          const ux=u|0, uf=u-ux, ux1=ux+1<w1?ux+1:ux, vx=v|0, vf=v-vx, vx1=vx+1<w2?vx+1:vx;
+          const i00=(ay0+ux)*6, i01=(ay0+ux1)*6, i10=(ay1+ux)*6, i11=(ay1+ux1)*6;
+          const j00=(by0+vx)*6, j01=(by0+vx1)*6, j10=(by1+vx)*6, j11=(by1+vx1)*6;
+          const a00=(1-uf)*(1-af), a01=uf*(1-af), a10=(1-uf)*af, a11=uf*af;
+          const b00=(1-vf)*(1-bf)*WIDE, b01=vf*(1-bf)*WIDE, b10=(1-vf)*bf*WIDE, b11=vf*bf*WIDE;
+          for(let k=0;k<6;k++)V[k]=F1[i00+k]*a00+F1[i01+k]*a01+F1[i10+k]*a10+F1[i11+k]*a11+F2[j00+k]*b00+F2[j01+k]*b01+F2[j10+k]*b10+F2[j11+k]*b11;
+          if(!(V[5]>1e-9)){val[q]=0.5;sure[q]=0;continue;}
+          const i=((y0+y)*W+x0+x)*4;
+          val[q]=(V[0]*d[i]+V[1]*d[i+1]+V[2]*d[i+2]+V[3])/V[5]; sure[q]=V[4]/V[5];
+        }
+      }
+      if(go)break;
+      for(let y=0,q=0;y<bh;y++)for(let x=0,p=(y0+y)*W+x0;x<bw;x++,q++,p++){
+        if(!ask[q]||sure[q]<0.5)continue;
+        if(val[q]>0.85&&P[p]>0.5)lb[q]=1; else if(val[q]<0.15&&P[p]<0.5)lb[q]=0;
+      }
+    }
+    // how soft the mask's own edge is, from its rise over about 6% of the photo
+    const rs=Math.max(1,Math.round(L*0.03));
+    for(let y=0,q=0;y<bh;y++)for(let x=0,p=(y0+y)*W+x0;x<bw;x++,q++,p++){
+      if(!ask[q])continue;
+      let s=(val[q]-0.5)*1.2+0.5; s=s<0?0:s>1?1:s;
+      let k=smooth((sure[q]-0.3)/0.35), base=P[p];
+      if(zone&&zone[p]>20&&k<1){
+        // the sky's mean colour hereabouts, from the wide windows
+        const c=Math.min(h2-1,(y/f2)|0)*w2+Math.min(w2-1,(x/f2)|0), wi=S2[9][c];
+        if(wi>1e-6){
+          const i=p*4, like=1-smooth((skyFar(d[i],d[i+1],d[i+2],S2[10][c]/wi,S2[11][c]/wi,S2[12][c]/wi)-22)/34);
+          base+=(like-base)*Math.min(1,zone[p]/200);
+        }
+      }
+      if(keep){
+        const X=x0+x, Y=y0+y, xa=X>rs?X-rs:0, xb=X+rs<W?X+rs:W-1, ya=Y>rs?Y-rs:0, yb=Y+rs<H?Y+rs:H-1;
+        const gx=Math.abs(P[Y*W+xb]-P[Y*W+xa]), gy=Math.abs(P[yb*W+X]-P[ya*W+X]), tight=smooth(((gx>gy?gx:gy)-0.35)/0.45);
+        k*=tight;
+      }
+      out[p]=base+(s-base)*k;
+    }
+    return out;
+  }
+  // How unlike a sky's colour m a pixel is, 0 and up. Brighter is still sky (a
+  // cloud, even one the sun has turned gold); darker counts against it, and
+  // more the darker the sky
+  function skyFar(r,g,b,mr,mg,mb){
+    const dr=r-mr, dg=g-mg, db=b-mb, ys=0.2126*mr+0.7152*mg+0.0722*mb, dy=0.2126*dr+0.7152*dg+0.0722*db;
+    const l=dy>0?dy*0.45:-dy*Math.min(2.2,110/Math.max(30,ys)), cr=dr-dy, cg=dg-dy, cb=db-dy;
+    return Math.sqrt(l*l+(dy>6&&cg<=(cr>cb?cr:cb)?0.45:1.4)*(cr*cr+cg*cg+cb*cb));
+  }
+  // Move the edge out (grow above 0) or in, by up to about 1.5% of the photo,
+  // and soften it. A blurred copy crosses a low level a little further out and
+  // a high one a little further in: that crossing is the moved edge
+  function softenMask(A,W,H,L,grow,feather){
+    const n=W*H, tmp=fbuf(60,n), b=fbuf(61,n), c=fbuf(62,n);
+    if(grow){
+      const r=Math.max(1,Math.round(L*0.011*Math.abs(grow)/50));
+      boxBlurLuma(A,tmp,b,W,H,r); boxBlurLuma(b,tmp,c,W,H,r);
+      for(let p=0;p<n;p++){
+        if(grow>0){const v=smooth((c[p]-0.04)/0.22);if(v>A[p])A[p]=v;}
+        else{const v=1-smooth((0.96-c[p])/0.22);if(v<A[p])A[p]=v;}
+      }
+    }
+    if(feather>0){
+      const r=Math.max(1,Math.round(L*0.04*Math.pow(feather/100,1.4)));
+      boxBlurLuma(A,tmp,b,W,H,r); boxBlurLuma(b,tmp,c,W,H,r);
+      for(let p=0;p<n;p++)A[p]=c[p];
+    }
+  }
+
+  // ── Parts that are snapped, and the AI's ─────
+  // Subject, Background, Sky, Object and Depth are stored as what to look for
+  // (and where you tapped), never as pictures. What they found lives with the
+  // photo (see AI SELECTIONS) in its original coordinates, so it goes through
+  // the same perspective warp and placement the photo does.
+  const AI_PARTS={subject:1,background:1,sky:1,object:1,depth:1};
+  function isAiPart(t){return !!AI_PARTS[t];}
+  function canSnap(t){return isAiPart(t)||t==='brush'||t==='linear'||t==='radial';}
+  function partSnaps(m){return canSnap(m.type)&&(m.snap==null?isAiPart(m.type):!!m.snap);}
+  // where the photo's corners fall on a cw x ch canvas
+  let unitCtx=null;
+  function photoMatrix(cw,ch,space){
+    unitCtx=unitCtx||newCanvas(1,1).getContext('2d');
+    const P=imageSpace(unitCtx,cw,ch,space);
+    unitCtx.scale(P.w,P.h);
+    const t=unitCtx.getTransform();
+    unitCtx.setTransform(1,0,0,1,0,0);
+    return t;
+  }
+  function placeKey(cw,ch,space){
+    const p=space.p;
+    return cw+'x'+ch+'|'+space.w+','+space.h+'|'+Object.keys(p).filter(k=>typeof p[k]==='number').map(k=>p[k]).join(',');
+  }
+  // the photo itself, as it is placed: what masks are snapped to
+  function maskGuide(cw,ch,space){
+    const key=placeKey(cw,ch,space)+'|'+(space.p.img._srcKey||'');
+    if(snapGuide&&snapGuide.key===key)return snapGuide.d;
+    const c=newCanvas(cw,ch), g=c.getContext('2d',RF);
+    g.setTransform(cw/space.w,0,0,ch/space.h,0,0);
+    g.imageSmoothingQuality='high';
+    drawPlaced(g,space.p);
+    snapGuide={key,d:g.getImageData(0,0,cw,ch).data};
+    return snapGuide.d;
+  }
+  // a small map over the photo, placed as the photo is, read back
+  function readPlaced(cv,cw,ch,space){
+    const c=newCanvas(cw,ch), g=c.getContext('2d',RF), P=imageSpace(g,cw,ch,space);
+    g.imageSmoothingQuality='high';
+    g.drawImage(cv,0,0,P.w,P.h);
+    return g.getImageData(0,0,cw,ch).data;
+  }
+  function alphaCanvas(A,w,h){
+    const c=newCanvas(w,h), g=c.getContext('2d'), id=g.createImageData(w,h), d=id.data;
+    for(let p=0,i=0;p<w*h;p++,i+=4){d[i]=d[i+1]=d[i+2]=255;d[i+3]=A[p]*255+0.5;}
+    g.putImageData(id,0,0);
+    return c;
+  }
+  // everything a part's alpha depends on besides where the photo is
+  function partSig(item,m,e){
+    const st=m.strokes||[], ls=st[st.length-1], lp=ls&&ls.points[ls.points.length-1];
+    return [m.cid,m.type,partSnaps(m)?1:0,m.feather,m.grow||0,e?e.id+','+(m.lv||0)+','+geoSig(edits,orientNow()):'',
+      m.near,m.far,m.soft,m.x1,m.y1,m.x2,m.y2,m.mcx,m.mcy,m.rx,m.ry,m.mrot,
+      st.length,ls?ls.points.length+','+lp.x+','+lp.y:''].join('|');
+  }
+  // the part as it is before snapping: rough, but quick to draw
+  function roughPart(m,e,w,h,baseCtx,baseSig,space){
+    if(!isAiPart(m.type))return buildComponentCanvas(m,w,h,baseCtx,baseSig,space);
+    const c=newCanvas(w,h);
+    if(!e||e.state!=='ready')return c;
+    const g=c.getContext('2d'), P=imageSpace(g,c.width,c.height,space);
+    g.imageSmoothingQuality='high';
+    g.drawImage(selMap(queue[queueIdx],m,e).a,0,0,P.w,P.h);
+    return c;
+  }
+  // The last finished result, moved with the photo. While the photo or a
+  // slider is dragged, its edges needn't be worked out again on every frame
+  function carryPart(last,rough,space){
+    const c=newCanvas(rough.width,rough.height), g=c.getContext('2d');
+    g.drawImage(rough,0,0);      // for whatever the drag brings into the frame
+    g.setTransform(photoMatrix(c.width,c.height,space).multiply(last.at.inverse()));
+    g.globalCompositeOperation='destination-out';
+    g.fillRect(0,0,last.c.width,last.c.height);
+    g.globalCompositeOperation='source-over';
+    g.drawImage(last.c,0,0);
+    return c;
+  }
+  function partCanvas(m,w,h,baseCtx,baseSig,space){
+    const ai=isAiPart(m.type);
+    if(!space||!(ai||partSnaps(m)))return buildComponentCanvas(m,w,h,baseCtx,baseSig,space);
+    const item=queue[queueIdx], e=ai?selFor(item,m):null;
+    if(ai&&(!e||e.state!=='ready'))return newCanvas(w,h);
+    const cw=Math.max(1,Math.round(w)), ch=Math.max(1,Math.round(h)), sig=partSig(item,m,e);
+    const key=sig+'#'+placeKey(cw,ch,space)+'#'+(space.p.img._srcKey||'');
+    const hit=snapCache.get(key);
+    if(hit){snapCache.delete(key);snapCache.set(key,hit);return hit;}
+    const last=snapLast.get(m.cid);
+    if(drafting){
+      const rough=()=>roughPart(m,e,w,h,baseCtx,baseSig,space);
+      if(last&&last.sig===sig)return carryPart(last,rough(),space);
+      // painting: what was snapped already stays, and the new stroke goes on as it is
+      if(last&&m.type==='brush'&&maskDragging&&last.strokes===m.strokes.length-1){
+        const st=m.strokes[last.strokes], c=carryPart(last,rough(),space), g=c.getContext('2d');
+        g.setTransform(1,0,0,1,0,0);
+        g.globalCompositeOperation=st.erase?'destination-out':'source-over';
+        g.drawImage(buildComponentCanvas(Object.assign({},m,{strokes:[Object.assign({},st,{erase:false})]}),w,h,null,'',space),0,0);
+        return c;
+      }
+      return rough();
+    }
+    const n=cw*ch, u=photoMatrix(cw,ch,space), L=Math.max(Math.hypot(u.a,u.b),Math.hypot(u.c,u.d)), snap=partSnaps(m);
+    let A;
+    if(ai){
+      const mp=selMap(item,m,e), d=readPlaced(mp.rgb,cw,ch,space), P=new Float32Array(n);
+      for(let p=0,i=0;p<n;p++,i+=4)P[p]=d[i]/255;
+      if(snap){
+        const lab=new Uint8Array(n), zone=mp.zone?new Uint8Array(n):null;
+        for(let p=0,i=1;p<n;p++,i+=4){lab[p]=d[i];if(zone)zone[p]=d[i+1];}
+        A=snapMask(P,lab,maskGuide(cw,ch,space),cw,ch,L,m.type==='sky'?0.03:0.02,m.type==='depth',zone);
+      }else A=P;
+      if(m.grow||m.feather>0)softenMask(A,cw,ch,L,m.grow||0,m.feather||0);
+    }else{
+      const g0=newCanvas(cw,ch).getContext('2d',RF);
+      g0.drawImage(buildComponentCanvas(m,w,h,baseCtx,baseSig,space),0,0);
+      // A hand-drawn shape often holds some of what lies outside it (sky, in an
+      // ellipse round a dome), so there is nothing sure to learn from: the
+      // guided filter draws it towards the edges near it, and no further
+      const d=g0.getImageData(0,0,cw,ch).data, P=new Float32Array(n), Y=new Float32Array(n), G=maskGuide(cw,ch,space);
+      for(let p=0,i=0;p<n;p++,i+=4){P[p]=d[i+3]/255;Y[p]=0.2126*G[i]+0.7152*G[i+1]+0.0722*G[i+2];}
+      const r=Math.max(2,Math.round(L*0.02));
+      A=new Float32Array(n);
+      guidedFast(Y,P,A,cw,ch,r,60,Math.max(1,Math.round(r/4)),0);
+      for(let p=0;p<n;p++){const v=(A[p]-0.04)/0.92;A[p]=v<0?0:v>1?1:v;}
+    }
+    const out=alphaCanvas(A,cw,ch);
+    snapCache.set(key,out);
+    while(snapCache.size>6)snapCache.delete(snapCache.keys().next().value);
+    snapLast.set(m.cid,{sig,c:out,at:u,strokes:(m.strokes||[]).length});
+    while(snapLast.size>8)snapLast.delete(snapLast.keys().next().value);
+    return out;
+  }
+
   // Composite the component stack into one alpha map
   function buildMaskCanvas(mask,w,h,baseCtx,baseSig,space){
     normaliseMask(mask);
     const out=newCanvas(w,h), g=out.getContext('2d');
+    // a selection still being made selects nothing yet, even turned inside out;
+    // as a later part, it simply isn't there yet
+    if(selWaiting(mask.components[0]))return out;
     mask.components.forEach((comp,i)=>{
-      const cc=buildComponentCanvas(comp,w,h,baseCtx,baseSig,space);
+      if(i&&selWaiting(comp))return;
+      const cc=partCanvas(comp,w,h,baseCtx,baseSig,space);
       // The first component has nothing to combine with, so it always paints
       const mode=(i===0)?'source-over':((COMPONENT_MODES.find(x=>x.id===comp.mode)||{}).op||'source-over');
       g.globalCompositeOperation=mode;
@@ -6700,6 +7206,8 @@ document.getElementById('photo-file-input').addEventListener('change',function()
   }
 
   window.feTogglePanel=function(){
+    // beside the photo, the panel steps aside instead of folding down
+    if(wideLayout()){document.getElementById('frame-overlay').classList.toggle('fe-solo');refitStage();return;}
     const wrap=document.getElementById('frame-canvas-wrap');
     const before=wrap?wrap.clientHeight:0;
     panelCollapsed=!panelCollapsed;
@@ -6794,11 +7302,12 @@ document.getElementById('photo-file-input').addEventListener('change',function()
     activeMaskId=m.id;
     activeCompId=m.components[0].cid;
     fitDefaultToFrame(m.components[0]);
-    eyedropMode=(type==='lum'||type==='color');
+    eyedropMode=(type==='lum'||type==='color'||type==='depth');
     invalidateMaskCache();
     renderMaskUI(); scheduleDraw();
     const nextStep={linear:'drag on the photo',radial:'drag on the photo',brush:'paint on the photo',
-                    lum:'tap a tone on the photo',color:'tap a colour on the photo'}[type];
+                    lum:'tap a tone on the photo',color:'tap a colour on the photo',
+                    object:'tap it on the photo',depth:'tap a distance on the photo'}[type];
     flash(m.name+' added'+(nextStep?' \u2014 '+nextStep:''));
   };
 
@@ -6871,12 +7380,13 @@ document.getElementById('photo-file-input').addEventListener('change',function()
     m.components.push(c);
     activeCompId=c.cid;
     fitDefaultToFrame(c);
-    eyedropMode=(type==='lum'||type==='color');
+    eyedropMode=(type==='lum'||type==='color'||type==='depth');
     invalidateMaskCache();
     renderMaskUI(); scheduleDraw();
     const lbl=(COMPONENT_MODES.find(x=>x.id===c.mode)||{}).name||'Add';
     const hint={linear:'drag on the photo',radial:'drag on the photo',brush:'paint on the photo',
-                lum:'tap a tone on the photo',color:'tap a colour on the photo'}[type];
+                lum:'tap a tone on the photo',color:'tap a colour on the photo',
+                object:'tap it on the photo',depth:'tap a distance on the photo'}[type];
     flash(lbl+' '+((MASK_TYPES.find(t=>t.id===type)||{}).name||type).toLowerCase()+(hint?' \u2014 '+hint:''));
   };
 
@@ -6941,6 +7451,111 @@ document.getElementById('photo-file-input').addEventListener('change',function()
     brushErase=!!erase;
     renderMaskUI();
   };
+  // Snap to edges, for the part in hand (a mask of one part, so usually all of it)
+  window.feToggleSnap=function(){
+    const c=activeComp(); if(!c||!canSnap(c.type))return;
+    pushHistory();
+    c.snap=!partSnaps(c);
+    renderMaskUI(); scheduleDraw();
+  };
+
+  // ── The AI parts' controls ──
+  // How the selection in hand is getting on. Only the words and the bar change
+  // as it does: rebuilding the pane would drop a slider being dragged
+  function syncSelUI(){
+    const box=document.getElementById('mask-ai');
+    if(!box)return;
+    const m=curMask(), c=m?activeComp():null;
+    box.hidden=!c||!isAiPart(c.type);
+    if(box.hidden)return;
+    const e=selFor(queue[queueIdx],c), kind=selKind(c), st=e?e.state:'tap', tap=COARSE?'Tap':'Click';
+    const el=id=>document.getElementById('mask-ai-'+id);
+    el('prog').hidden=st!=='busy';
+    if(st==='busy'){el('bar').style.width=Math.round((e.frac||0)*100)+'%';el('step').textContent=e.text;}
+    const msg=st==='failed'?e.err
+      :st==='none'?SEL_TEXT[kind].none
+      :st==='busy'?(/^Downloading/.test(e.text)?'Only this first time: it stays on this device, and your photo is never uploaded. You can carry on editing.':'')
+      :st==='tap'?tap+' what you want to select on the photo.'
+      :kind==='object'?(e.maps.length>1?tap+' it again for more or less of it, or '+tap.toLowerCase()+' something else.':tap+' something else to select that instead.')
+      :kind==='depth'?'0 is the nearest thing in the photo, 100 the farthest.'
+      :kind==='subject'?'Not what you wanted? Use Object and '+tap.toLowerCase()+' it.':'';
+    el('msg').hidden=!msg; el('msg').textContent=msg;
+    el('msg').classList.toggle('bad',st==='failed');
+    el('retry').hidden=st!=='failed';
+    el('pick').hidden=!(st==='none'&&kind!=='object');
+  }
+  function selSay(){syncSelUI();if(healTaps.length)syncHealUI();}
+  function selDone(e){
+    const c=currentTab==='mask'&&curMask()?activeComp():null;
+    syncSelUI(); scheduleDraw();
+    if(!c||!isAiPart(c.type)||selKey(c)!==e.key)return;
+    if(e.state==='ready')haptic(8);
+    else flash({none:{subject:'No clear subject found',sky:'No sky found',object:'Nothing to outline there'}[e.kind]||'',failed:'That didn\u2019t work \u2014 try again'}[e.state],2400);
+  }
+  window.feAiRetry=function(){
+    const item=queue[queueIdx], c=activeComp(), e=c&&selFor(item,c);
+    if(!e||e.state!=='failed')return;
+    item._sel.delete(e.key);
+    syncSelUI(); scheduleDraw();
+  };
+  // nothing found: turn the part into an Object, to be tapped
+  window.feAiPick=function(){
+    const m=curMask(), c=activeComp(); if(!c)return;
+    pushHistory();
+    if(m.components.length===1){
+      // everything but the subject is now everything but what you tap
+      if(c.type==='background')m.invert=!m.invert;
+      m.type='object'; m.name='Object';
+    }
+    Object.assign(c,{type:'object',u:null,v:null,lv:0});
+    renderMaskUI(); scheduleDraw();
+    flash((COARSE?'Tap':'Click')+' what you want on the photo');
+  };
+  // whether the AI is on this device already; until it is, the row says what it costs
+  let aiHere=null;
+  function syncAiNote(){
+    const n=document.getElementById('mask-ai-note');
+    if(n)n.hidden=!!(aiHere||ai.sess.samDec);
+    if(aiHere!==null)return;
+    aiHere=false;
+    if(typeof caches!=='undefined')
+      caches.match(AI_MODELS.samDec.url,{cacheName:AI_CACHE}).then(r=>{aiHere=!!r;syncAiNote();if(aiHere&&currentTab==='heal')syncHealUI();}).catch(()=>{});
+  }
+  // Runs fn where a press ends, when it was a tap: not a drag, nor the first
+  // finger of a pinch
+  function tapOnPhoto(e,isTouch,fn){
+    const x=e.clientX, y=e.clientY, ends=isTouch?['touchend','touchcancel']:['mouseup'];
+    const stop=()=>{ends.forEach(t=>window.removeEventListener(t,end,true));window.removeEventListener('touchstart',more,true);};
+    const more=ev=>{if(ev.touches&&ev.touches.length>1)stop();};
+    const end=ev=>{
+      stop();
+      const t=isTouch?ev.changedTouches&&ev.changedTouches[0]:ev;
+      if(t&&ev.type!=='touchcancel'&&Math.hypot(t.clientX-x,t.clientY-y)<=(isTouch?12:5))fn(framePt({clientX:x,clientY:y}));
+    };
+    ends.forEach(t=>window.addEventListener(t,end,true));
+    if(isTouch)window.addEventListener('touchstart',more,true);
+  }
+  // A tap for an Object part: what is there is selected; on the same spot
+  // again, the next size of it
+  function pickObjectAt(c,f){
+    const o=frameToOrig(f.x,f.y);
+    if(!(o.u>=0&&o.u<=1&&o.v>=0&&o.v<=1))return;
+    const e=c.u==null?null:selFor(queue[queueIdx],c), at=c.u==null?null:origToFrame(c.u,c.v);
+    pushHistory();
+    if(e&&e.state==='ready'&&e.maps.length>1&&Math.hypot(f.x-at.x,f.y-at.y)<=(COARSE?22:12))c.lv=(c.lv||0)+1;
+    else{c.u=o.u;c.v=o.v;c.lv=0;}
+    haptic(8);
+    syncSelUI(); scheduleDraw();
+  }
+  // A glow where the AI is working, breathing until it has its answer
+  function drawWorking(g,p){
+    const t=(performance.now()%1400)/1400, k=0.5-0.5*Math.cos(t*Math.PI*2), r=22+10*k;
+    const gl=g.createRadialGradient(p.x,p.y,0,p.x,p.y,r);
+    gl.addColorStop(0,'rgba(255,255,255,'+(0.75-0.25*k).toFixed(3)+')');
+    gl.addColorStop(0.35,'rgba(255,255,255,'+(0.4-0.15*k).toFixed(3)+')');
+    gl.addColorStop(1,'rgba(255,255,255,0)');
+    g.save(); g.fillStyle=gl; g.beginPath(); g.arc(p.x,p.y,r,0,Math.PI*2); g.fill(); g.restore();
+  }
 
   // Shape-specific controls, per mask type
   const MASK_PROPS_BY_TYPE={
@@ -6953,7 +7568,10 @@ document.getElementById('photo-file-input').addEventListener('change',function()
             {key:'soft',name:'Falloff',min:1,max:60}],
     color: [{key:'hue',name:'Hue',min:0,max:359},{key:'range',name:'Range',min:2,max:120},
             {key:'soft',name:'Falloff',min:1,max:90}],
+    depth: [{key:'near',name:'From',min:0,max:100},{key:'far',name:'To',min:0,max:100},
+            {key:'soft',name:'Falloff',min:1,max:60}],
   };
+  ['subject','background','sky','object'].forEach(t=>{MASK_PROPS_BY_TYPE[t]=[{key:'grow',name:'Edge',min:-50,max:50},{key:'feather',name:'Feather',min:0,max:100}];});
   let MASK_PROPS=[];
 
   function renderMaskUI(){
@@ -6983,6 +7601,7 @@ document.getElementById('photo-file-input').addEventListener('change',function()
       list.appendChild(b);
     });
 
+    syncAiNote();
     const m=curMask();
     if(!m){ body.innerHTML=''; body.classList.remove('has-mask'); return; }
     normaliseMask(m);
@@ -7038,12 +7657,20 @@ document.getElementById('photo-file-input').addEventListener('change',function()
         </select>
         <button type="button" class="fe-reset-btn" onclick="feResetMaskAdj()">Clear</button>
         ${comp&&(comp.type==='linear'||comp.type==='radial')?`<button type="button" class="fe-reset-btn${comp.placed===false?' on':''}" onclick="feRedrawComponent()">Redraw</button>`:''}
-        ${comp&&(comp.type==='lum'||comp.type==='color')?`<button type="button" class="fe-reset-btn${eyedropMode?' on':''}" onclick="feEyedrop()">Pick from photo</button>`:''}
+        ${comp&&(comp.type==='lum'||comp.type==='color'||comp.type==='depth')?`<button type="button" class="fe-reset-btn${eyedropMode?' on':''}" onclick="feEyedrop()">Pick from photo</button>`:''}
+        ${comp&&canSnap(comp.type)?`<button type="button" class="fe-reset-btn${partSnaps(comp)?' on':''}" onclick="feToggleSnap()" aria-pressed="${partSnaps(comp)}" title="Make this part\u2019s edge follow the edges in the photo">Snap to edges</button>`:''}
         ${comp&&comp.type==='color'?`<span class="hue-swatch" id="fe-hue-swatch" style="background:hsl(${comp.hue},72%,52%)"></span>`:''}
         ${comp&&comp.type==='brush'?`<span class="fe-brush-modes">
           <button type="button" class="fe-reset-btn${!brushErase?' on':''}" onclick="feBrushMode(false)">Paint</button>
           <button type="button" class="fe-reset-btn${brushErase?' on':''}" onclick="feBrushMode(true)">Erase</button>
         </span>`:''}
+      </div>
+      <div class="mask-ai" id="mask-ai" hidden>
+        <div class="lens-progress" id="mask-ai-prog" hidden><div class="lens-bar"><span id="mask-ai-bar"></span></div>
+          <span class="lens-progress-text" id="mask-ai-step"></span></div>
+        <p class="mask-ai-msg" id="mask-ai-msg" aria-live="polite" hidden></p>
+        <button type="button" class="fe-reset-btn" id="mask-ai-retry" onclick="feAiRetry()" hidden>Try again</button>
+        <button type="button" class="fe-reset-btn" id="mask-ai-pick" onclick="feAiPick()" hidden>Pick it with Object</button>
       </div>
       <div class="fe-mask-shape">
         ${MASK_PROPS.map(pr=>{
@@ -7073,6 +7700,7 @@ document.getElementById('photo-file-input').addEventListener('change',function()
     });
     attachSliders(body);
     attachLongPressReset(body);
+    syncSelUI();
     const tab=document.getElementById('fe-tab-mask');
     if(tab)tab.classList.toggle('edited',masks.some(maskIsEdited));
   }
@@ -7177,6 +7805,12 @@ document.getElementById('photo-file-input').addEventListener('change',function()
     const comp=activeComp(); if(!comp||!imgEl)return;
     const g=ctx;
     if(comp.type==='brush'){ if(brushCursor&&!eyedropMode)drawBrushCursor(g,comp); return; }
+    if(comp.type==='object'&&comp.u!=null){
+      const e=selFor(queue[queueIdx],comp), p=origToFrame(comp.u,comp.v);
+      if(e.state==='busy'){drawWorking(g,p);scheduleOverlay();}
+      else{g.save();g.beginPath();g.arc(p.x,p.y,4,0,Math.PI*2);g.fillStyle='rgba(154,204,138,.95)';g.strokeStyle='rgba(0,0,0,.6)';g.lineWidth=1.5;g.fill();g.stroke();g.restore();}
+      return;
+    }
     if(comp.type!=='linear'&&comp.type!=='radial')return;
     const pts=handlePoints(comp), byId=id=>pts.find(p=>p.id===id);
     const placeholder=comp.placed===false;   // dashed, no pins: "drag to draw"
@@ -7315,6 +7949,17 @@ document.getElementById('photo-file-input').addEventListener('change',function()
     return {r:r/n,g:gg/n,b:b/n};
   }
   function pickRangeFromPhoto(comp,f){
+    if(comp.type==='depth'){
+      const e=selFor(queue[queueIdx],comp), o=frameToOrig(f.x,f.y);
+      if(!e||e.state!=='ready'){flash('Still measuring distances\u2026');return;}
+      if(!(o.u>=0&&o.u<=1&&o.v>=0&&o.v<=1))return;
+      pushHistory();
+      const x=Math.min(e.mw-1,Math.floor(o.u*e.mw)), y=Math.min(e.mh-1,Math.floor(o.v*e.mh)), z=(1-e.maps[0].m[y*e.mw+x]/255)*100;
+      comp.near=Math.max(0,Math.round(z-12)); comp.far=Math.min(100,Math.round(z+12));
+      flash('Selecting what is about that far away');
+      eyedropMode=false;
+      return;
+    }
     const s=sampleBase(f.x,f.y);
     if(comp.type==='lum'){
       pushHistory();
@@ -7343,7 +7988,8 @@ document.getElementById('photo-file-input').addEventListener('change',function()
     const comp=activeComp(); if(!comp||!imgEl)return false;
     const f=framePt(e), I=frameToImg(f.x,f.y);
 
-    if(eyedropMode&&(comp.type==='lum'||comp.type==='color')){
+    if(comp.type==='object'){handleDrag=null;tapOnPhoto(e,isTouch,p=>pickObjectAt(comp,p));return 'consumed';}
+    if(eyedropMode&&(comp.type==='lum'||comp.type==='color'||comp.type==='depth')){
       pickRangeFromPhoto(comp,f);
       handleDrag=null;
       renderMaskUI();
@@ -7423,7 +8069,7 @@ document.getElementById('photo-file-input').addEventListener('change',function()
     const comp=inside?activeComp():null;
     let cursor='default';
     if(comp){
-      if(eyedropMode||comp.type==='brush')cursor='crosshair';
+      if(eyedropMode||comp.type==='brush'||comp.type==='object')cursor='crosshair';
       else if((comp.type==='linear'||comp.type==='radial')&&comp.placed===false)cursor='crosshair';
       else if(comp.type==='linear'||comp.type==='radial'){
         const hit=maskHitTest(e,false);
@@ -7438,7 +8084,10 @@ document.getElementById('photo-file-input').addEventListener('change',function()
   // ══ HEAL UI ══════════════════════════════════
   // Paint to remove; tap a pin to pick a spot up again; drag a Heal or Clone
   // spot's dashed source circle to choose what it copies. Two fingers (or
-  // Space / the middle button with a mouse) still zoom and pan.
+  // Space / the middle button with a mouse) still zoom and pan. With Remove's
+  // Object tool, a tap outlines the thing under it and removes that.
+  let healTool='brush', healTaps=[];     // taps being outlined: {item,u,v,p}
+  function healByTap(){return healMode==='remove'&&healTool==='object';}
   let healMode='remove', healSize=22, healFeather=40, healOpacity=100;
   let activeSpotId=null, showSpots=true, healStroke=null, healDrag=null, healCursor=null, healDragging=false;
   let spaceHeld=false;
@@ -7465,7 +8114,7 @@ document.getElementById('photo-file-input').addEventListener('change',function()
     const P=placement(1);
     return imgToFrame((x+W/2)/W*P.w,(y+H/2)/H*P.h);
   }
-  function viewZoom(){const g=curGeo();return scale/(g?g.z:1);}   // CSS px per photo px
+  function viewZoom(){const g=curGeo();return scale*view.z/(g?g.z:1);}   // CSS px per photo px
   function brushRadiusCss(){
     return Math.min(dispW,dispH)*(0.005+0.16*Math.pow(healSize/100,1.5));
   }
@@ -7498,6 +8147,31 @@ document.getElementById('photo-file-input').addEventListener('change',function()
     return sp.pts.map(p=>origToFrame(p[0]+dx,p[1]+dy));
   }
   function pinOf(sp){return origToFrame(sp.pts[0][0],sp.pts[0][1]);}
+  // An outlined spot's rings on the frame, moved by off when it's its source
+  function spotFrameRings(sp,off){
+    const {W,H}=photoWH(), dx=off?off[0]/W:0, dy=off?off[1]/H:0;
+    return sp.rings.map(a=>{const o=[];for(let i=0;i<a.length;i+=2)o.push(origToFrame(a[i]/10000+dx,a[i+1]/10000+dy));return o;});
+  }
+  // whether f is on a spot (or its source, off away), within slack px
+  function onSpot(f,sp,off,slack){
+    if(!sp.rings)return distToFramePts(f,spotFramePts(sp,off))<=Math.max(spotRadiusCss(sp),slack);
+    return distRings(f.x,f.y,spotFrameRings(sp,off).map(r=>r.flatMap(p=>[p.x,p.y])))<=slack;
+  }
+  // a spot's shape: painted or outlined
+  function spotShape(sp,off,fill,outline,dashed){
+    if(!sp.rings){strokeShape(spotFramePts(sp,off),spotRadiusCss(sp),fill,outline,dashed);return;}
+    ctx.save();
+    ctx.lineJoin='round';
+    ctx.beginPath();
+    spotFrameRings(sp,off).forEach(r=>{r.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();});
+    if(fill){ctx.fillStyle=fill;ctx.fill('evenodd');}
+    if(outline){
+      if(dashed)ctx.globalAlpha=0.8;
+      ctx.strokeStyle='rgba(0,0,0,.55)'; ctx.lineWidth=3; ctx.stroke();
+      ctx.strokeStyle=outline; ctx.lineWidth=1.5; ctx.stroke();
+    }
+    ctx.restore();
+  }
 
   // An outline around a fat stroke: stroke it wide, punch out the inside
   let olCanvas=null;
@@ -7538,12 +8212,12 @@ document.getElementById('photo-file-input').addEventListener('change',function()
       const rr=spotRadiusCss(sp);
       if(sel||pend){
         const pts=spotFramePts(sp);
-        strokeShape(pts,rr,pend?'rgba(255,255,255,.28)':null,sel?'rgba(255,255,255,.95)':null);
+        spotShape(sp,null,pend?(sp.rings?'rgba(255,255,255,.5)':'rgba(255,255,255,.28)'):null,sel?'rgba(255,255,255,.95)':null);
         if(sel&&sp.mode!=='remove'){
           const off=spotOffset(sp);
           if(off){
             const sp2=spotFramePts(sp,off);
-            strokeShape(sp2,rr,'rgba(122,170,106,.12)','rgba(154,204,138,.95)',true);
+            spotShape(sp,off,'rgba(122,170,106,.12)','rgba(154,204,138,.95)',true);
             // an arrow from the source to the spot
             const a=sp2[0], b=pts[0], d=Math.hypot(b.x-a.x,b.y-a.y);
             if(d>2*rr+8){
@@ -7572,6 +8246,8 @@ document.getElementById('photo-file-input').addEventListener('change',function()
       const pts=healStroke.pts.map(p=>origToFrame(p[0],p[1]));
       strokeShape(pts,healStroke.rOrig*viewZoom(),'rgba(255,255,255,.34)',null);
     }
+    // things tapped, being outlined
+    healTaps.forEach(t=>{if(t.item===queue[queueIdx]){drawWorking(ctx,origToFrame(t.u,t.v));scheduleOverlay();}});
     // the brush itself
     if(healCursor&&!healDrag){
       const R=brushRadiusCss(), outer=R*(1+0.9*healFeather/100);
@@ -7600,8 +8276,7 @@ document.getElementById('photo-file-input').addEventListener('change',function()
     if(sel&&sel.mode!=='remove'){
       const off=spotOffset(sel);
       if(off){
-        const pts=spotFramePts(sel,off), rr=spotRadiusCss(sel);
-        if(distToFramePts(f,pts)<=Math.max(rr,isTouch?22:9)){
+        if(onSpot(f,sel,off,isTouch?22:9)){
           pushHistory();
           healDrag={spot:sel,f0:f,off0:off.slice()};
           return true;
@@ -7610,6 +8285,11 @@ document.getElementById('photo-file-input').addEventListener('change',function()
     }
     const hit=hitSpotPin(f,isTouch);
     if(hit){activeSpotId=hit.id;syncHealUI();scheduleOverlay();return 'consumed';}
+    if(healByTap()){
+      if(activeSpotId){activeSpotId=null;syncHealUI();}
+      tapOnPhoto(e,isTouch,healTapObject);
+      return 'consumed';
+    }
     const o=frameToOrig(f.x,f.y);
     if(o.u<0||o.u>1||o.v<0||o.v>1)return 'consumed';
     const {W,H}=photoWH();
@@ -7662,15 +8342,67 @@ document.getElementById('photo-file-input').addEventListener('change',function()
       const sel=curSpot();
       if(sel&&sel.mode!=='remove'){
         const off=spotOffset(sel);
-        if(off&&distToFramePts(f,spotFramePts(sel,off))<=Math.max(spotRadiusCss(sel),9))cursor='move';
+        if(off&&onSpot(f,sel,off,9))cursor='move';
       }
       if(cursor==='crosshair'&&hitSpotPin(f,false))cursor='pointer';
     }
     canvasEl.style.cursor=spaceHeld?'grab':cursor;
-    const show=f&&cursor==='crosshair'&&!spaceHeld;
+    const show=f&&cursor==='crosshair'&&!spaceHeld&&!healByTap();
     if(show||healCursor){healCursor=show?f:null;scheduleOverlay();}
   }
 
+  // Remove by tapping: outline what is under the tap, then remove it like
+  // anything painted. Nothing is added, or there to undo, until the outline is in
+  function healTapObject(f){
+    const item=queue[queueIdx], o=frameToOrig(f.x,f.y);
+    if(!item||!(o.u>=0&&o.u<=1&&o.v>=0&&o.v<=1))return;
+    const key=objKey(o.u,o.v), had=item._sel&&item._sel.get(key);
+    if(had&&had.state==='failed')item._sel.delete(key);
+    const e=(item._sel&&item._sel.get(key))||selAsk(item,key,'object',o.u,o.v), t={item,u:o.u,v:o.v,e};
+    healTaps.push(t);
+    haptic(8);
+    t.p=Promise.resolve(e.p).then(()=>{
+      healTaps=healTaps.filter(x=>x!==t);
+      if(queue[queueIdx]!==item){return;}
+      if(e.state!=='ready'){
+        syncHealUI(); scheduleOverlay();
+        flash(e.state==='failed'?'That didn\u2019t work \u2014 tap it again':'Couldn\u2019t outline that \u2014 try painting over it',2400);
+        return;
+      }
+      // the likeliest reading of the tap, unless it's most of the photo
+      const fits=[e.first,...e.maps.map((_,i)=>i).reverse()].find(i=>e.maps[i].area<=0.4);
+      const rings=fits==null?[]:selRings(e.maps[fits].m,e.mw,e.mh,0.007);
+      if(!rings.length){syncHealUI();scheduleOverlay();flash('That\u2019s too big to remove \u2014 paint over part of it',2400);return;}
+      let x0=1e4, y0=1e4, x1=0, y1=0;
+      rings.forEach(r=>{for(let i=0;i<r.length;i+=2){x0=Math.min(x0,r[i]);x1=Math.max(x1,r[i]);y0=Math.min(y0,r[i+1]);y1=Math.max(y1,r[i+1]);}});
+      const {W,H}=photoWH();
+      pushHistory();
+      const sp={id:'h'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),v:1,mode:'remove',
+        pts:[[o.u,o.v]],rings,size:Math.max((x1-x0)*W,(y1-y0)*H)/20000/Math.min(W,H),feather:healFeather,opacity:healOpacity,src:null,seed:0};
+      curSpots().push(sp);
+      activeSpotId=sp.id;
+      item.edits=edits;
+      syncHealUI(); scheduleDraw();
+    });
+    syncHealUI(); scheduleOverlay();
+  }
+  // Everything being removed from a photo, done: taps outlined, fills made, and
+  // any fill redone that a later one overlapped
+  async function healDone(item){
+    while(healTaps.some(t=>t.item===item))await Promise.all(healTaps.filter(t=>t.item===item).map(t=>t.p));
+    for(let k=0;item&&k<12;k++){
+      const spots=(queue[queueIdx]===item?edits:item.edits||{}).heal||[];
+      spots.forEach((s,i)=>spotResult(item,spots,i));
+      if(!item._healCache||![...item._healCache.values()].some(e=>!e.ready))break;
+      await healSettled(item);
+    }
+  }
+  window.feHealTool=function(t){
+    healTool=t;
+    healCursor=null;
+    if(activeSpotId)activeSpotId=null;
+    syncHealUI(); scheduleOverlay();
+  };
   window.feHealMode=function(m){
     healMode=m;
     const sp=curSpot();
@@ -7738,6 +8470,22 @@ document.getElementById('photo-file-input').addEventListener('change',function()
     const mode=sp?sp.mode:healMode;
     pane.querySelectorAll('.heal-mode').forEach(b=>b.classList.toggle('active',b.dataset.mode===mode));
     const setS=(k,v,min)=>{const el=document.getElementById('slider-hl-'+k);if(el)el.value=v;syncSlider('hl-'+k,v,min,100,v);};
+    // painting or tapping, for Remove; a brush has a size, a tap doesn't
+    const sw=document.getElementById('heal-tool');
+    if(sw){
+      sw.hidden=mode!=='remove';
+      sw.querySelectorAll('button').forEach(b=>{const on=b.dataset.tool===healTool;b.classList.toggle('active',on);b.setAttribute('aria-pressed',on?'true':'false');});
+    }
+    const byTap=mode==='remove'&&healTool==='object', szRow=document.getElementById('row-hl-size');
+    if(szRow)szRow.hidden=byTap;
+    const hh=document.getElementById('heal-hint'), th=document.getElementById('heal-tap-hint');
+    if(hh)hh.hidden=byTap;
+    if(th){
+      th.hidden=!byTap;
+      th.textContent=(COARSE?'Tap':'Click')+' a thing to remove it. For shadows and leftovers, switch to Brush and paint over them.'+
+        (aiHere||ai.sess.samDec?'':' The first time, this downloads about 20 MB of AI and keeps it on this device; your photo is never uploaded.');
+      if(byTap)syncAiNote();
+    }
     setS('size',healSize,1);
     setS('feather',sp?sp.feather:healFeather,0);
     setS('opacity',sp?(sp.opacity==null?100:sp.opacity):healOpacity,0);
@@ -7748,8 +8496,9 @@ document.getElementById('photo-file-input').addEventListener('change',function()
     const sh=document.getElementById('heal-show'); if(sh)sh.classList.toggle('on',showSpots);
     const pend=queue[queueIdx]&&spots.some(s=>spotPending(s));
     const st=document.getElementById('heal-status');
-    if(st)st.textContent=pend?'Removing\u2026':(spots.length?spots.length+' spot'+(spots.length===1?'':'s'):'');
-    pane.classList.toggle('busy',!!pend);
+    const tapped=healTaps.find(t=>t.item===queue[queueIdx]&&t.e.state==='busy');
+    if(st)st.textContent=tapped?tapped.e.text:pend?'Removing\u2026':(spots.length?spots.length+' spot'+(spots.length===1?'':'s'):'');
+    pane.classList.toggle('busy',!!(pend||tapped));
     const tab=document.getElementById('fe-tab-heal');
     if(tab)tab.classList.toggle('edited',spots.length>0);
   }
@@ -7792,7 +8541,7 @@ document.getElementById('photo-file-input').addEventListener('change',function()
   // the left side shows the photo as it came in, framed the same way
   function drawSplit(){
     const cw=canvasEl.width, ch=canvasEl.height;
-    const key=[cw,ch,dispW,dispH,cx,cy,scale,totalRot(),flipH,flipV,imgEl&&imgEl.src].join('|');
+    const key=[cw,ch,dispW,dispH,cx,cy,scale,view.z,view.x,view.y,totalRot(),flipH,flipV,imgEl&&imgEl.src].join('|');
     if(!beforeCache||beforeCache.key!==key){
       const c=newCanvas(cw,ch), g=c.getContext('2d',RF);
       g.scale(cw/dispW,ch/dispH);
@@ -7815,16 +8564,18 @@ document.getElementById('photo-file-input').addEventListener('change',function()
     ctx.fillStyle='rgba(20,20,20,.75)'; ctx.fill(); ctx.lineWidth=1.5; ctx.strokeStyle='#f4f1ea'; ctx.stroke();
     ctx.beginPath(); ctx.moveTo(x-4,y-4.5); ctx.lineTo(x-8,y); ctx.lineTo(x-4,y+4.5);
     ctx.moveTo(x+4,y-4.5); ctx.lineTo(x+8,y); ctx.lineTo(x+4,y+4.5); ctx.stroke();
+    ctx.restore();
+    if(x>70)drawTag('BEFORE',8,'left');
+    if(dispW-x>70)drawTag('AFTER',dispW-8,'right');
+  }
+  // a small caption in the photo's top corner
+  function drawTag(t,tx,align){
+    ctx.save();
     ctx.font='600 10px '+(getComputedStyle(document.body).getPropertyValue('--fb')||'sans-serif');
-    ctx.textBaseline='top';
-    const tag=(t,tx,align)=>{
-      ctx.textAlign=align;
-      const w=ctx.measureText(t).width+12, bx=align==='left'?tx:tx-w;
-      ctx.fillStyle='rgba(20,20,20,.62)'; ctx.fillRect(bx,8,w,18);
-      ctx.fillStyle='#f4f1ea'; ctx.fillText(t,align==='left'?bx+6:tx-6,12);
-    };
-    if(x>70)tag('BEFORE',8,'left');
-    if(dispW-x>70)tag('AFTER',dispW-8,'right');
+    ctx.textBaseline='top'; ctx.textAlign=align;
+    const w=ctx.measureText(t).width+12, bx=align==='left'?tx:tx-w;
+    ctx.fillStyle='rgba(20,20,20,.62)'; ctx.fillRect(bx,8,w,18);
+    ctx.fillStyle='#f4f1ea'; ctx.fillText(t,align==='left'?bx+6:tx-6,12);
     ctx.restore();
   }
   function splitHit(f,isTouch){return splitView&&!peeking&&Math.abs(f.x-splitX*dispW)<=(isTouch?26:10);}
@@ -7846,7 +8597,7 @@ document.getElementById('photo-file-input').addEventListener('change',function()
     samDec:{url:AI_HF+'Xenova/slimsam-77-uniform/resolve/main/onnx/prompt_encoder_mask_decoder_quantized.onnx',mb:4.7},
   };
   const AI_CACHE='ttl-ai-models-v1';
-  const ai={ort:null,local:{},sess:{},loadP:{},engineP:null,worker:null,wait:new Map(),seq:0,pq:null,stage:'',tries:0};
+  const ai={ort:null,local:{},sess:{},loadP:{},subs:new Set(),engineP:null,worker:null,wait:new Map(),seq:0,pq:null,stage:'',tries:0};
 
   async function aiFetch(url,onBytes){
     let cache=null;
@@ -7974,10 +8725,13 @@ self.onmessage=e=>{chain=chain.then(()=>handle(e.data));};`;
   // downloaded unless this device has it already. Errors carry the stage
   // they happened in: engine, download or prepare.
   function aiLoad(onProgress,keys,what){
-    const prog=onProgress||(()=>{}), label=what||'AI models';
+    const own=onProgress||(()=>{}), label=what||'AI models';
     keys=keys||['subject','depth'];
+    // a download two things wait for reports to both
+    const prog=p=>ai.subs.forEach(f=>f(p));
+    ai.subs.add(own);
     return (async()=>{
-      prog({text:'Loading the AI engine\u2026',frac:0.02});
+      own({text:'Loading the AI engine\u2026',frac:0.02});
       ai.stage='engine';
       try{await aiEngine();}catch(e){e.stage='engine';throw e;}
       const need=keys.filter(k=>!ai.sess[k]);
@@ -8009,7 +8763,15 @@ self.onmessage=e=>{chain=chain.then(()=>handle(e.data));};`;
       }
       ai.stage='analyse';
       return ai;
-    })();
+    })().finally(()=>{ai.subs.delete(own);});
+  }
+  // What to tell someone when it didn't work
+  function aiErrText(err){
+    const stage=(err&&err.stage)||ai.stage;
+    return stage==='engine'?'Couldn\u2019t load the AI engine. Check your connection and try again.'
+      :stage==='download'?'Couldn\u2019t download the AI models. Check your connection and try again.'
+      :stage==='prepare'?'This browser couldn\u2019t run the AI. An up-to-date Chrome, Edge, Firefox or Safari can.'
+      :'Couldn\u2019t analyse this photo. Try again.';
   }
 
   function aiDims(W,H,target,mult,byShort,maxLong){
@@ -8245,6 +9007,10 @@ self.onmessage=e=>{chain=chain.then(()=>handle(e.data));};`;
     const [mw,mh]=aiDims(W,H,768,1,false);
     const D=mapToBytes(dep.data,dep.w,dep.h,mw,mh,v=>Math.max(0,Math.min(255,(v-lo)/span*255)));
     const M=mapToBytes(mat.data,mat.w,mat.h,mw,mh,v=>Math.max(0,Math.min(255,v*255)));
+    // Open sky is the one thing the depth model puts at exactly nothing; the
+    // rest, however far, comes out a little above it (see selSky)
+    const N=mapToBytes(dep.data,dep.w,dep.h,mw,mh,v=>Math.max(0,255*(1-v/(0.03*Math.max(1e-6,hi))))), noneF=new Uint8Array(mw*mh);
+    for(let p=0;p<mw*mh;p++)noneF[p]=N[p*4];
     const base=new Uint8ClampedArray(mw*mh*4), depthF=new Float32Array(mw*mh), matteF=new Float32Array(mw*mh);
     let subj=0; const sd=[];
     for(let p=0;p<mw*mh;p++){
@@ -8343,7 +9109,7 @@ self.onmessage=e=>{chain=chain.then(()=>handle(e.data));};`;
       }
       if(bp>=0)autoPt=at(bp);
     }
-    item._lens={ready:true,ver:'L'+(++devSeq),base,mw,mh,W,H,depthF,matteF,
+    item._lens={ready:true,ver:'L'+(++devSeq),base,mw,mh,W,H,depthF,matteF,noneF,
       subjectFound:found,subjectDepth:sDepth,subjectSpread:sSpread,autoDepth,autoSpread,auto,autoSharp:!!foc,autoPt};
     item._lensMaps=null;
     return item._lens;
@@ -8353,10 +9119,12 @@ self.onmessage=e=>{chain=chain.then(()=>handle(e.data));};`;
   function lensEnsure(item,onProgress){
     if(!item)return Promise.resolve(null);
     if(item._lens&&item._lens.ready)return Promise.resolve(item._lens);
+    const subs=item._lensSubs||(item._lensSubs=new Set());
+    if(onProgress)subs.add(onProgress);
     if(item._lensPromise)return item._lensPromise;
-    const prog=onProgress||(()=>{});
+    const prog=p=>subs.forEach(f=>f(p));
     item._lensPromise=aiLoad(prog).then(()=>aiAnalyse(item,prog))
-      .finally(()=>{item._lensPromise=null;});
+      .finally(()=>{item._lensPromise=null;subs.clear();});
     return item._lensPromise;
   }
 
@@ -8381,7 +9149,9 @@ self.onmessage=e=>{chain=chain.then(()=>handle(e.data));};`;
         t[q]=(d[i]/255-0.485)/0.229; t[N+q]=(d[i+1]/255-0.456)/0.224; t[2*N+q]=(d[i+2]/255-0.406)/0.225;
       }
       const r=await aiRun('samEnc',{pixel_values:{type:'float32',data:t,dims:[1,3,1024,1024]}},[t.buffer]);
-      return item._sam={emb:r.image_embeddings,pos:r.image_positional_embeddings,s,W,H};
+      // the positions are the same for every photo: one copy does for a batch
+      ai.samPos=ai.samPos||r.image_positional_embeddings;
+      return item._sam={emb:r.image_embeddings,pos:ai.samPos,s,W,H};
     })();
     item._samP=job;
     job.then(()=>{item._samP=null;},()=>{item._samP=null;});
@@ -8644,6 +9414,562 @@ self.onmessage=e=>{chain=chain.then(()=>handle(e.data));};`;
     return {fd,protect:keep&&inFocus,kind:inFocus?'person':null,hs};
   }
 
+  // ══ AI SELECTIONS ════════════════════════════
+  // What the Subject, Background, Sky, Object and Depth parts of a mask find,
+  // and what a tap in Heal's Object tool removes. Each is worked out once per
+  // photo and kept on its queue item, by what was asked for; an edit holds only
+  // the question, so an undo, another photo of the batch or Apply to all simply
+  // asks it again. Maps are on the lens maps' grid, about 768px, in the
+  // original photo's own coordinates; masks snap them to the photo's edges
+  // when they are drawn (see snapMask).
+  let selSeq=0;
+  const SEL_TEXT={
+    subject:{busy:'Finding the subject\u2026',none:'Nothing stands out clearly in this photo. Add an Object part and tap what you want.'},
+    sky:{busy:'Finding the sky\u2026',none:'No sky found in this photo. If there is some, pick it yourself with Object.'},
+    object:{busy:'Outlining it\u2026',none:'Couldn\u2019t outline anything there. Try tapping nearer its middle.'},
+    depth:{busy:'Measuring distances\u2026',none:''},
+  };
+  // the question a mask part asks (Background is the same as Subject)
+  function selKind(m){return m.type==='background'?'subject':m.type;}
+  function selKey(m){const k=selKind(m);return k!=='object'?k:m.u==null?null:objKey(m.u,m.v);}
+  function objKey(u,v){return 'o'+u.toFixed(4)+','+v.toFixed(4);}
+  // Its answer, {state: busy, ready, none or failed, ...}; asked now if it
+  // hasn't been
+  function selFor(item,m){
+    const key=item&&selKey(m);
+    if(!key)return null;
+    return (item._sel&&item._sel.get(key))||selAsk(item,key,selKind(m),m.u,m.v);
+  }
+  function selAsk(item,key,kind,u,v){
+    const map=item._sel||(item._sel=new Map());
+    const e={id:++selSeq,key,kind,state:'busy',text:SEL_TEXT[kind].busy,frac:0,err:'',p:null};
+    map.set(key,e);
+    // taps add up: the oldest outlines go, and are made again if an undo needs them
+    const ed=queue[queueIdx]===item?edits:item.edits, used=new Set();
+    ((ed&&ed.masks)||[]).forEach(m=>(m.components||[]).forEach(c=>{if(c.type==='object')used.add(selKey(c));}));
+    const taps=[...map.values()].filter(o=>o.kind==='object'&&o.state!=='busy'&&!used.has(o.key));
+    while(taps.length>7)map.delete(taps.shift().key);
+    const say=(text,frac)=>{e.text=text;e.frac=frac;if(queue[queueIdx]===item)selSay(e);};
+    const job={subject:selSubject,sky:selSky,depth:selDepth,object:selObject}[kind];
+    e.p=Promise.resolve().then(()=>job(item,say,u,v))
+      .then(r=>{if(r)Object.assign(e,r);e.state=r?'ready':'none';},
+            err=>{e.state='failed';e.err=aiErrText(err);console.warn('AI selection:',err);})
+      .then(()=>{e.p=null;if(queue[queueIdx]===item)selDone(e);return e;});
+    return e;
+  }
+  // part of a mask that has nothing to show yet: still being worked out, or it
+  // couldn't be, or nothing has been tapped
+  function selWaiting(m){
+    if(!isAiPart(m.type))return false;
+    const e=selFor(queue[queueIdx],m);
+    return !e||e.state==='busy'||e.state==='failed';
+  }
+  // Every selection this photo's masks depend on, made before an export. One
+  // that failed is given another go; gives the kind that still failed, or null
+  function selSettled(item,masks){
+    const need=[];
+    let busy=false;
+    (masks||[]).forEach(m=>{
+      if(m.hidden||m.opacity===0||!maskIsEdited(m))return;
+      normaliseMask(m).components.forEach(c=>{
+        if(!isAiPart(c.type)||!selKey(c))return;
+        let e=selFor(item,c);
+        if(e.state==='failed'){item._sel.delete(e.key);e=selFor(item,c);}
+        if(e.p)busy=true;
+        need.push(Promise.resolve(e.p).then(()=>e));
+      });
+    });
+    return {busy,done:Promise.all(need).then(a=>{const bad=a.find(e=>e.state==='failed');return bad?bad.kind:null;})};
+  }
+
+  // ── Getting ready ──
+  // the grid the maps are on: the lens maps', whether or not those are made yet
+  function selGrid(item){
+    if(item._lens)return item._lens;
+    const img=item.img, [mw,mh]=aiDims(img.naturalWidth||img.width,img.naturalHeight||img.height,768,1,false);
+    return {mw,mh,depthF:null};
+  }
+  // from, to: the stretch of the progress bar this takes
+  function selLens(item,say,from,to){
+    if(item._lens&&item._lens.ready)return Promise.resolve(item._lens);
+    return lensEnsure(item,p=>say(p.text,from+(to-from)*(p.frac||0)));
+  }
+  async function selSam(item,say,from,to){
+    if(!item._sam){
+      await aiLoad(p=>say(p.text,from+(to-from)*0.6*(p.frac||0)),['samEnc','samDec'],'the outlining model');
+      say('Studying the photo\u2026',from+(to-from)*0.65);
+      await samEncode(item);
+    }else if(!ai.sess.samDec)await aiLoad(null,['samEnc','samDec'],'the outlining model');
+  }
+  // the photo on the maps' grid, as RGBA
+  function selPhoto(item,mw,mh){
+    const g=newCanvas(mw,mh).getContext('2d',RF);
+    g.imageSmoothingQuality='high'; g.drawImage(item.img,0,0,mw,mh);
+    return g.getImageData(0,0,mw,mh).data;
+  }
+  function selBytes(m,n){const o=new Uint8Array(n);for(let p=0;p<n;p++)o[p]=Math.max(0,Math.min(255,m[p]*255+0.5));return o;}
+  // the separate pieces of a 0/1 map, each as a list of its pixels
+  function selPieces(m,w,h){
+    const n=w*h, seen=new Uint8Array(n), q=new Int32Array(n), out=[];
+    for(let s=0;s<n;s++){
+      if(!m[s]||seen[s])continue;
+      let qh=0, qt=0; q[qt++]=s; seen[s]=1;
+      while(qh<qt){
+        const p=q[qh++], x=p%w;
+        if(x>0&&m[p-1]&&!seen[p-1]){seen[p-1]=1;q[qt++]=p-1;}
+        if(x<w-1&&m[p+1]&&!seen[p+1]){seen[p+1]=1;q[qt++]=p+1;}
+        if(p>=w&&m[p-w]&&!seen[p-w]){seen[p-w]=1;q[qt++]=p-w;}
+        if(p<n-w&&m[p+w]&&!seen[p+w]){seen[p+w]=1;q[qt++]=p+w;}
+      }
+      out.push(q.slice(0,qt));
+    }
+    return out;
+  }
+  // how far inside a 0/1 map each pixel is (the photo's edge counts as outside)
+  function selInside(m,w,h){
+    const d=new Float32Array(w*h), D=1.414;
+    for(let y=0,p=0;y<h;y++)for(let x=0;x<w;x++,p++){
+      if(!m[p])continue;
+      const up=y>0, l=x>0, r=x<w-1;
+      d[p]=Math.min((l?d[p-1]:0)+1,(up?d[p-w]:0)+1,(up&&l?d[p-w-1]:0)+D,(up&&r?d[p-w+1]:0)+D);
+    }
+    for(let y=h-1,p=w*h-1;y>=0;y--)for(let x=w-1;x>=0;x--,p--){
+      if(!m[p])continue;
+      const dn=y<h-1, l=x>0, r=x<w-1;
+      d[p]=Math.min(d[p],(r?d[p+1]:0)+1,(dn?d[p+w]:0)+1,(dn&&r?d[p+w+1]:0)+D,(dn&&l?d[p+w-1]:0)+D);
+    }
+    return d;
+  }
+  // up to max points well inside a 0/1 map and apart from each other, [u,v]:
+  // where a point says most clearly which thing is meant
+  function selPoints(m,w,h,max){
+    const d=selInside(m,w,h), L=Math.max(w,h), out=[];
+    while(out.length<max){
+      let b=0, bp=-1;
+      for(let p=0;p<w*h;p++)if(d[p]>b){b=d[p];bp=p;}
+      if(bp<0||b<Math.max(2,L*0.004))break;
+      const x0=bp%w, y0=(bp/w)|0, R=Math.max(b*1.5,L*0.14);
+      out.push([(x0+0.5)/w,(y0+0.5)/h]);
+      for(let y=Math.max(0,Math.floor(y0-R));y<=Math.min(h-1,y0+R);y++)for(let x=Math.max(0,Math.floor(x0-R));x<=Math.min(w-1,x0+R);x++)
+        if((x-x0)*(x-x0)+(y-y0)*(y-y0)<R*R)d[y*w+x]=0;
+    }
+    return out;
+  }
+  // Where the outline model wavers over a stretch of the photo, rather than
+  // along an edge, its map comes out as a faint checkerboard. Such a stretch
+  // is settled one way or the other, by which way it leans on the whole
+  function selSettle(m,w,h){
+    const n=w*h, L=Math.max(w,h), r=Math.max(3,Math.round(L*0.01));
+    const u=new Float32Array(n), t=new Float32Array(n), U=new Float32Array(n), B=new Float32Array(n);
+    for(let p=0;p<n;p++)u[p]=m[p]>0.06&&m[p]<0.94?1:0;
+    boxBlurLuma(u,t,U,w,h,r);
+    boxBlurLuma(m,t,u,w,h,r); boxBlurLuma(u,t,B,w,h,r);
+    for(let p=0;p<n;p++){
+      const k=smooth((U[p]-0.3)/0.3);
+      if(k>0)m[p]+=(smooth((B[p]-0.38)/0.24)-m[p])*k;
+    }
+    return m;
+  }
+  function selOverlap(a,b,n){
+    let i=0, u=0;
+    for(let p=0;p<n;p++){const x=a[p]>0.5, y=b[p]>0.5;if(x&&y)i++;if(x||y)u++;}
+    return u?i/u:0;
+  }
+
+  // ── Object: the thing at a point ──
+  // The outline model offers three readings of a point (a part, the thing, the
+  // thing and what it touches) with a score for each. To that is added how
+  // steady an outline is (the share of it that stays whichever way the model's
+  // doubts fall) and, where depth is known, how much of it stands in front of
+  // what is outside it, as a whole thing does and a part of one doesn't.
+  function selFacts(c,G){
+    const {mw:w,mh:h,depthF:D}=G, m=c.m, r=Math.max(2,Math.round(Math.max(w,h)*0.012));
+    let hi=0, lo=0, edge=0, front=0, behind=0;
+    for(let y=0,p=0;y<h;y++)for(let x=0;x<w;x++,p++){
+      const v=m[p];
+      if(v>0.05)lo++; if(v>0.95)hi++;
+      if(v<=0.5||x===0||y===0||x===w-1||y===h-1)continue;
+      const dx=(m[p+1]<=0.5?1:0)-(m[p-1]<=0.5?1:0), dy=(m[p+w]<=0.5?1:0)-(m[p-w]<=0.5?1:0);
+      if(!D||(!dx&&!dy))continue;
+      const at=s=>D[Math.max(0,Math.min(h-1,y+dy*r*s))*w+Math.max(0,Math.min(w-1,x+dx*r*s))], df=at(-1)-at(1);
+      edge++; if(df>0.03)front++; else if(df<-0.05)behind++;
+    }
+    c.steady=lo?hi/lo:0; c.sides=selSides(m,w,h);
+    c.rim=((c.sides[0]+c.sides[2])*w+(c.sides[1]+c.sides[3])*h)/(2*(w+h));
+    c.front=edge?front/edge:0.6; c.behind=edge?behind/edge:0;
+    c.q=Math.min(1,c.score)*c.steady;
+    c.rank=c.q*(0.55+0.45*Math.min(1,c.front+c.behind*0.6))+0.025*Math.log10(1+c.area*1000);
+    return c;
+  }
+  // everything a point could mean, the likeliest first
+  async function selThings(item,G,u,v){
+    const S=item._sam, {mw,mh}=G, n=mw*mh;
+    const all=(await samDecode(G,S,[u,v],[1])).map(c=>selFacts(c,G));
+    // The largest is often the whole of it with a piece the model wavers on (a
+    // girl whose hair it can't decide about): a second point there settles it
+    const big=all.filter(c=>c.score>0.55&&c.area<0.75&&c.area>0.001).sort((a,b)=>b.area-a.area)[0];
+    if(big&&big.steady<0.88&&big.steady>=0.2){
+      const un=new Uint8Array(n);
+      let sure=0;
+      for(let p=0;p<n;p++){if(big.m[p]>0.08&&big.m[p]<0.92)un[p]=1;if(big.m[p]>0.9)sure++;}
+      const q=selPoints(un,mw,mh,1)[0];
+      if(q)for(const c of await samDecode(G,S,[u,v,q[0],q[1]],[1,1])){
+        let kept=0;
+        for(let p=0;p<n;p++)if(big.m[p]>0.9&&c.m[p]>0.5)kept++;
+        if(kept<sure*0.8)continue;
+        selFacts(c,G); c.rank*=0.95; all.push(c);
+      }
+    }
+    const list=[];
+    all.filter(c=>c.q>=0.5&&c.area>=0.0003&&c.area<=0.92).sort((a,b)=>b.q-a.q)
+      .forEach(c=>{if(!list.some(o=>selOverlap(o.m,c.m,n)>0.85))list.push(c);});
+    list.sort((a,b)=>b.rank-a.rank);
+    // as good as the best, and more of it: the whole rather than a part
+    const near=list.filter(c=>c.rank>=list[0].rank*0.96).sort((a,b)=>b.area-a.area)[0];
+    return near?[near].concat(list.filter(c=>c!==near)):list;
+  }
+  async function selObject(item,say,u,v){
+    await selSam(item,say,0,0.9);
+    say(SEL_TEXT.object.busy,0.95);
+    const G=selGrid(item), {mw,mh}=G, n=mw*mh, list=await selThings(item,G,u,v);
+    if(!list.length)return null;
+    list.slice(0,4).forEach(c=>{selSettle(c.m,mw,mh);if(G.depthF){const z=maskMedianDepth(c.m,G.depthF,n);if(z!=null)maskFillHoles(c.m,mw,mh,G.depthF,z);}});
+    // tapping it again goes round its other sizes, in order
+    const sizes=list.slice(0,4).sort((a,b)=>a.area-b.area);
+    return {mw,mh,maps:sizes.map(c=>({m:selBytes(c.m,n),area:c.area})),first:sizes.indexOf(list[0])};
+  }
+
+  // ── Subject ──
+  // People first: MODNet's matte, which follows hair. It is trained on people
+  // and sometimes marks scraps of a photo without any, so it must be made of
+  // a few solid pieces, or the outline model must agree with it. Otherwise
+  // the outline model is asked about the places that stand out: nearer than
+  // the rest of their own row (the ground is as near all along one; a thing
+  // standing on it isn't), a different colour from what is around them,
+  // crisper, nearer the middle. The best of its answers is the subject, if it
+  // is good enough.
+  async function selSubject(item,say){
+    const A=await selLens(item,say,0,0.55);
+    await selSam(item,say,0.55,0.9);
+    say(SEL_TEXT.subject.busy,0.92);
+    const {mw:w,mh:h}=A, n=w*h;
+    if(A.subjectFound){
+      const b=new Uint8Array(n);
+      let all=0, solid=0;
+      for(let p=0;p<n;p++)if(A.matteF[p]>0.5){b[p]=1;all++;}
+      selPieces(b,w,h).forEach(px=>{if(px.length>n*0.012)solid+=px.length;});
+      let ok=all>n*0.02&&solid>all*0.85;
+      if(!ok){
+        const pts=selPoints(b,w,h,3);
+        ok=pts.length>0&&(await samDecode(A,item._sam,pts.flat(),pts.map(()=>1))).some(c=>selOverlap(c.m,A.matteF,n)>0.55);
+      }
+      if(ok)return {mw:w,mh:h,maps:[{m:selBytes(A.matteF,n)}],first:0,inn:0.006,out:0.006};
+    }
+    const S=selStandsOut(item,A), got=[];
+    for(const q of S.pts)for(const c of await selThings(item,A,q[0],q[1])){
+      // not the ground (or a floor, or water): all along the bottom and up both sides
+      const [,rs,bs,ls]=c.sides;
+      if(c.area>0.8||c.area<0.002||(bs>0.85&&rs>0.15&&ls>0.15)||got.some(o=>selOverlap(o.m,c.m,n)>0.8))continue;
+      // how much of what stands out is in it, and how little outside
+      let inn=0, ic=0, out=0, oc=0;
+      for(let y=0,i=0;y<S.h;y++)for(let x=0;x<S.w;x++,i++){
+        const p=Math.min(h-1,y*S.f+(S.f>>1))*w+Math.min(w-1,x*S.f+(S.f>>1));
+        if(c.m[p]>0.5){inn+=S.map[i];ic++;}else{out+=S.map[i];oc++;}
+      }
+      const mi=ic?inn/ic:0, mo=oc?out/oc:0;
+      c.worth=c.q*(0.15+0.85*c.front)*Math.pow(mi,0.8)*(0.4+0.6*inn/(inn+out||1))*Math.min(1,Math.pow(c.area/0.05,0.3))*
+        (1-Math.min(0.7,Math.max(0,c.rim-0.25)*1.2))*(mi>mo*1.25?1:0.5);
+      got.push(c);
+    }
+    got.sort((a,b)=>b.worth-a.worth);
+    let best=got[0];
+    if(!best||best.worth<(best.rim<0.2?0.085:0.1))return null;
+    // the whole of it, when something nearly as good holds all of this: the
+    // girl rather than her sleeve, the flower rather than a few petals
+    for(const c of got){
+      if(c.worth<got[0].worth*(c.area>best.area*5?0.6:0.78)||c.area<best.area*1.3)continue;
+      let inn=0, all=0;
+      for(let p=0;p<n;p++)if(best.m[p]>0.5){all++;if(c.m[p]>0.5)inn++;}
+      if(inn>all*0.85)best=c;
+    }
+    const z=maskMedianDepth(selSettle(best.m,w,h),A.depthF,n);
+    if(z!=null)maskFillHoles(best.m,w,h,A.depthF,z);
+    return {mw:w,mh:h,maps:[{m:selBytes(best.m,n)}],first:0};
+  }
+  // How much of each side of the photo a mask runs along: top, right, bottom,
+  // left (a little way in: the outline model often stops short of the edge)
+  function selSides(m,w,h){
+    const i=Math.max(2,Math.round(Math.max(w,h)*0.015)), s=[0,0,0,0];
+    for(let x=0;x<w;x++){if(m[i*w+x]>0.5)s[0]+=1/w;if(m[(h-1-i)*w+x]>0.5)s[2]+=1/w;}
+    for(let y=0;y<h;y++){if(m[y*w+w-1-i]>0.5)s[1]+=1/h;if(m[y*w+i]>0.5)s[3]+=1/h;}
+    return s;
+  }
+  // the map of what stands out, at a sixth of the maps' size, and its peaks
+  function selStandsOut(item,A){
+    const {mw,mh,depthF:D}=A, f=6, w=Math.ceil(mw/f), h=Math.ceil(mh/f), n=w*h, d=selPhoto(item,mw,mh), LN=Math.max(w,h);
+    const mk=()=>new Float32Array(n), t=mk(), cnt=mk(), z=mk(), r=mk(), g=mk(), b=mk(), e=mk();
+    const Y=new Float32Array(mw*mh);
+    for(let p=0,i=0;p<mw*mh;p++,i+=4)Y[p]=0.2126*d[i]+0.7152*d[i+1]+0.0722*d[i+2];
+    for(let y=0,p=0;y<mh;y++)for(let x=0;x<mw;x++,p++){
+      const q=((y/f)|0)*w+((x/f)|0), i=p*4;
+      cnt[q]++; z[q]+=D[p]; r[q]+=d[i]; g[q]+=d[i+1]; b[q]+=d[i+2];
+      if(x<mw-1&&y<mh-1)e[q]+=Math.abs(Y[p+1]-Y[p])+Math.abs(Y[p+mw]-Y[p]);
+    }
+    for(let q=0;q<n;q++){const k=1/cnt[q];z[q]*=k;r[q]*=k;g[q]*=k;b[q]*=k;e[q]*=k;}
+    const blur=(a,R)=>{const o=mk(), o2=mk();boxBlurLuma(a,t,o,w,h,R);boxBlurLuma(o,t,o2,w,h,R);return o2;};
+    const r1=Math.max(1,Math.round(w*0.015)), r2=Math.max(3,Math.round(LN*0.12));
+    const near=[r,g,b].map(a=>blur(a,r1)), wide=[r,g,b].map(a=>blur(a,r2)), crisp=blur(e,r1+1), odd=mk();
+    for(let q=0;q<n;q++)odd[q]=Math.hypot(near[0][q]-wide[0][q],near[1][q]-wide[1][q],near[2][q]-wide[2][q]);
+    const top=a=>{const s=Array.from(a).sort((x,y)=>x-y);return Math.max(1e-6,s[Math.floor(n*0.98)]);}, co=top(odd), cc=top(crisp);
+    let map=mk();
+    for(let y=0;y<h;y++){
+      const row=Array.from(z.subarray(y*w,(y+1)*w)).sort((a,b)=>a-b)[Math.floor(w*0.35)];
+      for(let x=0;x<w;x++){
+        const q=y*w+x, u=(x+0.5)/w-0.5, v=(y+0.5)/h-0.5;
+        map[q]=(0.5*Math.min(1,Math.max(0,z[q]-row)/0.45)+0.3*Math.min(1,odd[q]/co)+0.2*Math.min(1,crisp[q]/cc))*(1-1.1*(u*u+v*v));
+      }
+    }
+    map=blur(map,r1);
+    const a=Float32Array.from(map), pts=[], R=LN*0.12;
+    let best=0;
+    while(pts.length<5){
+      let m=0, mp=-1;
+      for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++)if(a[y*w+x]>m){m=a[y*w+x];mp=y*w+x;}
+      if(mp<0||m<best*0.4)break;
+      best=best||m;
+      const x0=mp%w, y0=(mp/w)|0;
+      pts.push([(x0+0.5)/w,(y0+0.5)/h]);
+      for(let y=0,q=0;y<h;y++)for(let x=0;x<w;x++,q++)if((x-x0)*(x-x0)+(y-y0)*(y-y0)<R*R)a[q]=0;
+    }
+    return {map,w,h,f,pts};
+  }
+
+  // ── Sky ──
+  // The depth model puts open sky, and hardly anything else, at exactly no
+  // depth. Of the places it does, those the wrong colour (leaves and earth far
+  // out of focus) are dropped, and small dark ones that don't reach the top.
+  // From points inside what is left the outline model draws the sky's edge; it
+  // is trusted where it agrees with depth and colour, and can carry on into
+  // cloud or haze the depth model took for land. Last come the bits of sky
+  // that show through leaves. If all that is too little, there is no sky.
+  async function selSky(item,say){
+    const A=await selLens(item,say,0,0.55);
+    const {mw:w,mh:h,depthF:D,noneF:Z}=A, n=w*h, L=Math.max(w,h), d=selPhoto(item,w,h);
+    const open=new Uint8Array(n), seed=new Uint8Array(n);
+    for(let p=0,i=0;p<n;p++,i+=4)if(Z[p]>178&&!(d[i+1]>d[i+2]*1.06+3&&d[i+1]>d[i]*1.04+2))open[p]=1;
+    let any=0;
+    selPieces(open,w,h).forEach(px=>{
+      if(px.length<12)return;
+      let r=0, g=0, b=0, top=0;
+      for(const p of px){r+=d[p*4];g+=d[p*4+1];b+=d[p*4+2];if(p<w*3)top++;}
+      r/=px.length; g/=px.length; b/=px.length;
+      const Y=0.2126*r+0.7152*g+0.0722*b, cool=b>=g-3;
+      if((Y>=(cool?110:150)&&b>=g*0.6)||(top&&px.length>=n*0.04&&(cool||r>g*1.45))){any+=px.length;for(const p of px)seed[p]=1;}
+    });
+    if(any<n*0.002)return null;
+    // how far each pixel is from the sky's own colour thereabouts
+    let far=selSkyField(seed,d,w,h);
+    const sky=new Uint8Array(n);
+    for(let p=0;p<n;p++)if(seed[p]&&far[p]<60)sky[p]=1;
+    await selSam(item,say,0.55,0.9);
+    say(SEL_TEXT.sky.busy,0.92);
+    const pts=selPoints(sky,w,h,4);
+    let best=null, known=0;
+    for(let p=0;p<n;p++)known+=sky[p];
+    for(const set of pts.length>1?[[pts[0]],pts]:pts.length?[pts]:[])
+      for(const c of await samDecode(A,item._sam,set.flat(),set.map(()=>1))){
+        let inn=0, agree=0, away=0, hit=0;
+        for(let p=0;p<n;p++){if(c.m[p]<=0.5)continue;inn++;if(sky[p])hit++;if(far[p]<45)agree++;if(D[p]<0.35)away++;}
+        if(c.score<0.85||hit<known*0.3||agree<inn*0.9||away<inn*0.85)continue;
+        // one that depth agrees with nearly to the pixel beats a larger one
+        const v=(hit/(known+inn-hit)>0.85?n:0)+agree-4*(inn-agree);
+        if(!best||v>best.v)best={v,m:c.m};
+      }
+    if(best){selSettle(best.m,w,h);for(let p=0;p<n;p++)if(best.m[p]>0.5&&far[p]<60)sky[p]=1;}
+    // both models tend to miss the last rows at the photo's edge
+    {
+      const R=Math.max(2,Math.round(L*0.02));
+      const run=(p0,step)=>{
+        let k=0; while(k<=R&&!sky[p0+k*step])k++;
+        if(!k||k>R)return;
+        for(let j=0;j<k;j++)if(far[p0+j*step]>45)return;
+        for(let j=0;j<k;j++)sky[p0+j*step]=1;
+      };
+      for(let x=0;x<w;x++){run(x,w);run((h-1)*w+x,-w);}
+      for(let y=0;y<h;y++){run(y*w,1);run(y*w+w-1,-1);}
+    }
+    // Sky through leaves: small, its colour, inside something nearer, and with
+    // things quite unlike it all round (so not a pale salt flat below it)
+    const zone=new Float32Array(n);
+    {
+      far=selSkyField(sky,d,w,h);
+      const s=Float32Array.from(sky), near=new Float32Array(n), t=new Float32Array(n), gap=new Uint8Array(n);
+      morph(s,near,w,h,Math.round(L*0.12),true);
+      const un=new Float32Array(n), cn=new Float32Array(n), us=new Float32Array(n), cs=new Float32Array(n);
+      for(let p=0;p<n;p++){
+        if(sky[p])continue;
+        if(far[p]<32){if(near[p]&&D[p]>0.1)gap[p]=1;}
+        else{un[p]=Math.min(160,far[p]);cn[p]=1;}
+      }
+      const r=Math.max(3,Math.round(L*0.016));
+      boxBlurLuma(un,t,us,w,h,r); boxBlurLuma(cn,t,cs,w,h,r);
+      const z=new Float32Array(n);
+      selPieces(gap,w,h).forEach(px=>{
+        if(px.length>n*0.004)return;
+        let q=0; for(const p of px)if(cs[p]>0.12&&us[p]>65*cs[p])q++;
+        if(q>=px.length*0.6)for(const p of px){sky[p]=1;z[p]=1;}
+      });
+      morph(z,zone,w,h,Math.round(L*0.015),true);
+    }
+    // enough of it to be worth selecting: a fair share, or a clear piece at the top
+    let all=0, piece=0;
+    for(let p=0;p<n;p++)all+=sky[p];
+    selPieces(sky,w,h).forEach(px=>{let top=0;for(const p of px)if(p<w*3)top++;if(top>w*0.06)piece=Math.max(piece,px.length);});
+    if(all<n*0.03&&piece<n*0.01)return null;
+    const m=new Uint8Array(n), zn=new Uint8Array(n);
+    let leafy=false;
+    for(let p=0;p<n;p++){m[p]=sky[p]?255:0;if(zone[p]){zn[p]=255;leafy=true;}}
+    return {mw:w,mh:h,maps:[{m}],first:0,zone:leafy?zn:null,inn:0.008,out:0.015};
+  }
+  // The known sky's colour spread smoothly over the whole photo, and how far
+  // each pixel is from it (see skyFar)
+  function selSkyField(sky,d,w,h){
+    const f=4, w2=Math.ceil(w/f), h2=Math.ceil(h/f), n2=w2*h2, cnt=new Float32Array(n2), v=new Float32Array(n2*3);
+    for(let y=0,p=0;y<h;y++)for(let x=0;x<w;x++,p++){
+      if(!sky[p])continue;
+      const q=(y>>2)*w2+(x>>2);
+      cnt[q]++; v[q*3]+=d[p*4]; v[q*3+1]+=d[p*4+1]; v[q*3+2]+=d[p*4+2];
+    }
+    const known=new Float32Array(n2);
+    for(let q=0;q<n2;q++){
+      const ok=cnt[q]>f*f*0.3, k=ok?1/cnt[q]:0;
+      known[q]=ok?1:0; v[q*3]*=k; v[q*3+1]*=k; v[q*3+2]*=k;
+    }
+    const F=membraneFill(w2,h2,known,v,new Uint8Array(n2).fill(1));
+    // clouds are detail; the sky's own colour changes slowly
+    const a=new Float32Array(n2), t=new Float32Array(n2), o=new Float32Array(n2), r=Math.max(2,Math.round(Math.max(w2,h2)*0.05)), c=[];
+    for(let k=0;k<3;k++){
+      for(let q=0;q<n2;q++)a[q]=F[q*3+k];
+      boxBlurLuma(a,t,o,w2,h2,r); boxBlurLuma(o,t,a,w2,h2,r);
+      c.push(Float32Array.from(a));
+    }
+    const far=new Float32Array(w*h);
+    for(let y=0,p=0;y<h;y++)for(let x=0;x<w;x++,p++){const q=(y>>2)*w2+(x>>2), i=p*4;far[p]=skyFar(d[i],d[i+1],d[i+2],c[0][q],c[1][q],c[2][q]);}
+    return far;
+  }
+
+  // ── Depth ──
+  // Where something near stands against something far the depth map slides
+  // from one to the other over a few pixels, through every distance between,
+  // and a range in the middle would draw a thin line round it. Each of those
+  // pixels takes the side it is closer to.
+  async function selDepth(item,say){
+    const A=await selLens(item,say,0,1), {mw:w,mh:h,depthF:D}=A, n=w*h;
+    const lo=new Float32Array(n), hi=new Float32Array(n), m=new Uint8Array(n), r=Math.max(1,Math.round(w*0.006));
+    morph(D,lo,w,h,r,false); morph(D,hi,w,h,r,true);
+    for(let p=0;p<n;p++){const z=hi[p]-lo[p]>0.1?(D[p]-lo[p]<hi[p]-D[p]?lo[p]:hi[p]):D[p];m[p]=z*255+0.5;}
+    return {mw:w,mh:h,maps:[{m}],first:0,inn:0.008,out:0.008};
+  }
+
+  // ── A part's map, ready to place ──
+  // Two small canvases in the developed photo's coordinates (through the
+  // perspective warp when it is on). rgb: the mask in red; in green what it is
+  // sure of, 255 in and 0 out, for snapMask to learn from; in blue where
+  // leaves break the sky up. a: the mask as plain alpha, for quick drawing.
+  function selMap(item,m,e){
+    const o=orientNow(), depth=m.type==='depth', inv=m.type==='background', size=e.maps.length;
+    const at=(((e.first+(m.lv||0))%size)+size)%size;
+    const near=Math.min(m.near,m.far), far=Math.max(m.near,m.far), soft=Math.max(1,m.soft);
+    const key=[e.id,at,inv?1:0,depth?[near,far,soft]:'',geoSig(edits,o)].join('|');
+    const keep=e.drawn||(e.drawn=new Map()), hit=keep.get(key);
+    if(hit)return hit;
+    const {mw:w,mh:h}=e, n=w*h, src=e.maps[at].m, v=new Float32Array(n), a=new Float32Array(n), b=new Float32Array(n), x=new Float32Array(n);
+    for(let p=0;p<n;p++){
+      let t=src[p]/255;
+      // 0 is the nearest thing in the photo and 100 the farthest
+      if(depth){const z=(1-t)*100;t=z<near?smooth(1-(near-z)/soft):z>far?smooth(1-(z-far)/soft):1;}
+      v[p]=inv?1-t:t;
+      a[p]=v[p]>0.9?1:0; b[p]=v[p]>0.1?1:0;
+    }
+    const L=Math.max(w,h), ri=e.inn||0.005, ro=e.out||0.006;
+    let d=new Uint8ClampedArray(n*4);
+    morph(a,x,w,h,Math.max(1,Math.round(L*(inv?ro:ri))),false);
+    for(let p=0;p<n;p++)d[p*4+1]=x[p]>0.5?255:128;
+    morph(b,x,w,h,Math.max(1,Math.round(L*(inv?ri:ro))),true);
+    for(let p=0;p<n;p++){const i=p*4;if(x[p]<0.5)d[i+1]=0;d[i]=v[p]*255+0.5;d[i+2]=e.zone?e.zone[p]:0;d[i+3]=255;}
+    if(geoActive(edits)){
+      const img=item.img, W=img.naturalWidth||img.width, H=img.naturalHeight||img.height, out=new Uint8ClampedArray(n*4);
+      warpData(d,out,w,h,w/W,buildGeoCached(item,edits,o,W,H));
+      d=out;
+    }
+    const rgb=newCanvas(w,h), g=rgb.getContext('2d',RF), id=g.createImageData(w,h);
+    id.data.set(d); g.putImageData(id,0,0);
+    const al=newCanvas(w,h), ag=al.getContext('2d'), ad=ag.createImageData(w,h);
+    for(let i=0;i<n*4;i+=4){ad.data[i]=ad.data[i+1]=ad.data[i+2]=255;ad.data[i+3]=d[i];}
+    ag.putImageData(ad,0,0);
+    const r={rgb,a:al,zone:!!e.zone};
+    keep.set(key,r);
+    while(keep.size>2)keep.delete(keep.keys().next().value);
+    return r;
+  }
+
+  // ── An outline to remove ──
+  // A map's outer outlines as rings of x,y in 0..10000 of the photo, grown by
+  // grow (a share of its long edge) so no rim of the thing is left behind, and
+  // thinned to the points that matter. Holes are filled: what shows through
+  // an arm on a hip is better redrawn with the rest than left as an island.
+  function selRings(m,w,h,grow){
+    const n=w*h, L=Math.max(w,h), a=new Float32Array(n), b=new Float32Array(n), t=new Float32Array(n), r=Math.max(2,Math.round(L*grow));
+    for(let p=0;p<n;p++)a[p]=m[p]>127?1:0;
+    // grow by a square, then round its corners off
+    morph(a,b,w,h,r+1,true);
+    boxBlurLuma(b,t,a,w,h,Math.max(1,r>>1));
+    const on=(x,y)=>x>=0&&y>=0&&x<w&&y<h&&a[y*w+x]>0.5;
+    const seen=new Uint8Array(n), rings=[];
+    for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+      if(seen[y*w+x]||!on(x,y)||on(x,y-1))continue;
+      // follow the edge with the inside on the right, from this pixel's top side
+      const pts=[];
+      let px=x, py=y, dir=0, area=0;
+      for(let guard=0;guard<8*n;guard++){
+        if(dir===0)seen[py*w+px]=1;
+        const nx=px+(dir===0?1:dir===2?-1:0), ny=py+(dir===1?1:dir===3?-1:0);
+        pts.push([nx,ny]); area+=px*ny-nx*py;
+        px=nx; py=ny;
+        // the two pixels ahead of this corner: ahead on the right, ahead on the left
+        const rx=dir===0||dir===3?px:px-1, ry=dir===0||dir===1?py:py-1, lx=dir===0||dir===1?px:px-1, ly=dir===1||dir===2?py:py-1;
+        if(!on(rx,ry))dir=(dir+1)&3; else if(on(lx,ly))dir=(dir+3)&3;
+        if(px===x&&py===y&&dir===0)break;
+      }
+      if(area>0)rings.push({pts,area:area/2});
+    }
+    if(!rings.length)return [];
+    const most=Math.max(...rings.map(o=>o.area));
+    return rings.filter(o=>o.area>=most*0.02&&o.area>=12).map(o=>{
+      let keep=thinRing(o.pts,L*0.0013);
+      for(let tol=L*0.002;keep.length>260;tol*=1.5)keep=thinRing(o.pts,tol);
+      const out=[];
+      keep.forEach(q=>out.push(Math.round(q[0]/w*10000),Math.round(q[1]/h*10000)));
+      return out;
+    });
+  }
+  // Douglas-Peucker on a closed ring, from its two farthest-apart points
+  function thinRing(pts,tol){
+    const n=pts.length;
+    if(n<4)return pts;
+    let far=0, fd=-1;
+    for(let i=1;i<n;i++){const d=Math.hypot(pts[i][0]-pts[0][0],pts[i][1]-pts[0][1]);if(d>fd){fd=d;far=i;}}
+    const keep=new Uint8Array(n); keep[0]=keep[far]=1;
+    const todo=[[0,far],[far,n]];
+    while(todo.length){
+      const [i0,i1]=todo.pop(), a=pts[i0], b=pts[i1%n], bx=b[0]-a[0], by=b[1]-a[1], L=Math.hypot(bx,by)||1;
+      let m=0, mi=-1;
+      for(let i=i0+1;i<i1;i++){const d=Math.abs((pts[i][0]-a[0])*by-(pts[i][1]-a[1])*bx)/L;if(d>m){m=d;mi=i;}}
+      if(m>tol){keep[mi]=1;todo.push([i0,mi],[mi,i1]);}
+    }
+    return pts.filter((_,i)=>keep[i]);
+  }
+
   // ── Lens blur UI ──
   let lensMode=null, lensView=false, lensBusy=false, lensProgress=null, lensError=null;
   let lensBrush=35, lensStroke=null, lensPainting=false, lensCursor=null;
@@ -8768,11 +10094,7 @@ self.onmessage=e=>{chain=chain.then(()=>handle(e.data));};`;
         if(queue[queueIdx])queue[queueIdx].edits=edits;
       }
     }catch(err){
-      const stage=(err&&err.stage)||ai.stage;
-      lensError=stage==='engine'?'Couldn\u2019t load the AI engine. Check your connection and try again.'
-        :stage==='download'?'Couldn\u2019t download the AI models. Check your connection and try again.'
-        :stage==='prepare'?'This browser couldn\u2019t run the AI. An up-to-date Chrome, Edge, Firefox or Safari can.'
-        :'Couldn\u2019t analyse this photo. Try again.';
+      lensError=aiErrText(err);
       console.warn('Lens blur:',err);
     }
     lensBusy=false; lensProgress=null;
@@ -9122,7 +10444,9 @@ self.onmessage=e=>{chain=chain.then(()=>handle(e.data));};`;
   window.feSetTab=function(tab){
     if(currentTab!==tab)haptic(6);
     currentTab=tab;
+    if(tab==='frame')view={z:1,x:0,y:0};      // crop against the whole frame
     if(tab!=='adjust'&&pointPick){pointPick=false;syncPointUI();}
+    if(tab!=='adjust'&&wbPick){wbPick=false;syncWbUI();}
     if(tab!=='adjust'){lensMode=null;lensStroke=null;lensCursor=null;lensView=false;lensTintFx=null;lensFx=null;}
     lensPress=null;
     healCursor=null; healStroke=null;
@@ -9133,8 +10457,9 @@ self.onmessage=e=>{chain=chain.then(()=>handle(e.data));};`;
       if(pane)pane.classList.toggle('active',t===tab);
     });
     if(tab==='mask')renderMaskUI();
-    else{ brushCursor=null; eyedropMode=false; if(canvasEl)canvasEl.style.cursor=tab==='heal'?'crosshair':'grab'; }
+    else{ brushCursor=null; eyedropMode=false; if(canvasEl){if(tab==='heal')canvasEl.style.cursor='crosshair';else idleCursor();} }
     if(tab==='heal')syncHealUI();
+    if(imgEl)syncZoomUI();
     if(tab==='adjust')requestAnimationFrame(()=>{drawCurve();drawGradeWheel();syncLensUI();});
     draw();
   };
@@ -9268,7 +10593,8 @@ self.onmessage=e=>{chain=chain.then(()=>handle(e.data));};`;
                 : sec.id==='mixer'?mixerBodyHTML()
                 : sec.id==='grading'?gradingBodyHTML()
                 : sec.id==='lens'?lensBodyHTML()
-                : '<div class="fe-adjust-grid">'+ADJUSTMENTS.filter(a=>a.group===sec.id).map(adjRow).join('')+'</div>';
+                : (sec.id==='colour'?`<div class="wb-row"><span class="lens-label">White balance</span><button type="button" class="fe-reset-btn" id="wb-pick" onclick="feWbPick()" aria-pressed="false"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.2 3.2l2.6 2.6M8.9 4.5l2.6 2.6-5.7 5.7-3 .4.4-3z"/><path d="M11 2.4a1.8 1.8 0 0 1 2.6 2.6l-1 1-2.6-2.6z"/></svg><span>Pick from photo</span></button></div>`:'')
+                  +'<div class="fe-adjust-grid">'+ADJUSTMENTS.filter(a=>a.group===sec.id).map(adjRow).join('')+'</div>';
       return `<section class="adj-sec${secOpen[sec.id]?'':' collapsed'}" data-sec="${sec.id}">
         <div class="adj-sec-head">
           <button type="button" class="adj-sec-toggle" onclick="feToggleSection('${sec.id}')" aria-expanded="${!!secOpen[sec.id]}">
@@ -9793,6 +11119,7 @@ self.onmessage=e=>{chain=chain.then(()=>handle(e.data));};`;
   };
 
   window.feSetLook=function(id){
+    clearTimeout(lookHoverT); lookHover=null;
     if(edits.look!==id)pushHistory();
     edits.look=id;
     if(edits.strength==null)edits.strength=100;
@@ -9814,7 +11141,8 @@ self.onmessage=e=>{chain=chain.then(()=>handle(e.data));};`;
   // ── Straighten / rotate / flip ──
   function syncRatioCards(){
     document.querySelectorAll('.ratio-card').forEach(b=>{
-      const want=isFree?'free':(frameW+'/'+frameH);
+      const nat=imgEl&&frameW*frameH===imgEl.naturalWidth*imgEl.naturalHeight&&frameW>50;
+      const want=isFree?'free':nat?'orig':(Math.max(frameW,frameH)+'/'+Math.min(frameW,frameH));
       b.classList.toggle('active',b.dataset.ratio===want);
     });
   }
@@ -9834,14 +11162,22 @@ self.onmessage=e=>{chain=chain.then(()=>handle(e.data));};`;
   };
   window.feRotate90=function(dir){
     pushHistory();
+    const ox=cx-dispW/2, oy=cy-dispH/2, h0=dispH;
     rotQuarter=((rotQuarter+dir)%4+4)%4;
     // A quarter turn swaps the frame's orientation, so rebuild it
-    if(!isFree&&!lockedRatio&&ratioBase[0]!==ratioBase[1]){
-      portrait=!portrait;
-      const t=frameW;frameW=frameH;frameH=t;
+    const turns=!lockedRatio&&(isFree||ratioBase[0]!==ratioBase[1]);
+    if(turns){
+      if(isFree){if(freeR)freeR=1/freeR;}
+      else{portrait=!portrait;const t=frameW;frameW=frameH;frameH=t;}
       buildCanvas();syncRatioCards();syncOrientationUI();
     }
-    resetView();
+    if(turns||Math.abs(dispW-dispH)<1){
+      // the part of the photo you framed turns with it
+      const k=dispW/h0;
+      scale*=k; cx=dispW/2-dir*oy*k; cy=dispH/2+dir*ox*k;
+      minScale=minScaleFor(); if(scale<minScale)scale=minScale;
+      clamp(); syncZoomUI(); draw();
+    }else resetView();
     syncGeoUI();
   };
   window.feFlip=function(axis){
@@ -9852,24 +11188,35 @@ self.onmessage=e=>{chain=chain.then(()=>handle(e.data));};`;
   };
 
   // ── Auto-enhance ──
-  // Reads the luminance histogram of the source and stretches the tonal range
-  // so the darkest 1% lands near black and the brightest 1% near white.
+  // Reads the photo as it is framed and sets the basic tone and colour: how
+  // bright it is, what hides in its shadows and highlights, its black and
+  // white points, any colour cast, and how strong its colours are. Each move is
+  // held back, and more so for a photo that is dark or bright on purpose.
+  // Pressing it again puts things back as they were.
+  let autoDone=null;
   window.feAuto=function(){
     if(!imgEl)return;
+    if(autoDone&&autoDone.item===queue[queueIdx]&&autoDone.after===JSON.stringify(edits)){
+      pushHistory();
+      edits=JSON.parse(autoDone.before); autoDone=null;
+      if(queue[queueIdx])queue[queueIdx].edits=edits;
+      syncEditUI(); draw(); flash('Auto off');
+      return;
+    }
+    const before=JSON.stringify(edits);
     pushHistory();
-    const n=160;
-    const c=document.createElement('canvas');
-    c.width=c.height=n;
-    const cc=c.getContext('2d');
-    cc.drawImage(imgEl,0,0,n,n);
-    const d=cc.getImageData(0,0,n,n).data;
-    const hist=new Uint32Array(256);
-    let total=0, satSum=0;
+    const k0=200/Math.max(dispW,dispH), c=newCanvas(dispW*k0,dispH*k0), cc=c.getContext('2d',RF);
+    cc.save(); cc.scale(c.width/dispW,c.height/dispH); drawPlaced(cc,framePlacement(1)); cc.restore();
+    const d=cc.getImageData(0,0,c.width,c.height).data;
+    const hist=new Uint32Array(256), top=new Uint32Array(256);
+    let total=0, satSum=0, nR=0, nG=0, nB=0, nN=0;
     for(let i=0;i<d.length;i+=4){
-      const r=d[i],g=d[i+1],b=d[i+2];
-      hist[(0.2126*r+0.7152*g+0.0722*b)|0]++;
-      satSum+=Math.max(r,g,b)-Math.min(r,g,b);
+      const r=d[i],g=d[i+1],b=d[i+2], mx=Math.max(r,g,b), mn=Math.min(r,g,b), l=0.2126*r+0.7152*g+0.0722*b;
+      hist[l|0]++; top[mx]++;
+      satSum+=mx-mn;
       total++;
+      // nearly grey things (a wall, a road, a cloud) show the colour of the light
+      if(l>45&&l<225&&mx-mn<mx*0.16){nR+=r;nG+=g;nB+=b;nN++;}
     }
     const pct=p=>{let acc=0,want=total*p;for(let i=0;i<256;i++){acc+=hist[i];if(acc>=want)return i;}return 255;};
     // 0.25%/99.75% rather than 1%/99%: a small but legitimate bright area (a
@@ -9883,22 +11230,93 @@ self.onmessage=e=>{chain=chain.then(()=>handle(e.data));};`;
     const e=JSON.parse(JSON.stringify(edits));
     ADJUSTMENTS.forEach(a=>{if(a.group==='light')e[a.key]=0;});
     e.vibrance=0; e.saturation=0;
-    // Set the black and white points straight from the histogram. Doing this
-    // through the contrast slider cannot work: contrast tops out well short of
-    // the stretch a flat image needs, so it just pegs at the maximum.
+    // Brightness towards the middle, part of the way: a night street or a misty
+    // morning keeps its mood (the further off, the more likely it's meant)
+    const med=Math.max(4,pct(0.5)), low=med<38, high=med>205;
+    const stops=Math.log2((0.45*med+0.55*118)/med)*(low||high?0.35:0.7);
+    // but never so far that a bright sky burns out (by its strongest channel: a
+    // red sunset runs out of red long before it looks bright)
+    let hiTop=255; for(let a=0;hiTop>70;hiTop--){a+=top[hiTop];if(a>=total*0.04)break;}
+    const room=Math.max(0.04,Math.log2(240/hiTop)+0.08);
+    e.brightness=clampV(Math.max(-0.5,Math.min(0.8,room,stops))*125,-60,90);
+    const gain=Math.pow(2,e.brightness/125);
+    const share=(a,b2)=>{let s=0;for(let i=a;i<=b2;i++)s+=hist[i];return s/total;};
+    // open heavy shadows and rein in bright skies, in step with how much of the
+    // photo they fill
+    const dark=share(0,Math.min(255,Math.round(46/gain))), bright=share(Math.min(255,Math.round(214/gain)),255);
+    e.shadows=clampV(dark*95*(low?0.5:1),0,46);
+    e.highlights=-clampV(bright*170,0,52);
+    // The black and white points, straight from the histogram. Contrast alone
+    // tops out well short of the stretch a flat photo needs.
     if(hi-lo>8){
-      e.blacks=-clampV((lo-6)/128*100,-100,100);
-      e.whites=-clampV((hi+6-255)/128*100,-100,100);
+      e.blacks=-clampV((lo*gain-6)/128*100,-12,100);
+      e.whites=clampV((249-Math.min(255,hi*gain))/128*100,-12,70);
+    }
+    // a narrow middle wants a little contrast
+    const mid=pct(0.8)-pct(0.2);
+    if(mid<90)e.contrast=clampV((90-mid)*0.24,0,18);
+    // A colour cast, if the greys agree on one: taken half out, so the warmth of
+    // an evening isn't scrubbed away with it
+    if(nN>total*0.06){
+      const wb=wbFromNeutral(nR/nN,nG/nN,nB/nN);
+      const soft=v2=>clampV(v2*0.5,-16,16);
+      if(Math.abs(wb.warmth)>7)e.warmth=soft(wb.warmth);
+      if(Math.abs(wb.tint)>7)e.tint=soft(wb.tint);
     }
     // Flat images get a modest colour lift; already-vivid ones are left alone
     const meanSat=satSum/total;
     if(meanSat<40)e.vibrance=clampV((40-meanSat)*0.9,0,36);
     edits=e;
     if(queue[queueIdx])queue[queueIdx].edits=edits;
+    autoDone={item:queue[queueIdx],before,after:JSON.stringify(edits)};
     syncEditUI();
     draw();
-    flash('Auto applied');
+    flash('Auto applied \u2014 press again to undo it',2000);
   };
+
+  // ── White balance from the photo ──
+  // Tap something that ought to be grey or white, and the light's colour is
+  // taken out: the warmth and tint that make that spot neutral (wbGains solved
+  // backwards).
+  let wbPick=false;
+  function wbFromNeutral(r,g,b){
+    const t=(b-r)/(0.17*Math.max(1,b+r)), M=r*(1+0.17*t), n=(g-M)/Math.max(1,0.2*g+0.1*M);
+    const lim=x=>Math.round(Math.max(-100,Math.min(100,x*100)));
+    return {warmth:lim(t),tint:lim(n)};
+  }
+  function syncWbUI(){
+    const b=document.getElementById('wb-pick'); if(!b)return;
+    b.classList.toggle('on',wbPick); b.setAttribute('aria-pressed',String(wbPick));
+    b.querySelector('span').textContent=wbPick?(COARSE?'Tap':'Click')+' something grey or white\u2026':'Pick from photo';
+  }
+  window.feWbPick=function(){
+    wbPick=!wbPick;
+    if(wbPick){
+      if(pointPick){pointPick=false;syncPointUI();}
+      if(lensMode){lensMode=null;lensStroke=null;lensCursor=null;syncLensUI();}
+      flash((COARSE?'Tap':'Click')+' something that should be grey or white',2400);
+    }
+    syncWbUI(); idleCursor();
+  };
+  function pickNeutralAt(f){
+    const c=newCanvas(dispW,dispH), g=c.getContext('2d',RF);
+    renderBase(g,dispW,dispH,devPlacement(1),{monoAmount:0});   // the photo itself, before any tone
+    const x0=Math.max(0,Math.min(c.width-7,Math.round(f.x)-3)), y0=Math.max(0,Math.min(c.height-7,Math.round(f.y)-3));
+    const d=g.getImageData(x0,y0,7,7).data;
+    let r=0,gg=0,b=0; for(let i=0;i<d.length;i+=4){r+=d[i];gg+=d[i+1];b+=d[i+2];}
+    r/=49;gg/=49;b/=49;
+    if(Math.max(r,gg,b)>=252){flash('Too bright there to read its colour \u2014 try another spot',2400);return;}
+    if(Math.max(r,gg,b)<14){flash('Too dark there to read its colour \u2014 try another spot',2400);return;}
+    const wb=wbFromNeutral(r,gg,b), look=(allLooks().find(l=>l.id===edits.look)||LOOKS[0]).adj, k=(edits.strength==null?100:edits.strength)/100;
+    pushHistory();
+    // the look's own warmth counts too, so the spot itself ends up neutral
+    edits.warmth=Math.max(-100,Math.min(100,Math.round(wb.warmth-(look.warmth||0)*k)));
+    edits.tint=Math.max(-100,Math.min(100,Math.round(wb.tint-(look.tint||0)*k)));
+    wbPick=false;
+    if(queue[queueIdx])queue[queueIdx].edits=edits;
+    syncWbUI(); idleCursor(); syncEditUI(); scheduleDraw(); haptic(8);
+    flash('White balance set from the photo');
+  }
 
   // ── Copy this photo's edits across the whole batch ──
   window.feApplyAll=function(){
@@ -9954,20 +11372,40 @@ self.onmessage=e=>{chain=chain.then(()=>handle(e.data));};`;
     thumbBase=c;
   }
 
+  // Looks you starred come first. On a computer, resting the pointer on a look
+  // tries it on the photo itself; leaving puts things back.
+  const FAV_KEY='ttl_fav_looks_v1', GROUP_NAMES={fav:'Favourites',classic:'Classic',social:'Social',retro:'Retro',pro:'Pro',saved:'Yours'};
+  let favLooks=[], lookHover=null, lookHoverT=null;
+  try{const f=JSON.parse(localStorage.getItem(FAV_KEY)||'[]');if(Array.isArray(f))favLooks=f;}catch(e){}
+  window.feFavLook=function(id){
+    const i=favLooks.indexOf(id);
+    if(i<0)favLooks.push(id); else favLooks.splice(i,1);
+    try{localStorage.setItem(FAV_KEY,JSON.stringify(favLooks));}catch(e){}
+    const strip=document.getElementById('fe-look-strip'), at=strip?strip.scrollLeft:0;
+    haptic(8); buildLookStrip(); if(strip)strip.scrollLeft=at+(i<0?70:-70);
+    flash(i<0?'Added to favourites':'Removed from favourites');
+  };
+  function previewLook(id){
+    clearTimeout(lookHoverT);
+    if(COARSE)return;
+    lookHoverT=setTimeout(()=>{if(lookHover===id)return;lookHover=id;scheduleDraw();},id?130:40);
+  }
   function buildLookStrip(){
     const strip=document.getElementById('fe-look-strip');
     if(!strip||!imgEl)return;
     buildThumbBase();
     strip.innerHTML='';
-    let lastGroup='classic';
-    allLooks().forEach(look=>{
-      const grp=look.custom?'saved':(look.group||'classic');
+    const all=allLooks(), favs=favLooks.map(id=>all.find(l=>l.id===id)).filter(l=>l&&l.id!=='original');
+    const list=[[all[0],'first']].concat(favs.map(l=>[l,'fav']),all.slice(1).map(l=>[l,l.custom?'saved':(l.group||'classic')]));
+    const groups=[], chips=document.getElementById('fe-look-groups');
+    let lastGroup='first';
+    list.forEach(([look,grp])=>{
       if(grp!==lastGroup){
         const lab=document.createElement('span');
         lab.className='look-group-label';
-        lab.textContent={social:'Social',retro:'Retro',pro:'Pro'}[grp]||'Yours';
+        lab.textContent=GROUP_NAMES[grp]; lab.dataset.group=grp;
         strip.appendChild(lab);
-        lastGroup=grp;
+        lastGroup=grp; groups.push(grp);
       }
       const btn=document.createElement('button');
       btn.className='look-card'+(look.id===edits.look?' active':'')+(look.custom?' is-custom':'');
@@ -9983,6 +11421,14 @@ self.onmessage=e=>{chain=chain.then(()=>handle(e.data));};`;
         btn.appendChild(del);
       }
 
+      if(look.id!=='original'){
+        const on=favLooks.includes(look.id), st=document.createElement('span');
+        st.className='look-fav'+(on?' on':''); st.textContent=on?'\u2605':'\u2606';
+        st.title=on?'Remove from favourites':'Add to favourites';
+        st.onclick=ev=>{ev.stopPropagation();window.feFavLook(look.id);};
+        btn.appendChild(st);
+        btn.onmouseenter=()=>previewLook(look.id); btn.onmouseleave=()=>previewLook(null);
+      }
       const shell=document.createElement('span');
       shell.className='look-thumb';
       const cv=document.createElement('canvas');
@@ -10001,6 +11447,16 @@ self.onmessage=e=>{chain=chain.then(()=>handle(e.data));};`;
       btn.appendChild(nm);
       strip.appendChild(btn);
     });
+    if(chips){
+      chips.innerHTML='';
+      groups.forEach(g=>{
+        const b=document.createElement('button');
+        b.type='button'; b.className='mix-mode'; b.textContent=g==='fav'?'\u2605 Favourites':GROUP_NAMES[g];
+        b.onclick=()=>{const l=strip.querySelector('[data-group="'+g+'"]');
+          if(l)l.scrollIntoView({behavior:'smooth',inline:'start',block:wideLayout()?'start':'nearest'});};
+        chips.appendChild(b);
+      });
+    }
   }
 
   // ── Hold-to-compare ──
@@ -10021,7 +11477,7 @@ self.onmessage=e=>{chain=chain.then(()=>handle(e.data));};`;
     queue=[];results=[];queueIdx=0;
     lockedRatio=(opts&&opts.lockRatio)||null;
     cancelled=false;
-    isFree=false;
+    isFree=false; freeR=null; cropDrag=null; lookHover=null; autoDone=null; wbPick=false; holdPeek=peeking=false;
     portrait=false;
     activeMaskId=null; activeCompId=null; handleDrag=null; brushErase=false;
     activeSpotId=null; healStroke=null; healDrag=null; healCursor=null; pointPick=false; pointSel=0;
@@ -10086,7 +11542,7 @@ self.onmessage=e=>{chain=chain.then(()=>handle(e.data));};`;
   }
 
   function loadQueueItem(idx){
-    queueIdx=idx;
+    queueIdx=idx; view={z:1,x:0,y:0}; hazeAir=null;
     exporting=false;
     // developed copies of other photos are big; their analysis is kept
     queue.forEach((it,i)=>{if(i!==idx){if(it._devCache)it._devCache.clear();it._healImg=null;}});
@@ -10105,8 +11561,16 @@ self.onmessage=e=>{chain=chain.then(()=>handle(e.data));};`;
       geoRestore(item.geo);
     }else{
       straighten=0;rotQuarter=0;flipH=1;flipV=1;
+      // an upright photo starts in an upright frame, not cut down to a wide one
+      if(!lockedRatio&&!isFree){
+        portrait=imgEl.naturalHeight>imgEl.naturalWidth*1.05;
+        const sq=ratioBase[0]===ratioBase[1];
+        frameW=portrait&&!sq?ratioBase[1]:ratioBase[0]; frameH=portrait&&!sq?ratioBase[0]:ratioBase[1];
+      }
+      freeR=null;
       buildCanvas();
       resetView();
+      if(!lockedRatio){syncRatioCards();syncOrientationUI();}
     }
     buildLookStrip();
     syncEditUI();
@@ -10138,11 +11602,11 @@ self.onmessage=e=>{chain=chain.then(()=>handle(e.data));};`;
   // rebuilding anything.
   function fitCanvasSize(availW, availH){
     const pad = (availW<520) ? 14 : 40;
-    const capW = 560;
-    const capH = 620;   // portrait frames were getting a noticeably smaller canvas
+    const wide=wideLayout(), capW=wide?1500:760, capH=wide?1150:760;
     const maxW=Math.min(availW-pad, capW);
     const maxH=Math.min(availH-pad, capH);
-    const ratio = isFree ? (imgEl.naturalWidth/imgEl.naturalHeight) : (frameW/frameH);
+    const nat=rotQuarter%2?imgEl.naturalHeight/imgEl.naturalWidth:imgEl.naturalWidth/imgEl.naturalHeight;
+    const ratio = isFree ? (freeR||nat) : (frameW/frameH);
     let cw, ch;
     if(ratio>=1){cw=maxW;ch=Math.round(maxW/ratio);}
     else{ch=maxH;cw=Math.round(maxH*ratio);}
@@ -10150,6 +11614,10 @@ self.onmessage=e=>{chain=chain.then(()=>handle(e.data));};`;
     if(ch>maxH){ch=maxH;cw=Math.round(ch*ratio);}
     return {cw:Math.max(1,cw), ch:Math.max(1,ch)};
   }
+
+  // On a wide screen the tools stand beside the photo instead of under it
+  const WIDE=window.matchMedia?window.matchMedia('(min-width:900px) and (min-height:480px)'):{matches:false};
+  function wideLayout(){return WIDE.matches;}
 
   function buildCanvas(){
     const wrap=document.getElementById('frame-canvas-wrap');
@@ -10159,10 +11627,13 @@ self.onmessage=e=>{chain=chain.then(()=>handle(e.data));};`;
 
     const fit=fitCanvasSize(wrap.clientWidth, wrap.clientHeight);
     const cw=fit.cw, ch=fit.ch;
-    dispW=cw; dispH=ch;
+    if(dispW>0){view.x*=cw/dispW;view.y*=ch/dispH;}
+    dispW=cw; dispH=ch; clampView();
 
     // HiDPI — render at 2× pixel density
-    const dpr=Math.min(window.devicePixelRatio||1, 2);
+    // (a big screen's canvas is held to about 1.3 million pixels, so the
+    // sliders stay as quick as on a small one)
+    const dpr=Math.min(window.devicePixelRatio||1, 2, Math.sqrt(1.35e6/Math.max(1,cw*ch)));
     baseDpr=dpr; draftQuality=1;
     const bw=Math.round(cw*dpr), bh=Math.round(ch*dpr);
     canvasEl.width=bw; canvasEl.height=bh;
@@ -10201,6 +11672,7 @@ self.onmessage=e=>{chain=chain.then(()=>handle(e.data));};`;
   }
 
   function resetView(){
+    view={z:1,x:0,y:0};
     scale=minScale=minScaleFor();
     cx=dispW/2; cy=dispH/2;
     syncZoomUI();
@@ -10234,8 +11706,44 @@ self.onmessage=e=>{chain=chain.then(()=>handle(e.data));};`;
     scheduleDraw();
   }
 
-  // Current placement, for preview. sf scales it for export.
-  function placement(sf){
+  // ── Looking closer ──
+  // Outside the Frame tab, zooming and dragging move the view, not the crop:
+  // going in close to heal a spot or paint a mask used to re-crop the photo,
+  // and the crop had to be put back by hand. The Frame tab always shows the
+  // whole frame, and there zooming is cropping.
+  const VIEW_MAX=8;
+  let view={z:1,x:0,y:0}, viewTold=false;
+  function viewMode(){return currentTab!=='frame';}
+  function clampView(){
+    view.z=view.z<1.001?1:Math.min(VIEW_MAX,view.z);
+    view.x=Math.max(dispW*(1-view.z),Math.min(0,view.x));
+    view.y=Math.max(dispH*(1-view.z),Math.min(0,view.y));
+  }
+  function viewZoomAround(px,py,factor){
+    const z0=view.z, z1=Math.max(1,Math.min(VIEW_MAX,z0*factor)), k=z1/z0;
+    view.x=px-(px-view.x)*k; view.y=py-(py-view.y)*k; view.z=z1;
+    clampView(); syncZoomUI(); idleCursor();
+    if(z1>1.05&&!viewTold){viewTold=true;flash('Looking closer \u2014 your crop stays as it is',2400);}
+  }
+  window.feZoomFit=function(){
+    if(viewMode()){
+      if(view.z===1)return;
+      view={z:1,x:0,y:0}; syncZoomUI(); idleCursor(); draw(); return;
+    }
+    if(scale<=minScale*1.001)return;
+    pushHistory(); resetView();
+  };
+  // Where the photo sits on screen: in the frame, seen through the view
+  function placement(){
+    const P=framePlacement(1), z=view.z;
+    if(z!==1){
+      P.cx=P.cx*z+view.x; P.cy=P.cy*z+view.y; P.w*=z; P.h*=z;
+      P.vz=z; P.vx=view.x; P.vy=view.y;
+    }
+    return P;
+  }
+  // Where it sits in the frame: the crop. sf scales it for export.
+  function framePlacement(sf){
     sf=sf||1;
     return {img:imgEl, cx:cx*sf, cy:cy*sf,
             w:imgEl.naturalWidth*scale*sf, h:imgEl.naturalHeight*scale*sf,
@@ -10247,12 +11755,12 @@ self.onmessage=e=>{chain=chain.then(()=>handle(e.data));};`;
   // fixed sizes so zooming does not redevelop the photo on every notch.
   const DEV_LEVELS=[];for(let k=0;k<=24;k++)DEV_LEVELS.push(Math.pow(2,-k/4));
   function devPlacement(sf,exportScale){
-    const P=placement(sf), item=queue[queueIdx];
+    const P=exportScale?framePlacement(sf):placement(), item=queue[queueIdx];
     if(!item)return P;
     let s;
     if(exportScale)s=Math.min(1,exportScale);
     else{
-      const need=Math.min(1,scale*baseDpr*(drafting?draftQuality:1));
+      const need=Math.min(1,scale*view.z*baseDpr*(drafting?draftQuality:1));
       s=DEV_LEVELS[0];
       for(const l of DEV_LEVELS){if(l>=need-1e-6)s=l;else break;}
     }
@@ -10277,7 +11785,7 @@ self.onmessage=e=>{chain=chain.then(()=>handle(e.data));};`;
     // no masks (masks used to keep drawing on top of the "original").
     if(peeking)renderPhoto(ctx,dispW,dispH,placement(1),effective(blankEdits()),null,null);
     else{
-      const v=effective(edits);
+      const v=effective(lookHover&&currentTab==='look'?Object.assign({},edits,{look:lookHover,strength:100}):edits);
       if(holdPreview==='sharpmask')v._showSharpMask=true;
       if(lensView&&currentTab==='adjust')v._lensView=true;
       if(currentTab==='adjust'&&mixMode==='point'&&(showPointRange||holdPreview==='ptrange')&&curPoints()[pointSel]){
@@ -10312,9 +11820,11 @@ self.onmessage=e=>{chain=chain.then(()=>handle(e.data));};`;
     drawHealOverlay();
     drawLensOverlay();
     if(splitView&&!peeking)drawSplitHandle();
+    if(peeking)drawTag('ORIGINAL',8,'left');
     // Rule-of-thirds grid — only while framing, so it doesn't sit over colour work.
     // While a perspective slider is held it becomes a fine grid to line up with.
     if(currentTab!=='frame')return;
+    if(cropDrag){drawCropFrame();return;}
     ctx.save();
     const fine=holdPreview==='geogrid', n=fine?8:3;
     ctx.strokeStyle=fine?'rgba(255,255,255,0.32)':'rgba(255,255,255,0.18)';
@@ -10331,9 +11841,87 @@ self.onmessage=e=>{chain=chain.then(()=>handle(e.data));};`;
     const corners=[[0,0,1,1],[dispW,0,-1,1],[0,dispH,1,-1],[dispW,dispH,-1,-1]];
     ctx.strokeStyle='rgba(255,255,255,0.55)';
     ctx.lineWidth=bW;
+    if(cropActive()){ctx.restore();drawCropFrame();return;}
     corners.forEach(([x,y,sx,sy])=>{
       ctx.beginPath();ctx.moveTo(x+sx*bLen,y);ctx.lineTo(x,y);ctx.lineTo(x,y+sy*bLen);ctx.stroke();
     });
+    ctx.restore();
+  }
+
+  // ── Free crop ──
+  // In Free, the frame's edges and corners drag in to cut the photo to any
+  // shape. Choosing Free shows the whole photo first; choosing it again starts
+  // over. (Free used to do exactly what Orig does.)
+  let freeR=null, cropDrag=null;      // the shape cut so far, as width over height
+  function cropZoomMax(){return isFree?12:4;}
+  function cropActive(){return currentTab==='frame'&&isFree&&!lockedRatio&&!peeking;}
+  function cropHit(f,isTouch){
+    const cm=isTouch?40:18, m=isTouch?30:12;
+    const near=(v,len,d)=>v<=d?-1:v>=len-d?1:0;
+    let x=near(f.x,dispW,cm), y=near(f.y,dispH,cm);
+    if(x&&y)return {x,y};
+    x=near(f.x,dispW,m); y=near(f.y,dispH,m);
+    // a finger takes an edge by the handle in its middle, so a drag that starts
+    // near the rim can still move the photo
+    if(x&&(!isTouch||Math.abs(f.y-dispH/2)<Math.max(44,dispH*0.16)))return {x,y:0};
+    if(y&&(!isTouch||Math.abs(f.x-dispW/2)<Math.max(44,dispW*0.16)))return {x:0,y};
+    return null;
+  }
+  function cropPress(f,isTouch){
+    if(!cropActive())return false;
+    const h=cropHit(f,isTouch); if(!h)return false;
+    cropDrag={h,f0:f,x0:0,y0:0,x1:dispW,y1:dispH};
+    hideHint(); haptic(6); scheduleOverlay();
+    return true;
+  }
+  function cropMove(f){
+    const D=cropDrag, MIN=Math.min(56,dispW*0.3,dispH*0.3), dx=f.x-D.f0.x, dy=f.y-D.f0.y;
+    if(D.h.x<0)D.x0=Math.max(0,Math.min(D.x1-MIN,dx)); else if(D.h.x>0)D.x1=Math.min(dispW,Math.max(D.x0+MIN,dispW+dx));
+    if(D.h.y<0)D.y0=Math.max(0,Math.min(D.y1-MIN,dy)); else if(D.h.y>0)D.y1=Math.min(dispH,Math.max(D.y0+MIN,dispH+dy));
+    scheduleOverlay();
+  }
+  function cropEnd(cancel){
+    const D=cropDrag; cropDrag=null;
+    const w=D.x1-D.x0, h=D.y1-D.y0;
+    if(cancel||(dispW-w<3&&dispH-h<3)){scheduleOverlay();return;}
+    pushHistory();
+    freeR=w/h;
+    buildCanvas();
+    const k=dispW/w;                  // what was cut out now fills the frame
+    scale*=k; cx=(cx-D.x0)*k; cy=(cy-D.y0)*k;
+    minScale=minScaleFor(); if(scale<minScale)scale=minScale;
+    clamp(); syncZoomUI(); syncGeoUI(); haptic(8); draw();
+  }
+  function cropHover(e){
+    const r=canvasEl.getBoundingClientRect();
+    if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)return;
+    const h=cropHit(framePt(e),false);
+    canvasEl.style.cursor=!h?'grab':h.x&&h.y?(h.x===h.y?'nwse-resize':'nesw-resize'):h.x?'ew-resize':'ns-resize';
+  }
+  function drawCropFrame(){
+    const D=cropDrag||{x0:0,y0:0,x1:dispW,y1:dispH}, w=D.x1-D.x0, h=D.y1-D.y0;
+    ctx.save();
+    if(cropDrag){
+      ctx.fillStyle='rgba(8,8,8,.66)';
+      ctx.beginPath(); ctx.rect(0,0,dispW,dispH); ctx.rect(D.x0,D.y0,w,h); ctx.fill('evenodd');
+      ctx.strokeStyle='rgba(255,255,255,.3)'; ctx.lineWidth=0.75;
+      for(let i=1;i<3;i++){
+        ctx.beginPath(); ctx.moveTo(D.x0+w*i/3,D.y0); ctx.lineTo(D.x0+w*i/3,D.y1);
+        ctx.moveTo(D.x0,D.y0+h*i/3); ctx.lineTo(D.x1,D.y0+h*i/3); ctx.stroke();
+      }
+    }
+    ctx.strokeStyle='rgba(255,255,255,.85)'; ctx.lineWidth=1; ctx.strokeRect(D.x0+.5,D.y0+.5,w-1,h-1);
+    // corners and the middle of each edge, thick enough to ask to be held
+    const L=Math.min(22,w*0.2,h*0.2), T=4, H=T/2;
+    ctx.lineWidth=T; ctx.lineCap='square'; ctx.strokeStyle='#fff'; ctx.shadowColor='rgba(0,0,0,.55)'; ctx.shadowBlur=3;
+    ctx.beginPath();
+    [[D.x0+H,D.y0+H,1,1],[D.x1-H,D.y0+H,-1,1],[D.x0+H,D.y1-H,1,-1],[D.x1-H,D.y1-H,-1,-1]].forEach(([x,y,sx,sy])=>{
+      ctx.moveTo(x+sx*L,y); ctx.lineTo(x,y); ctx.lineTo(x,y+sy*L);
+    });
+    const mx=D.x0+w/2, my=D.y0+h/2, l2=L*0.7;
+    [[mx-l2,D.y0+H,mx+l2,D.y0+H],[mx-l2,D.y1-H,mx+l2,D.y1-H],[D.x0+H,my-l2,D.x0+H,my+l2],[D.x1-H,my-l2,D.x1-H,my+l2]]
+      .forEach(q=>{ctx.moveTo(q[0],q[1]);ctx.lineTo(q[2],q[3]);});
+    ctx.stroke();
     ctx.restore();
   }
 
@@ -10357,9 +11945,10 @@ self.onmessage=e=>{chain=chain.then(()=>handle(e.data));};`;
     document.querySelectorAll('.ratio-card').forEach(b=>b.classList.remove('active'));
     if(btn)btn.classList.add('active');
     pushHistory();
-    isFree=(w===0);
-    ratioBase=[Math.max(w,h),Math.min(w,h)];
+    isFree=(w===0); freeR=null;
+    if(!isFree)ratioBase=[Math.max(w,h),Math.min(w,h)];
     applyRatio();
+    if(isFree)flash('Drag an edge or a corner to crop',2600);
   };
 
   // Turn the chosen ratio on its end. Square and Free have no orientation.
@@ -10396,20 +11985,23 @@ self.onmessage=e=>{chain=chain.then(()=>handle(e.data));};`;
     document.querySelectorAll('.ratio-card .rc-shape').forEach(sh=>{
       sh.classList.toggle('flipped', portrait&&!isFree);
     });
+    document.querySelectorAll('.ratio-card').forEach(b=>{
+      const r=(b.dataset.ratio||'').split('/'), lab=b.querySelector('.rc-label');
+      if(r.length===2&&lab)lab.textContent=portrait&&!isFree?r[1]+':'+r[0]:r[0]+':'+r[1];
+    });
   }
 
   // ── Zoom ──
   window.onZoomSlider=function(val){
-    const newScale=minScale*(val/100);
-    zoomAround(dispW/2, dispH/2, newScale/scale);
+    zoomAround(dispW/2, dispH/2, viewMode()?(val/100)/view.z:minScale*(val/100)/scale);
     scheduleDraw();
   };
 
   function syncZoomUI(){
-    const ratio=scale/minScale;
-    const pct=Math.max(0,Math.min(100,(ratio-1)/3*100));
+    const vm=viewMode(), ratio=vm?view.z:scale/minScale, top=vm?VIEW_MAX:cropZoomMax();
+    const pct=Math.max(0,Math.min(100,(ratio-1)/(top-1)*100));
     const sl=document.getElementById('frame-zoom-slider');
-    if(sl)sl.value=Math.round(ratio*100);
+    if(sl){sl.max=top*100;sl.value=Math.round(ratio*100);sl.setAttribute('aria-label',vm?'Zoom in to look closer':'Zoom the crop');}
     const fill=document.getElementById('fe-zoom-fill');
     const thumb=document.getElementById('fe-zoom-thumb');
     if(fill)fill.style.width=pct+'%';
@@ -10419,7 +12011,8 @@ self.onmessage=e=>{chain=chain.then(()=>handle(e.data));};`;
   }
 
   function zoomAround(px,py,factor){
-    const newScale=Math.max(minScale, Math.min(minScale*4, scale*factor));
+    if(viewMode()){viewZoomAround(px,py,factor);return;}
+    const newScale=Math.max(minScale, Math.min(minScale*cropZoomMax(), scale*factor));
     const af=newScale/scale;
     // Keep the point under the cursor fixed while the image grows around it
     cx=px-(px-cx)*af;
@@ -10429,7 +12022,10 @@ self.onmessage=e=>{chain=chain.then(()=>handle(e.data));};`;
     syncZoomUI();
   }
 
-  function panBy(dx,dy){cx+=dx;cy+=dy;clamp();scheduleDraw();}
+  function panBy(dx,dy){
+    if(viewMode()){view.x+=dx;view.y+=dy;clampView();scheduleDraw();return;}
+    cx+=dx;cy+=dy;clamp();scheduleDraw();
+  }
 
   function hideHint(){
     if(!hasInteracted){
@@ -10446,12 +12042,28 @@ self.onmessage=e=>{chain=chain.then(()=>handle(e.data));};`;
   function setSplitFrom(f){splitX=Math.max(0.02,Math.min(0.98,f.x/dispW));scheduleDraw();}
   function idleCursor(){
     if(!canvasEl||currentTab==='mask'||currentTab==='heal')return;
-    canvasEl.style.cursor=((pointPick||lensMode||lensTapActive())&&currentTab==='adjust')?'crosshair':'grab';
+    canvasEl.style.cursor=((pointPick||wbPick||lensMode||lensTapActive())&&currentTab==='adjust')?'crosshair'
+      :viewMode()&&view.z===1?'default':'grab';
   }
   // A press moves the photo only once it has gone a few pixels: a tap then
   // neither nudges it nor renders it again at draft quality, and with Lens
   // blur open it focuses where it lands
   let pressX=0, pressY=0, panLive=false;
+  // Hold the photo still in Look or Adjust to see it as it came in, as photo
+  // apps do; letting go brings the edit back
+  let holdTimer=null, holdPeek=false;
+  function holdToPeek(){
+    clearTimeout(holdTimer);
+    if((currentTab!=='look'&&currentTab!=='adjust')||splitView||!isEdited(edits))return;
+    holdTimer=setTimeout(()=>{
+      if(panLive||!dragging)return;
+      holdPeek=peeking=true; lensPress=null; haptic(6); draw();
+    },330);
+  }
+  function endHold(){
+    clearTimeout(holdTimer);
+    if(holdPeek){holdPeek=peeking=false;lensPress=null;draw();}
+  }
   function onMouseDown(e){
     const f=framePt(e);
     if(e.button===0&&splitHit(f,false)){splitDrag=true;e.preventDefault();return;}
@@ -10461,6 +12073,8 @@ self.onmessage=e=>{chain=chain.then(()=>handle(e.data));};`;
       scheduleOverlay(); e.preventDefault(); return;
     }
     if(!panKey&&e.button===0&&currentTab==='adjust'&&pointPick){pickPointAt(f);e.preventDefault();return;}
+    if(!panKey&&e.button===0&&currentTab==='adjust'&&wbPick){pickNeutralAt(f);e.preventDefault();return;}
+    if(!panKey&&e.button===0&&cropPress(f,false)){e.preventDefault();return;}
     if(!panKey&&currentTab==='heal'){
       if(e.button===0&&healPointerDown(e,false)===true)healDragging=true;
       scheduleOverlay(); e.preventDefault(); return;
@@ -10474,8 +12088,11 @@ self.onmessage=e=>{chain=chain.then(()=>handle(e.data));};`;
     if(!panKey&&e.button===0){if(lensPressStart(f)){e.preventDefault();return;}}
     else lensPress=null;
     dragging=true;panLive=false;pressX=lastX=e.clientX;pressY=lastY=e.clientY;
-    canvasEl.style.cursor='grabbing';hideHint();e.preventDefault();}
+    if(!panKey&&e.button===0)holdToPeek();
+    if(!viewMode()||view.z>1)canvasEl.style.cursor='grabbing';
+    hideHint();e.preventDefault();}
   function onMouseMove(e){
+    if(cropDrag){cropMove(framePt(e));e.preventDefault();return;}
     if(splitDrag){setSplitFrom(framePt(e));e.preventDefault();return;}
     if(healDragging){healPointerMove(e);e.preventDefault();return;}
     if(lensPainting){lensPointerMove(e);e.preventDefault();return;}
@@ -10485,7 +12102,8 @@ self.onmessage=e=>{chain=chain.then(()=>handle(e.data));};`;
       if(currentTab==='mask')maskHover(e);
       else if(currentTab==='heal')healHover(e);
       else if(currentTab==='adjust'&&lensMode&&lensReady())lensHover(e);
-      else if(canvasEl&&lensTapActive())lensHoverRing(e);
+      else if(canvasEl&&lensTapActive()&&!wbPick)lensHoverRing(e);
+      else if(canvasEl&&cropActive())cropHover(e);
       else if(splitView&&canvasEl){
         const r=canvasEl.getBoundingClientRect();
         if(e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom){
@@ -10495,13 +12113,17 @@ self.onmessage=e=>{chain=chain.then(()=>handle(e.data));};`;
       return;
     }
     if(!panLive){
-      if(Math.hypot(e.clientX-pressX,e.clientY-pressY)<3)return;
+      if(holdPeek||Math.hypot(e.clientX-pressX,e.clientY-pressY)<3)return;
+      clearTimeout(holdTimer);
+      if(viewMode()&&view.z===1){lensPress=null;return;}     // the whole frame shows: nothing to move
       panLive=true; lensPress=null; beginDraft();
     }
     panBy(e.clientX-lastX, e.clientY-lastY);
     lastX=e.clientX;lastY=e.clientY;
   }
   function onMouseUp(){
+    if(cropDrag){cropEnd(false);return;}
+    endHold();
     if(splitDrag){splitDrag=false;return;}
     if(healDragging){healDragging=false;healPointerUp(false);}
     if(lensPainting){lensPainting=false;lensPointerUp(false);}
@@ -10533,6 +12155,8 @@ self.onmessage=e=>{chain=chain.then(()=>handle(e.data));};`;
       if(healDragging){healDragging=false;healPointerUp(true);}
       if(lensPainting){lensPainting=false;lensPointerUp(true);}
       if(lensPress)lensPressEnd(true);
+      if(cropDrag)cropEnd(true);
+      endHold();
       splitDrag=false;
     }
     if(e.touches.length===1){
@@ -10543,6 +12167,8 @@ self.onmessage=e=>{chain=chain.then(()=>handle(e.data));};`;
         scheduleOverlay(); e.preventDefault(); return;
       }
       if(currentTab==='adjust'&&pointPick){pickPointAt(f);e.preventDefault();return;}
+      if(currentTab==='adjust'&&wbPick){pickNeutralAt(f);e.preventDefault();return;}
+      if(cropPress(f,true)){e.preventDefault();return;}
       if(currentTab==='heal'){
         if(healPointerDown(t,true)===true)healDragging=true;
         scheduleOverlay(); e.preventDefault(); return;
@@ -10554,6 +12180,7 @@ self.onmessage=e=>{chain=chain.then(()=>handle(e.data));};`;
       if(lensPressStart(f)){e.preventDefault();return;}
       // one finger moves the photo, once it has moved (see pressX)
       hideHint();
+      holdToPeek();
       dragging=true; panLive=false; pressX=lastX=t.clientX; pressY=lastY=t.clientY;
       e.preventDefault(); return;
     }
@@ -10563,6 +12190,7 @@ self.onmessage=e=>{chain=chain.then(()=>handle(e.data));};`;
     e.preventDefault();
   }
   function onTouchMove(e){
+    if(cropDrag&&e.touches.length===1){cropMove(framePt(e.touches[0]));e.preventDefault();return;}
     if(splitDrag&&e.touches.length===1){setSplitFrom(framePt(e.touches[0]));e.preventDefault();return;}
     if(healDragging&&e.touches.length===1){healPointerMove(e.touches[0]);e.preventDefault();return;}
     if(lensPainting&&e.touches.length===1){lensPointerMove(e.touches[0]);e.preventDefault();return;}
@@ -10571,7 +12199,9 @@ self.onmessage=e=>{chain=chain.then(()=>handle(e.data));};`;
     if(e.touches.length===1&&dragging){
       const t=e.touches[0];
       if(!panLive){
-        if(Math.hypot(t.clientX-pressX,t.clientY-pressY)<8){e.preventDefault();return;}
+        if(holdPeek||Math.hypot(t.clientX-pressX,t.clientY-pressY)<8){e.preventDefault();return;}
+        clearTimeout(holdTimer);
+        if(viewMode()&&view.z===1){lensPress=null;e.preventDefault();return;}
         panLive=true; lensPress=null; beginDraft();
       }
       panBy(t.clientX-lastX, t.clientY-lastY);
@@ -10591,6 +12221,8 @@ self.onmessage=e=>{chain=chain.then(()=>handle(e.data));};`;
     if(e.touches.length<2){pinchDist=null;lastMid=null;}
     if(e.touches.length===0){
       splitDrag=false;
+      if(cropDrag)cropEnd(e.type==='touchcancel');
+      endHold();
       if(healDragging){healDragging=false;healPointerUp(false);}
       if(lensPainting){lensPainting=false;lensPointerUp(false);}
       healCursor=null; lensCursor=null;
@@ -11057,6 +12689,7 @@ self.onmessage=e=>{chain=chain.then(()=>handle(e.data));};`;
         // Back out one level at a time. Escape used to close the whole editor,
         // so pressing it to leave a mask threw away every edit on the photo.
         if(eyedropMode){eyedropMode=false;renderMaskUI();scheduleDraw();break;}
+        if(wbPick){window.feWbPick();break;}
         if(pointPick){pointPick=false;syncPointUI();idleCursor();break;}
         if(lensMode){window.feLensMode(lensMode);break;}
         if(currentTab==='mask'&&activeMaskId){window.feSelectMask(activeMaskId);break;}
@@ -11100,7 +12733,7 @@ self.onmessage=e=>{chain=chain.then(()=>handle(e.data));};`;
       case 'ArrowDown':  e.preventDefault(); panBy(0,e.shiftKey? 20: 4); break;
       case '+': case '=': zoomAround(dispW/2,dispH/2,1.12); scheduleDraw(); break;
       case '-': case '_': zoomAround(dispW/2,dispH/2,0.89); scheduleDraw(); break;
-      case '0': resetView(); break;
+      case '0': window.feZoomFit(); break;
     }
   }
 
@@ -11164,7 +12797,19 @@ self.onmessage=e=>{chain=chain.then(()=>handle(e.data));};`;
     if(needLens||outlining)flash('Finishing lens blur\u2026');
     const lensDone=(needLens?lensEnsure(item).catch(()=>null):Promise.resolve())
       .then(()=>lensObjSettled(item,edits.lens)).catch(()=>null);
-    Promise.all([healSettled(item),lensDone]).then(()=>{
+    // selections still being made are waited for too, and things tapped to be
+    // removed. One that can't be made stops here: saving the photo without
+    // that mask's edits, and not a word, would be worse
+    const sel=selSettled(item,edits.masks), taps=healTaps.some(t=>t.item===item);
+    if(sel.busy)flash('Finishing the selection\u2026',60000); else if(taps)flash('Finishing Remove\u2026',60000);
+    Promise.all([healDone(item),lensDone,sel.done]).then(r=>{
+    if(r[2]){
+      exporting=false;
+      flash('Couldn\u2019t select the '+r[2]+' \u2014 press Apply to try again, or delete that mask',5000);
+      if(currentTab==='mask')syncSelUI();
+      return;
+    }
+    if(sel.busy||taps)flash('Saving\u2026');
     try{
     const off=document.createElement('canvas');
     off.width=targetW; off.height=targetH;
@@ -11174,6 +12819,7 @@ self.onmessage=e=>{chain=chain.then(()=>handle(e.data));};`;
     // full-size developed copies are only needed once
     if(item&&item._devCache)item._devCache.clear();
     lensCacheA=lensCacheB=lensCacheP=null;
+    snapForget();
     if(item)item._healImg=null;
     off.toBlob(blob=>{
       const reader=new FileReader();
