@@ -3428,8 +3428,8 @@
   function partCanvas(m,w,h,baseCtx,baseSig,space){
     const ai=isAiPart(m.type);
     if(!space||!(ai||partSnaps(m)))return buildComponentCanvas(m,w,h,baseCtx,baseSig,space);
-    const item=queue[queueIdx], e=ai?selFor(item,m):null;
-    if(ai&&(!e||e.state!=='ready'))return newCanvas(w,h);
+    const item=queue[queueIdx], e=ai?selShown(item,m):null;
+    if(ai&&!e)return newCanvas(w,h);
     const cw=Math.max(1,Math.round(w)), ch=Math.max(1,Math.round(h)), sig=partSig(item,m,e);
     const key=sig+'#'+placeKey(cw,ch,space)+'#'+(space.p.img._srcKey||'');
     const hit=snapCache.get(key);
@@ -3930,13 +3930,20 @@
     const el=id=>document.getElementById('mask-ai-'+id);
     el('prog').hidden=st!=='busy';
     if(st==='busy'){el('bar').style.width=Math.round((e.frac||0)*100)+'%';el('step').textContent=e.text;}
+    // something to add to or take from: also when no subject was found at all
+    const fix=canFix(c.type)&&(st==='ready'||st==='none'||(st==='busy'&&!!selFixes(c)));
+    if(!fix||(fixPart&&fixPart!==c.cid)){fixMode=null;fixPart=null;}
+    el('fix').hidden=!fix;
+    ['add','out'].forEach(k=>{const b=document.getElementById('mask-fix-'+k);b.classList.toggle('on',fixMode===k);b.setAttribute('aria-pressed',String(fixMode===k));});
     const msg=st==='failed'?e.err
+      :fixMode&&st!=='busy'?(selFixes(c)&&e.missed?e.missed+'.'
+        :tap+(fixMode==='add'?' a part that was missed':' a part that shouldn\u2019t be selected')+(selFixes(c)?', or the same spot again for more or less of it.':'.'))
       :st==='none'?SEL_TEXT[kind].none
       :st==='busy'?(/^Downloading/.test(e.text)?'Only this first time: it stays on this device, and your photo is never uploaded. You can carry on editing.':'')
       :st==='tap'?tap+' what you want to select on the photo.'
       :kind==='object'?(e.maps.length>1?tap+' it again for more or less of it, or '+tap.toLowerCase()+' something else.':tap+' something else to select that instead.')
       :kind==='depth'?'0 is the nearest thing in the photo, 100 the farthest.'
-      :kind==='subject'?'Not what you wanted? Use Object and '+tap.toLowerCase()+' it.':'';
+      :kind==='subject'?'Missing a part, or too much? Put it right below. For something else entirely, use Object and '+tap.toLowerCase()+' it.':'';
     el('msg').hidden=!msg; el('msg').textContent=msg;
     el('msg').classList.toggle('bad',st==='failed');
     el('retry').hidden=st!=='failed';
@@ -3947,8 +3954,31 @@
     const c=currentTab==='mask'&&curMask()?activeComp():null;
     syncSelUI(); scheduleDraw();
     if(!c||!isAiPart(c.type)||selKey(c)!==e.key)return;
-    if(e.state==='ready')haptic(8);
+    if(e.state==='ready'){haptic(8);if(e.missed)flash(e.missed,2400);}
     else flash({none:{subject:'No clear subject found',sky:'No sky found',object:'Nothing to outline there'}[e.kind]||'',failed:'That didn\u2019t work \u2014 try again'}[e.state],2400);
+  }
+  // Add or take out: taps on the photo put the selection right until it is
+  // switched off, or another part or tab is chosen
+  let fixMode=null, fixPart=null;
+  window.feFixMode=function(mode){
+    const c=activeComp(); if(!c||!canFix(c.type))return;
+    fixMode=fixMode===mode?null:mode; fixPart=fixMode?c.cid:null;
+    eyedropMode=false; syncSelUI(); scheduleOverlay();
+  };
+  // Add always means more of the photo gets this mask's edits, and take out
+  // less, however the mask is turned round: Background is the subject's
+  // opposite, an inverted or subtracted part is another
+  function fixAt(m,c,f){
+    const o=frameToOrig(f.x,f.y);
+    if(!(o.u>=0&&o.u<=1&&o.v>=0&&o.v<=1))return;
+    const turned=(m.invert?1:0)+(c.type==='background'?1:0)+(c.mode==='subtract'?1:0), on=(fixMode==='add')===(turned%2===0)?1:0;
+    const taps=(c.taps||[]).slice(), last=taps[taps.length-1], at=last&&origToFrame(last.u,last.v);
+    if(taps.length>=40){flash('That is as many taps as one selection takes');return;}
+    pushHistory();
+    if(at&&last.on===on&&Math.hypot(f.x-at.x,f.y-at.y)<=(COARSE?22:12))taps[taps.length-1]=Object.assign({},last,{lv:(last.lv||0)+1});
+    else taps.push({u:o.u,v:o.v,on,lv:0});
+    c.taps=taps;
+    haptic(8); syncSelUI(); scheduleDraw();
   }
   window.feAiRetry=function(){
     const item=queue[queueIdx], c=activeComp(), e=c&&selFor(item,c);
@@ -3965,7 +3995,7 @@
       if(c.type==='background')m.invert=!m.invert;
       m.type='object'; m.name='Object';
     }
-    Object.assign(c,{type:'object',u:null,v:null,lv:0});
+    Object.assign(c,{type:'object',u:null,v:null,lv:0,taps:[]});
     renderMaskUI(); scheduleDraw();
     flash((COARSE?'Tap':'Click')+' what you want on the photo');
   };
@@ -4001,7 +4031,7 @@
     const e=c.u==null?null:selFor(queue[queueIdx],c), at=c.u==null?null:origToFrame(c.u,c.v);
     pushHistory();
     if(e&&e.state==='ready'&&e.maps.length>1&&Math.hypot(f.x-at.x,f.y-at.y)<=(COARSE?22:12))c.lv=(c.lv||0)+1;
-    else{c.u=o.u;c.v=o.v;c.lv=0;}
+    else{c.u=o.u;c.v=o.v;c.lv=0;c.taps=[];}
     haptic(8);
     syncSelUI(); scheduleDraw();
   }
@@ -4129,6 +4159,10 @@
         <p class="mask-ai-msg" id="mask-ai-msg" aria-live="polite" hidden></p>
         <button type="button" class="fe-reset-btn" id="mask-ai-retry" onclick="feAiRetry()" hidden>Try again</button>
         <button type="button" class="fe-reset-btn" id="mask-ai-pick" onclick="feAiPick()" hidden>Pick it with Object</button>
+        <span class="mask-fix" id="mask-ai-fix" hidden>
+          <button type="button" class="fe-reset-btn" id="mask-fix-add" onclick="feFixMode('add')" aria-pressed="false" title="Tap a part that was missed">+ Add a part</button>
+          <button type="button" class="fe-reset-btn" id="mask-fix-out" onclick="feFixMode('out')" aria-pressed="false" title="Tap a part that shouldn\u2019t be selected">\u2212 Take a part out</button>
+        </span>
       </div>
       <div class="fe-mask-shape">
         ${MASK_PROPS.map(pr=>{
@@ -4263,8 +4297,21 @@
     const comp=activeComp(); if(!comp||!imgEl)return;
     const g=ctx;
     if(comp.type==='brush'){ if(brushCursor&&!eyedropMode)drawBrushCursor(g,comp); return; }
+    if(selFixes(comp)){
+      const busy=selFor(queue[queueIdx],comp).state==='busy';
+      if(busy&&comp.type!=='object')scheduleOverlay();
+      comp.taps.forEach((t,i)=>{
+        const p=origToFrame(t.u,t.v);
+        if(busy&&i===comp.taps.length-1){drawWorking(g,p);return;}
+        // a plus where something was added, a minus where it was taken out
+        g.save(); g.beginPath(); g.arc(p.x,p.y,6.5,0,Math.PI*2); g.fillStyle=t.on?'rgba(154,204,138,.95)':'rgba(236,180,160,.95)';
+        g.strokeStyle='rgba(0,0,0,.6)'; g.lineWidth=1.5; g.fill(); g.stroke();
+        g.strokeStyle='#15180f'; g.beginPath(); g.moveTo(p.x-3,p.y); g.lineTo(p.x+3,p.y); if(t.on){g.moveTo(p.x,p.y-3);g.lineTo(p.x,p.y+3);} g.stroke(); g.restore();
+      });
+    }
     if(comp.type==='object'&&comp.u!=null){
-      const e=selFor(queue[queueIdx],comp), p=origToFrame(comp.u,comp.v);
+      const e=selFixes(comp)?{state:selFor(queue[queueIdx],comp).state==='busy'?'fixing':'ready'}:selFor(queue[queueIdx],comp), p=origToFrame(comp.u,comp.v);
+      if(e.state==='fixing')scheduleOverlay();
       if(e.state==='busy'){drawWorking(g,p);scheduleOverlay();}
       else{g.save();g.beginPath();g.arc(p.x,p.y,4,0,Math.PI*2);g.fillStyle='rgba(154,204,138,.95)';g.strokeStyle='rgba(0,0,0,.6)';g.lineWidth=1.5;g.fill();g.stroke();g.restore();}
       return;
@@ -4446,6 +4493,7 @@
     const comp=activeComp(); if(!comp||!imgEl)return false;
     const f=framePt(e), I=frameToImg(f.x,f.y);
 
+    if(fixMode&&canFix(comp.type)){handleDrag=null;tapOnPhoto(e,isTouch,p=>{if(fixMode)fixAt(m,comp,p);});return 'consumed';}
     if(comp.type==='object'){handleDrag=null;tapOnPhoto(e,isTouch,p=>pickObjectAt(comp,p));return 'consumed';}
     if(eyedropMode&&(comp.type==='lum'||comp.type==='color'||comp.type==='depth')){
       pickRangeFromPhoto(comp,f);
@@ -4527,7 +4575,7 @@
     const comp=inside?activeComp():null;
     let cursor='default';
     if(comp){
-      if(eyedropMode||comp.type==='brush'||comp.type==='object')cursor='crosshair';
+      if(eyedropMode||fixMode||comp.type==='brush'||comp.type==='object')cursor='crosshair';
       else if((comp.type==='linear'||comp.type==='radial')&&comp.placed===false)cursor='crosshair';
       else if(comp.type==='linear'||comp.type==='radial'){
         const hit=maskHitTest(e,false);
@@ -4816,7 +4864,7 @@
     if(!item||!(o.u>=0&&o.u<=1&&o.v>=0&&o.v<=1))return;
     const key=objKey(o.u,o.v), had=item._sel&&item._sel.get(key);
     if(had&&had.state==='failed')item._sel.delete(key);
-    const e=(item._sel&&item._sel.get(key))||selAsk(item,key,'object',o.u,o.v), t={item,u:o.u,v:o.v,e};
+    const e=(item._sel&&item._sel.get(key))||selAsk(item,key,{type:'object',u:o.u,v:o.v}), t={item,u:o.u,v:o.v,e};
     healTaps.push(t);
     haptic(8);
     t.p=Promise.resolve(e.p).then(()=>{
@@ -5886,30 +5934,46 @@ self.onmessage=e=>{chain=chain.then(()=>handle(e.data));};`;
     sky:{busy:'Finding the sky\u2026',none:'No sky found in this photo. If there is some, pick it yourself with Object.'},
     object:{busy:'Outlining it\u2026',none:'Couldn\u2019t outline anything there. Try tapping nearer its middle.'},
     depth:{busy:'Measuring distances\u2026',none:''},
+    fixed:{busy:'Looking at what you tapped\u2026',none:''},
   };
   // the question a mask part asks (Background is the same as Subject)
   function selKind(m){return m.type==='background'?'subject':m.type;}
-  function selKey(m){const k=selKind(m);return k!=='object'?k:m.u==null?null:objKey(m.u,m.v);}
+  function selKey(m){
+    const k=selKind(m), b=k!=='object'?k:m.u==null?null:objKey(m.u,m.v);
+    return b&&selFixes(m)?b+'*'+(m.lv||0)+m.taps.map(t=>(t.on?'+':'-')+t.u.toFixed(4)+','+t.v.toFixed(4)+'*'+(t.lv||0)).join(''):b;
+  }
+  // parts added and taken out by tapping (see PUTTING A SELECTION RIGHT)
+  function canFix(t){return isAiPart(t)&&t!=='depth';}
+  function selFixes(m){return canFix(m.type)&&!!(m.taps&&m.taps.length);}
   function objKey(u,v){return 'o'+u.toFixed(4)+','+v.toFixed(4);}
   // Its answer, {state: busy, ready, none or failed, ...}; asked now if it
   // hasn't been
   function selFor(item,m){
     const key=item&&selKey(m);
     if(!key)return null;
-    return (item._sel&&item._sel.get(key))||selAsk(item,key,selKind(m),m.u,m.v);
+    return (item._sel&&item._sel.get(key))||selAsk(item,key,m);
   }
-  function selAsk(item,key,kind,u,v){
-    const map=item._sel||(item._sel=new Map());
+  // What there is to draw: its answer or, while a tapped part is being looked
+  // at, the selection as it was before that tap
+  function selShown(item,m){
+    let e=selFor(item,m);
+    while(e&&e.state!=='ready'&&e.prev)e=e.prev;
+    return e&&e.state==='ready'?e:null;
+  }
+  function selAsk(item,key,m){
+    const map=item._sel||(item._sel=new Map()), kind=selFixes(m)?'fixed':selKind(m);
+    const q={type:m.type,u:m.u,v:m.v,lv:m.lv||0,taps:(m.taps||[]).map(t=>Object.assign({},t))};
     const e={id:++selSeq,key,kind,state:'busy',text:SEL_TEXT[kind].busy,frac:0,err:'',p:null};
     map.set(key,e);
     // taps add up: the oldest outlines go, and are made again if an undo needs them
     const ed=queue[queueIdx]===item?edits:item.edits, used=new Set();
-    ((ed&&ed.masks)||[]).forEach(m=>(m.components||[]).forEach(c=>{if(c.type==='object')used.add(selKey(c));}));
-    const taps=[...map.values()].filter(o=>o.kind==='object'&&o.state!=='busy'&&!used.has(o.key));
+    ((ed&&ed.masks)||[]).forEach(m=>(m.components||[]).forEach(c=>{if(c.type==='object'||selFixes(c))used.add(selKey(c));}));
+    const taps=[...map.values()].filter(o=>(o.kind==='object'||o.kind==='fixed')&&o.state!=='busy'&&!used.has(o.key));
     while(taps.length>7)map.delete(taps.shift().key);
     const say=(text,frac)=>{e.text=text;e.frac=frac;if(queue[queueIdx]===item)selSay(e);};
-    const job={subject:selSubject,sky:selSky,depth:selDepth,object:selObject}[kind];
-    e.p=Promise.resolve().then(()=>job(item,say,u,v))
+    const job={subject:selSubject,sky:selSky,depth:selDepth,object:selObject,fixed:selFixed}[kind];
+    if(kind==='fixed')e.prev=selFor(item,Object.assign({},q,{taps:q.taps.slice(0,-1)}));
+    e.p=Promise.resolve().then(()=>kind==='fixed'?job(item,say,q,e.prev):job(item,say,q.u,q.v))
       .then(r=>{if(r)Object.assign(e,r);e.state=r?'ready':'none';},
             err=>{e.state='failed';e.err=aiErrText(err);console.warn('AI selection:',err);})
       .then(()=>{e.p=null;if(queue[queueIdx]===item)selDone(e);return e;});
@@ -5920,7 +5984,7 @@ self.onmessage=e=>{chain=chain.then(()=>handle(e.data));};`;
   function selWaiting(m){
     if(!isAiPart(m.type))return false;
     const e=selFor(queue[queueIdx],m);
-    return !e||e.state==='busy'||e.state==='failed';
+    return !e||((e.state==='busy'||e.state==='failed')&&!selShown(queue[queueIdx],m));
   }
   // Every selection this photo's masks depend on, made before an export. One
   // that failed is given another go; gives the kind that still failed, or null
@@ -6095,6 +6159,111 @@ self.onmessage=e=>{chain=chain.then(()=>handle(e.data));};`;
     // tapping it again goes round its other sizes, in order
     const sizes=list.slice(0,4).sort((a,b)=>a.area-b.area);
     return {mw,mh,maps:sizes.map(c=>({m:selBytes(c.m,n),area:c.area})),first:sizes.indexOf(list[0])};
+  }
+
+  // ── PUTTING A SELECTION RIGHT ──
+  // A tap adds what is there to a selection, or takes it out. The outline model
+  // says what the point belongs to: a hand, rather than the hand with the calf
+  // it lies on. Where that isn't the part that was meant, tapping it again goes
+  // round its other sizes, as it does for an Object. Each tap works on what the
+  // ones before it left, and only its own part is new work.
+  async function selFixed(item,say,q,prev){
+    if(prev.p)await prev.p;
+    if(prev.state==='failed'){item._sel.delete(prev.key);throw new Error(prev.err||'no selection');}
+    await selSam(item,say,0,0.9);
+    say(SEL_TEXT.fixed.busy,0.95);
+    const G=selGrid(item), {mw,mh}=G, n=mw*mh, t=q.taps[q.taps.length-1];
+    // nothing found before (no clear subject): start from nothing
+    const at=prev.state==='ready'?prev.maps[prev.maps.length>1?(((prev.first+q.lv)%prev.maps.length)+prev.maps.length)%prev.maps.length:0].m:new Uint8Array(n);
+    const out={mw,mh,maps:[{m:at}],first:0,inn:prev.inn,out:prev.out,zone:prev.zone,missed:''};
+    const list=await selParts(item,G,at,prev.id,t);
+    if(!list.length){out.missed=list.why;return out;}
+    const sizes=list.slice().sort((a,b)=>a.area-b.area), k=sizes.length, S=sizes[(((sizes.indexOf(list[0])+(t.lv||0))%k)+k)%k].m;
+    out.maps=[{m:t.on?selJoin(at,S,mw,mh):selCut(at,S,mw,mh)}];
+    return out;
+  }
+  // What a tapped point could mean for a selection: the parts to add, or to take
+  // out, likeliest first. The model is asked about the point alone, and about
+  // the point with the selection (or as what isn't part of it); of each answer
+  // only the piece the tap is on counts, where it would change something. A tap
+  // right beside the selection is after a bit that was missed, so a big piece
+  // is unlikely there; one further off may well be another whole thing.
+  async function selParts(item,G,at,was,t){
+    const keep=item._parts||(item._parts=new Map()), key=was+(t.on?'+':'-')+objKey(t.u,t.v), hit=keep.get(key);
+    if(hit)return hit;
+    const {mw:w,mh:h}=G, n=w*h, L=Math.max(w,h), S=item._sam, sel=new Uint8Array(n), r=[];
+    let ns=0;
+    for(let p=0;p<n;p++)if(at[p]>127){sel[p]=1;ns++;}
+    const px=Math.min(w-1,(t.u*w)|0), py=Math.min(h-1,(t.v*h)|0), free=p=>t.on?!sel[p]:!!sel[p];
+    // the nearest place to (px,py) that passes, within R
+    const near=(ok,R)=>{
+      let best=-1, bd=R*R+1;
+      for(let y=Math.max(0,py-R);y<=Math.min(h-1,py+R);y++)for(let x=Math.max(0,px-R);x<=Math.min(w-1,px+R);x++){
+        const d=(x-px)*(x-px)+(y-py)*(y-py); if(d<bd&&ok(y*w+x)){bd=d;best=y*w+x;}}
+      return {p:best,d:best<0?R:Math.sqrt(bd)};
+    };
+    const done=why=>{r.why=why;keep.set(key,r);if(keep.size>4)keep.delete(keep.keys().next().value);return r;};
+    if(near(free,Math.round(L*0.012)).p<0)return done(t.on?'That part is selected already':'That part isn\u2019t selected');
+    const far=t.on&&ns?smooth((near(p=>!!sel[p],Math.round(L*0.1)).d/L-0.02)/0.08):1, room=t.on?0.2+1.3*far:0.6;
+    const all=(await samDecode(G,S,[t.u,t.v],[1])).map(c=>({c:selFacts(c,G),alone:true}));
+    const ins=ns?selPoints(sel,w,h,5).filter(q=>Math.hypot(q[0]*w-px,q[1]*h-py)>L*0.06).slice(0,3):[];
+    if(ins.length)(await samDecode(G,S,[t.u,t.v].concat(ins.flat()),[t.on?1:0].concat(ins.map(()=>1)))).forEach(c=>all.push({c,alone:false}));
+    const stack=new Int32Array(n);
+    // the connected stretch around p where v passes lim and there is something to change
+    const flood=(v,s,lim)=>{
+      const on=new Uint8Array(n); let k=0, c=0;
+      const go=p=>{if(!on[p]&&free(p)&&v(p)>lim){on[p]=1;stack[k++]=p;c++;}};
+      go(s);
+      while(k){const p=stack[--k], x=p%w; if(x>0)go(p-1); if(x<w-1)go(p+1); if(p>=w)go(p-w); if(p<n-w)go(p+w);}
+      return {on,c};
+    };
+    for(const {c,alone} of all){
+      if(c.score<0.5)continue;
+      const v=!t.on&&!alone?p=>1-c.m[p]:p=>c.m[p], s=near(p=>free(p)&&v(p)>0.5,Math.round(L*0.012)).p;
+      if(s<0)continue;
+      const part=flood(v,s,0.5), wide=flood(v,s,0.05);
+      if(part.c<Math.max(12,n*0.0001)||(!t.on&&part.c>ns*0.92))continue;
+      let sure=0;
+      for(let p=0;p<n;p++)if(part.on[p]&&v(p)>0.95)sure++;
+      const steady=sure/wide.c, size=part.c/Math.max(ns,n*0.02);
+      if(steady<0.25)continue;
+      const stands=alone&&ns?1-far*0.45*(1-Math.min(1,c.front+c.behind*0.6)):1;
+      r.push({v,on:part.on,area:part.c,worth:Math.min(1,c.score)*steady*stands/(1+(size/room)*(size/room))});
+    }
+    r.sort((a,b)=>b.worth-a.worth);
+    for(let i=0;i<r.length;i++)for(let j=r.length-1;j>i;j--)if(selOverlap(r[i].on,r[j].on,n)>0.85)r.splice(j,1);
+    r.splice(4);
+    r.forEach(c=>{
+      // its soft edge comes along, the model's faint doubts elsewhere don't
+      const b=Float32Array.from(c.on), g=new Float32Array(n), m=new Float32Array(n);
+      morph(b,g,w,h,2,true);
+      for(let p=0;p<n;p++)if(g[p]>0.5)m[p]=c.v(p);
+      selSettle(m,w,h);
+      if(G.depthF){const z=maskMedianDepth(m,G.depthF,n);if(z!=null)maskFillHoles(m,w,h,G.depthF,z);}
+      c.m=selBytes(m,n); c.v=c.on=null;
+    });
+    return done('Couldn\u2019t tell what that is \u2014 try nearer its middle');
+  }
+  // Two outlines drawn apart rarely meet exactly: the hairline left between a
+  // wrist and its sleeve is closed, and nothing else
+  function selJoin(a,s,w,h){
+    const n=w*h, o=new Uint8Array(n), r=Math.max(2,Math.round(Math.max(w,h)*0.007)), F=()=>new Float32Array(n);
+    const u=F(), nw=F(), old=F(), x=F(), shut=F();
+    for(let p=0;p<n;p++){o[p]=Math.max(a[p],s[p]);u[p]=o[p]>127?1:0;old[p]=a[p]>127?1:0;nw[p]=s[p]>127&&!old[p]?1:0;}
+    morph(u,x,w,h,r,true); morph(x,shut,w,h,r,false);
+    morph(nw,x,w,h,r+1,true); morph(old,u,w,h,r+1,true);
+    for(let p=0;p<n;p++)if(o[p]<128&&shut[p]>0.5&&x[p]>0.5&&u[p]>0.5)o[p]=255;
+    return o;
+  }
+  // and the thread left along the edge of a part taken out goes with it
+  function selCut(a,s,w,h){
+    const n=w*h, o=new Uint8Array(n), r=Math.max(1,Math.round(Math.max(w,h)*0.004)), F=()=>new Float32Array(n);
+    const rem=F(), cut=F(), x=F(), y=F();
+    for(let p=0;p<n;p++){o[p]=Math.min(a[p],255-s[p]);rem[p]=o[p]>127?1:0;cut[p]=s[p]>127&&a[p]>127?1:0;}
+    morph(rem,x,w,h,r,false); morph(x,y,w,h,r+1,true);          // what is solid
+    morph(cut,x,w,h,r*3,true);                                   // what is beside the cut
+    for(let p=0;p<n;p++)if(x[p]>0.5&&y[p]<0.5)o[p]=0;
+    return o;
   }
 
   // ── Subject ──
@@ -6905,6 +7074,7 @@ self.onmessage=e=>{chain=chain.then(()=>handle(e.data));};`;
     if(tab==='frame')view={z:1,x:0,y:0};      // crop against the whole frame
     if(tab!=='adjust'&&pointPick){pointPick=false;syncPointUI();}
     if(tab!=='adjust'&&wbPick){wbPick=false;syncWbUI();}
+    fixMode=null; fixPart=null;
     if(tab!=='adjust'){lensMode=null;lensStroke=null;lensCursor=null;lensView=false;lensTintFx=null;lensFx=null;}
     lensPress=null;
     healCursor=null; healStroke=null;
@@ -7801,6 +7971,8 @@ self.onmessage=e=>{chain=chain.then(()=>handle(e.data));};`;
       // its own, the way Lightroom's sync leaves them out by default
       const own=item.edits||blankEdits(), copy=JSON.parse(JSON.stringify(edits));
       copy.heal=own.heal||[];
+      // so do the spots tapped to put a selection right
+      (copy.masks||[]).forEach(m=>(m.components||[]).forEach(c=>{if(c.taps)c.taps=[];}));
       // lens blur settings travel; where to focus and refine strokes don't
       copy.lens=edits.lens?Object.assign({},JSON.parse(JSON.stringify(edits.lens)),{focus:null,strokes:[]}):null;
       ADJUSTMENTS.forEach(a=>{if(a.group==='geometry')copy[a.key]=own[a.key]||0;});
@@ -9369,6 +9541,7 @@ self.onmessage=e=>{chain=chain.then(()=>handle(e.data));};`;
         if(wbPick){window.feWbPick();break;}
         if(pointPick){pointPick=false;syncPointUI();idleCursor();break;}
         if(lensMode){window.feLensMode(lensMode);break;}
+        if(fixMode){window.feFixMode(fixMode);break;}
         if(currentTab==='mask'&&activeMaskId){window.feSelectMask(activeMaskId);break;}
         if(currentTab==='heal'&&activeSpotId){activeSpotId=null;syncHealUI();scheduleOverlay();break;}
         if(splitView){window.feToggleSplit();break;}

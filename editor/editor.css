@@ -946,3 +946,7 @@ input#frame-zoom-slider{
 .fe-menu p{margin:.3rem .7rem .4rem;font-size:.74rem;line-height:1.5;color:#a5a59b;}
 #fe-copy-btn[aria-expanded="true"]{border-color:#7aaa6a;color:#9acc8a;background:#1c241c;}
 @media (pointer:coarse){.fe-menu button{min-height:48px;}.fe-menu kbd{display:none;}}
+
+/* ── Putting an AI selection right ── */
+.mask-fix{display:flex;gap:.45rem;flex:1 1 100%;}
+@media(max-width:600px){.mask-fix .fe-reset-btn{flex:1;}}
