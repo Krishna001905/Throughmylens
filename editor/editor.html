@@ -6,7 +6,7 @@
       <span class="fe-title" id="fe-title">Frame &amp; Crop</span>
       <span class="fe-pill-counter" id="frame-counter"></span>
     </div>
-    <div style="display:flex;align-items:center;gap:.6rem;">
+    <div class="fe-top-btns">
       <button class="fe-icon-btn" id="fe-undo-btn" onclick="feUndo()" title="Undo (Ctrl+Z)" aria-label="Undo" disabled>
         <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
           <path d="M3 8h7a3.5 3.5 0 0 1 0 7H7"/><path d="M6 5L3 8l3 3"/>
@@ -22,7 +22,19 @@
           <path d="M8 1.6l1.5 3.4L13 6.5l-3.5 1.5L8 11.4 6.5 8 3 6.5 6.5 5z"/><path d="M12.5 10.5l.7 1.5 1.5.7-1.5.7-.7 1.5-.7-1.5-1.5-.7 1.5-.7z"/>
         </svg>
       </button>
-      <div class="fe-divider" style="height:20px;margin:0 .2rem;"></div>
+      <div class="fe-menu-wrap" id="fe-menu-wrap">
+        <button class="fe-icon-btn" id="fe-copy-btn" onclick="feEditsMenu()" title="Copy or paste edits" aria-label="Copy or paste edits" aria-haspopup="true" aria-expanded="false" aria-controls="fe-edits-menu">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 5.5V4A1.5 1.5 0 0 0 9 2.5H4A1.5 1.5 0 0 0 2.5 4v5A1.5 1.5 0 0 0 4 10.5h1.5"/>
+          </svg>
+        </button>
+        <div class="fe-menu" id="fe-edits-menu" hidden>
+          <button type="button" id="fe-copy" onclick="feCopyEdits()">Copy edits<kbd>Ctrl C</kbd></button>
+          <button type="button" id="fe-paste" onclick="fePasteEdits()">Paste edits<kbd>Ctrl V</kbd></button>
+          <p id="fe-menu-note"></p>
+        </div>
+      </div>
+      <div class="fe-divider"></div>
       <button class="fe-close" onclick="frameSkipAll()" title="Close without framing">
         <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
           <path d="M2 2l10 10M12 2L2 12"/>

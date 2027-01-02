@@ -16,7 +16,16 @@
   padding:0 1.4rem;height:52px;flex-shrink:0;
   background:#161616;border-bottom:1px solid #2a2a2a;
 }
-.fe-title-group{display:flex;align-items:center;gap:.9rem;}
+.fe-title-group{display:flex;align-items:center;gap:.9rem;min-width:0;white-space:nowrap;}
+.fe-title-group .fe-title{overflow:hidden;text-overflow:ellipsis;}
+.fe-top-btns{display:flex;align-items:center;gap:.6rem;flex-shrink:0;}
+.fe-top-btns .fe-divider{height:20px;margin:0 .2rem;}
+@media(max-width:600px){
+  /* room for five buttons: with several photos open, the count says enough */
+  .fe-top-btns{gap:.3rem;}
+  .fe-top-btns .fe-divider{display:none;}
+  .fe-title:has(+ .fe-pill-counter.visible){display:none;}
+}
 .fe-title{font-family:var(--fd);font-size:1.05rem;font-weight:300;color:#e8e0d4;letter-spacing:.01em;}
 .fe-pill-counter{
   background:#2a2a2a;color:#8a8a7a;border-radius:20px;
@@ -922,3 +931,18 @@ input#frame-zoom-slider{
 .fe-trouble p{margin:.15rem 0 0;}
 .fe-trouble .fe-trouble-rest{margin-top:1rem;color:#a5a59b;}
 .fe-trouble .fe-confirm-btn{margin:1.2rem 0 0 auto;min-height:44px;min-width:6rem;justify-content:center;}
+
+/* ── Copy and paste edits ── */
+.fe-menu-wrap{position:relative;display:flex;}
+.fe-menu{position:absolute;right:0;top:calc(100% + .5rem);z-index:30;width:15.5rem;box-sizing:border-box;padding:.4rem;
+  background:#1c1c1b;border:1px solid #3a3a38;border-radius:8px;box-shadow:0 10px 30px rgba(0,0,0,.5);font-family:var(--fb);font-weight:300;}
+.fe-menu[hidden]{display:none;}
+.fe-menu button{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:40px;padding:.4rem .7rem;background:none;border:0;border-radius:5px;
+  color:#ecebe8;font:inherit;font-size:.88rem;text-align:left;cursor:pointer;}
+.fe-menu button:hover:not(:disabled){background:#262b22;}
+.fe-menu button:focus-visible{outline:2px solid #7aaa6a;outline-offset:-2px;}
+.fe-menu button:disabled{opacity:.4;cursor:default;}
+.fe-menu kbd{font-family:inherit;font-size:.72rem;color:#98988c;}
+.fe-menu p{margin:.3rem .7rem .4rem;font-size:.74rem;line-height:1.5;color:#a5a59b;}
+#fe-copy-btn[aria-expanded="true"]{border-color:#7aaa6a;color:#9acc8a;background:#1c241c;}
+@media (pointer:coarse){.fe-menu button{min-height:48px;}.fe-menu kbd{display:none;}}

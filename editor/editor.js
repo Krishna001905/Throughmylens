@@ -7810,6 +7810,92 @@ self.onmessage=e=>{chain=chain.then(()=>handle(e.data));};`;
     flash('Applied to '+n+' more photo'+(n===1?'':'s'));
   };
 
+  // ── Copy edits, paste edits ──
+  // What one photo's edits look like, to put on another: in this batch, in
+  // another post, or on another day, as the copy is kept on this device. What
+  // belongs to one photo's content stays behind, as with Apply to all: crop,
+  // perspective, heal spots and where to focus. So do masks, which were drawn
+  // for what is in that photo.
+  const COPY_KEY='ttl_copied_edits_v1';
+  let copiedEdits;                    // undefined until looked up
+  function copied(){
+    if(copiedEdits===undefined){
+      copiedEdits=null;
+      try{const c=JSON.parse(localStorage.getItem(COPY_KEY)||'null');if(c&&c.look)copiedEdits=c;}catch(e){}
+    }
+    return copiedEdits;
+  }
+  // A look you saved goes along with edits that use it, so they still look the
+  // same after it has been deleted from the list
+  function withLook(e){
+    const l=customLooks.find(l=>l.id===e.look); delete e.lookDef;
+    if(l)e.lookDef=JSON.parse(JSON.stringify(l));
+    return e;
+  }
+  function lendLook(e){
+    const l=e&&e.lookDef;
+    if(l&&l.id===e.look&&!allLooks().some(x=>x.id===l.id)){customLooks.push(l);return true;}
+    return false;
+  }
+  function copyOf(e){
+    const c=JSON.parse(JSON.stringify(e));
+    delete c.masks; delete c.heal;
+    ADJUSTMENTS.forEach(a=>{if(a.group==='geometry')delete c[a.key];});
+    if(c.lens){c.lens.focus=null;c.lens.strokes=[];}
+    return withLook(c);
+  }
+  function describeEdits(c){
+    const on=g=>ADJUSTMENTS.some(a=>a.group===g&&adjVal(c,a)!==adjDef(a)), out=[];
+    if(c.look!=='original')out.push((allLooks().find(l=>l.id===c.look)||c.lookDef||{name:'a'}).name+' look');
+    if(on('look'))out.push('Lux');
+    if(on('light'))out.push('light'); if(on('colour'))out.push('colour');
+    if(!curveIsIdentity(c.curve))out.push('tone curve');
+    if(mixIsActive(c.mix)||pointsActive(c.points))out.push('colour mixer');
+    if(gradeIsActive(c.grade))out.push('grading');
+    if(on('effects'))out.push('effects'); if(on('detail'))out.push('detail');
+    if(c.lens&&c.lens.on)out.push('lens blur');
+    return out;
+  }
+  window.feCopyEdits=function(){
+    const c=copyOf(edits), what=describeEdits(c);
+    window.feEditsMenu(false);
+    if(!what.length){flash(isEdited(edits)?'Only crop, masks and heal spots here \u2014 those stay with this photo':'No edits on this photo to copy',2600);return;}
+    copiedEdits=c;
+    try{localStorage.setItem(COPY_KEY,JSON.stringify(c));}catch(e){}
+    haptic(8); flash('Copied: '+what.join(', '),2200);
+  };
+  window.fePasteEdits=function(){
+    const c=copied();
+    window.feEditsMenu(false);
+    if(!c){flash('Nothing copied yet',1800);return;}
+    pushHistory();
+    const own=edits, e=Object.assign(blankEdits(),JSON.parse(JSON.stringify(c)));
+    e.masks=own.masks||[]; e.heal=own.heal||[];
+    ADJUSTMENTS.forEach(a=>{if(a.group==='geometry')e[a.key]=own[a.key]||0;});
+    // this photo's own focus and refine strokes stay, even while the blur is off
+    if(e.lens){if(own.lens){e.lens.focus=own.lens.focus;e.lens.strokes=own.lens.strokes||[];}}
+    else if(own.lens)e.lens=Object.assign({},own.lens,{on:false});
+    edits=e; if(queue[queueIdx])queue[queueIdx].edits=edits;
+    pointSel=0;
+    if(lendLook(e))buildLookStrip();
+    syncEditUI(); if(currentTab==='mask')renderMaskUI();
+    lensForCopied(queue[queueIdx]);
+    scheduleDraw(); haptic(8); flash('Edits pasted \u2014 Undo takes them off',2200);
+  };
+  window.feEditsMenu=function(open){
+    const m=document.getElementById('fe-edits-menu'), b=document.getElementById('fe-copy-btn'); if(!m)return;
+    if(open==null)open=m.hidden;
+    if(m.hidden===!open)return;
+    m.hidden=!open; b.setAttribute('aria-expanded',String(open));
+    if(!open){document.removeEventListener('pointerdown',menuAway,true);return;}
+    const c=copied(), p=document.getElementById('fe-paste');
+    p.disabled=!c;
+    document.getElementById('fe-menu-note').textContent=(c?'Copied: '+describeEdits(c).join(', ')+'.':'Nothing copied yet.')+
+      ' Crop, heal spots, masks and focus stay with each photo.';
+    document.addEventListener('pointerdown',menuAway,true);
+  };
+  function menuAway(e){const w=document.getElementById('fe-menu-wrap');if(!w||!w.contains(e.target))window.feEditsMenu(false);}
+
   function flash(msg,ms){
     const el=document.getElementById('fe-toast');
     if(!el)return;
@@ -8023,7 +8109,7 @@ self.onmessage=e=>{chain=chain.then(()=>handle(e.data));};`;
   window.openFrameEditor=function(files,opts){
     queue=[];results=[];queueIdx=0;
     const back=opts&&opts.restore;
-    keepOn=false; keepLast='';
+    keepOn=false; keepLast=''; copiedEdits=undefined; window.feEditsMenu(false);      // another tab may have copied since
     const again=!!(opts&&opts.again);
     lockedRatio=(opts&&opts.lockRatio)||null;
     cancelled=false;
@@ -8073,6 +8159,7 @@ self.onmessage=e=>{chain=chain.then(()=>handle(e.data));};`;
       if(back)slots.forEach((s,i)=>{
         const it=s&&back.items&&back.items[i]; if(!it)return;
         s.edits=Object.assign(blankEdits(),it.edits||{}); s.geo=it.geo||null;
+        lendLook(s.edits);
       });
       if(again)slots.forEach(s=>{if(s){s.again=true;s.same=!!opts.same;}});
       queue=slots.filter(Boolean);
@@ -8112,6 +8199,15 @@ self.onmessage=e=>{chain=chain.then(()=>handle(e.data));};`;
     const hint=document.getElementById('fe-hint');
     if(hint){hint.classList.remove('hidden');clearTimeout(hintTimer);hintTimer=setTimeout(()=>hint.classList.add('hidden'),3000);}
     loadQueueItem(from||0);
+  }
+
+  // lens blur copied here from another photo: analyse this one too, if
+  // the AI is already loaded (otherwise the section offers a button)
+  function lensForCopied(item){
+    if(!item||!edits.lens||!edits.lens.on||(item._lens&&item._lens.ready)||!ai.sess.depth||lensBusy)return;
+    lensBusy=true; lensProgress={text:'Analysing this photo\u2026',frac:0.3};
+    lensEnsure(item,lensMsgProgress).catch(()=>{lensError='Couldn\u2019t analyse this photo. Try again.';})
+      .then(()=>{lensBusy=false;lensProgress=null;if(queue[queueIdx]===item){syncLensUI();scheduleDraw();}});
   }
 
   // The frame a photo starts in
@@ -8159,13 +8255,7 @@ self.onmessage=e=>{chain=chain.then(()=>handle(e.data));};`;
     lensMode=null; lensView=false; lensError=null; lensStroke=null;
     lensPress=null; lensTintFx=null; lensFx=null; lensBandLive=false; lensFlashPending=false;
     if(!edits.heal)edits.heal=[];
-    // lens blur copied here from another photo: analyse this one too, if
-    // the AI is already loaded (otherwise the section offers a button)
-    if(edits.lens&&edits.lens.on&&!(item._lens&&item._lens.ready)&&ai.sess.depth){
-      lensBusy=true; lensProgress={text:'Analysing this photo\u2026',frac:0.3};
-      lensEnsure(item,lensMsgProgress).catch(()=>{lensError='Couldn\u2019t analyse this photo. Try again.';})
-        .then(()=>{lensBusy=false;lensProgress=null;if(queue[queueIdx]===item){syncLensUI();scheduleDraw();}});
-    }
+    lensForCopied(item);
     invalidateMaskCache();
     renderMaskUI();
     syncHealUI();
@@ -9263,6 +9353,12 @@ self.onmessage=e=>{chain=chain.then(()=>handle(e.data));};`;
     const mod=e.ctrlKey||e.metaKey;
     if(mod&&e.key.toLowerCase()==='z'){e.preventDefault();e.shiftKey?window.feRedo():window.feUndo();return;}
     if(mod&&e.key.toLowerCase()==='y'){e.preventDefault();window.feRedo();return;}
+    if(mod&&!e.shiftKey&&!e.altKey&&!(tag==='textarea'||(tag==='input'&&e.target.type!=='range'))&&!String(window.getSelection())){
+      if(e.key.toLowerCase()==='c'){e.preventDefault();window.feCopyEdits();return;}
+      if(e.key.toLowerCase()==='v'){e.preventDefault();window.fePasteEdits();return;}
+    }
+    if(mod)return;      // the browser's own shortcuts
+    if(e.key==='Escape'&&!document.getElementById('fe-edits-menu').hidden){e.preventDefault();window.feEditsMenu(false);return;}
     if(tag==='input'||tag==='textarea'||tag==='select')return;
     switch(e.key){
       case 'Escape':
@@ -9413,7 +9509,7 @@ self.onmessage=e=>{chain=chain.then(()=>handle(e.data));};`;
         framedFile._fromEditor=true;          // uploaded as it is (see uploadPostPhoto)
         // what it was made from goes along, for changing the edits later
         results.push({dataUrl:ev.target.result,file:framedFile,
-          orig:{file:item.file,edits:JSON.parse(JSON.stringify(item.edits)),geo:item.geo}});
+          orig:{file:item.file,edits:withLook(JSON.parse(JSON.stringify(item.edits))),geo:item.geo}});
         URL.revokeObjectURL(queue[queueIdx].url);
         nextOrFinish();
       };
