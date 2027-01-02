@@ -3815,6 +3815,22 @@
     if(panel)panel.style.setProperty('--fe-pane-h',paneH+'px');
     if(persist){try{localStorage.setItem(PANE_KEY,String(paneH));}catch(e){}}
   }
+  // The height the panel opens with. A phone on its side has no use for one, and a
+  // height worked out there would be far too small for the same phone upright: it
+  // waits until the phone is turned
+  let paneSized=false;
+  function sizePane(){
+    if(paneSized||SIDEWAYS.matches)return;
+    paneSized=true;
+    let saved=NaN;
+    try{saved=parseInt(localStorage.getItem(PANE_KEY),10);}catch(e){}
+    const panel=document.getElementById('fe-panel');
+    if(panel)panel.classList.add('resizing');       // at once: the photo is given what it leaves
+    // First run: size the panel to the screen rather than a fixed 300px, so a
+    // short laptop window does not open with the photo already squeezed.
+    applyPaneH(isNaN(saved)?Math.round(clampPaneH(99999)*0.58):saved,false);
+    if(panel){void panel.offsetHeight;panel.classList.remove('resizing');}
+  }
   // Rebuild the canvas for the new stage size, keeping the crop where it was
   function refitStage(){
     if(!imgEl||!canvasEl)return;
@@ -3872,6 +3888,7 @@
     const panel=document.getElementById('fe-panel');
     if(panel)panel.classList.toggle('collapsed',panelCollapsed);
     haptic(6);
+    if(SIDEWAYS.matches){refitStage();return;}      // to the side it goes at once
     // Match the panel's own .2s height transition so the photo grows with it
     // rather than snapping once the panel has finished moving.
     if(wrap&&imgEl&&dispW){
@@ -3884,17 +3901,11 @@
   };
 
   function initGrip(){
+    sizePane();
     const grip=document.getElementById('fe-grip');
     const panel=document.getElementById('fe-panel');
     if(!grip||grip.dataset.wired)return;
     grip.dataset.wired='1';
-
-    let saved=NaN;
-    try{saved=parseInt(localStorage.getItem(PANE_KEY),10);}catch(e){}
-    // First run: size the panel to the screen rather than a fixed 300px, so a
-    // short laptop window does not open with the photo already squeezed.
-    paneH = isNaN(saved) ? Math.round(clampPaneH(99999)*0.58) : saved;
-    applyPaneH(paneH,false);
 
     grip.addEventListener('pointerdown',e=>{
       e.preventDefault();
@@ -9170,7 +9181,7 @@ self.onmessage=e=>{chain=chain.then(()=>handle(e.data));};`;
   // buildCanvas so a resize drag can work out the target size without actually
   // rebuilding anything.
   function fitCanvasSize(availW, availH){
-    const pad = (availW<520) ? 14 : 40;
+    const pad = (availW<520||SIDEWAYS.matches) ? 14 : 40;
     const wide=wideLayout(), capW=wide?1500:760, capH=wide?1150:760;
     const maxW=Math.min(availW-pad, capW);
     const maxH=Math.min(availH-pad, capH);
@@ -9184,8 +9195,12 @@ self.onmessage=e=>{chain=chain.then(()=>handle(e.data));};`;
     return {cw:Math.max(1,cw), ch:Math.max(1,ch)};
   }
 
-  // On a wide screen the tools stand beside the photo instead of under it
-  const WIDE=window.matchMedia?window.matchMedia('(min-width:900px) and (min-height:480px)'):{matches:false};
+  // On a wide screen the tools stand beside the photo instead of under it, and on
+  // a phone on its side too, where under it they left the photo no room at all
+  // (both shapes are laid out in editor.css)
+  const shape=q=>window.matchMedia?window.matchMedia(q):{matches:false};
+  const WIDE=shape('(min-width:900px) and (min-height:480px)');
+  const SIDEWAYS=shape('(pointer:coarse) and (min-width:560px) and (max-height:479.98px)');
   function wideLayout(){return WIDE.matches;}
 
   function buildCanvas(){
@@ -10227,6 +10242,7 @@ self.onmessage=e=>{chain=chain.then(()=>handle(e.data));};`;
     if(!imgEl||!canvasEl)return;
     clearTimeout(resizeTimer);
     resizeTimer=setTimeout(()=>{
+      sizePane();
       const oldW=dispW;
       buildCanvas();
       if(oldW>0&&dispW>0){
@@ -10238,7 +10254,7 @@ self.onmessage=e=>{chain=chain.then(()=>handle(e.data));};`;
       }else{
         resetView();
       }
-      applyPaneH(paneH,false);
+      if(!SIDEWAYS.matches)applyPaneH(paneH,false);      // the height it has upright waits for it
       buildLookStrip();
       draw();
     },150);

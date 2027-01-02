@@ -733,7 +733,7 @@ textarea:focus-visible,select:focus-visible,[tabindex]:focus-visible{
 }
 
 /* Phones: the chrome was eating ~40% of the screen */
-@media (pointer:coarse) and (max-width:600px){
+@media (pointer:coarse) and (max-width:600px),(pointer:coarse) and (max-height:479.98px){
   .fe-topbar{padding-left:.7rem;padding-right:.7rem;}
   .fe-title{font-size:.95rem;}
   .fe-tabs{padding:.15rem .5rem 0;}
@@ -780,7 +780,7 @@ textarea:focus-visible,select:focus-visible,[tabindex]:focus-visible{
 .fe-lux-row .adj-thumb{background:#f0e4b0;border-color:#9a8a3a;}
 .fe-lux-row.changed .lux-label{color:#e0cc7a;}
 .fe-lux-row.changed .adj-val{color:#e0cc7a;}
-@media(max-width:600px){.fe-lux-row{padding:.5rem .8rem .25rem;}}
+@media(max-width:600px),(pointer:coarse) and (max-height:479.98px){.fe-lux-row{padding:.5rem .8rem .25rem;}}
 
 /* Custom saved looks */
 .look-card.is-custom .look-thumb{border-style:dashed;}
@@ -809,17 +809,14 @@ textarea:focus-visible,select:focus-visible,[tabindex]:focus-visible{
 .fe-look-name:focus{border-color:#7aaa6a;}
 .fe-look-name::placeholder{color:#8b8b80;}
 
-/* Original-ratio card shape */
+/* Original-ratio card: hills and a sun, the usual sign for a picture, in the shape */
 .rc-orig .rc-shape{
   width:22px;height:19px;border-style:solid;border-color:#444;
   position:relative;
 }
-.rc-orig .rc-shape::after{
-  content:'\\2318';position:absolute;inset:0;
-  display:flex;align-items:center;justify-content:center;
-  font-size:9px;color:#444;line-height:1;
-}
-.ratio-card.active.rc-orig .rc-shape::after{color:#9acc8a;}
+.rc-orig .rc-shape svg{position:absolute;inset:0;margin:auto;width:15px;height:11.25px;color:#444;transition:inherit;}
+.rc-orig .rc-shape.flipped svg{transform:rotate(-90deg);}      /* the hills stay level when the shape turns */
+.ratio-card.active.rc-orig .rc-shape svg{color:#9acc8a;}
 
 /* Clipping toggle + readout */
 .fe-adjust-right{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;justify-content:flex-end;}
@@ -837,7 +834,7 @@ textarea:focus-visible,select:focus-visible,[tabindex]:focus-visible{
 }
 .fe-clip-badge.warn{color:#d08a6a;}
 
-@media(max-width:600px){
+@media(max-width:600px),(pointer:coarse) and (max-height:479.98px){
   .fe-save-row{padding:0 .8rem .5rem;}
   .fe-adjust-right{gap:.4rem;}
 }
@@ -1097,7 +1094,7 @@ textarea:focus-visible,select:focus-visible,[tabindex]:focus-visible{
 
 /* Phones: the name and number on one line and the slider under them, between
    − and +, so the slider keeps most of the screen's width */
-@media(max-width:600px){
+@media(max-width:600px),(pointer:coarse) and (max-height:479.98px){
   .adj-row,.fe-lux-row,.fe-look-strength,.fe-geo-row{
     display:grid;grid-template-columns:auto minmax(0,1fr) auto;
     grid-template-areas:"name name val" "minus track plus";
