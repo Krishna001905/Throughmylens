@@ -909,3 +909,16 @@ input#frame-zoom-slider{
   .orient-btn svg{width:21px;height:21px;}
 }
 @media(prefers-reduced-motion:reduce){.rc-shape{transition:none;}}
+
+/* ── A photo that couldn't open ── */
+.fe-trouble{width:min(27rem,calc(100vw - 2rem));max-height:min(80vh,80dvh);overflow:auto;box-sizing:border-box;margin:auto;padding:1.4rem 1.5rem 1.3rem;
+  background:#1c1c1b;color:#ecebe8;border:1px solid #3a3a38;border-radius:6px;font-family:var(--fb);font-weight:300;font-size:.88rem;line-height:1.55;}
+.fe-trouble::backdrop{background:rgba(0,0,0,.6);}
+.fe-trouble h2{font-family:var(--fd);font-weight:400;font-size:1.5rem;line-height:1.2;margin:0 0 .9rem;}
+.fe-trouble ul{list-style:none;margin:0;padding:0;}
+.fe-trouble li+li{margin-top:1rem;padding-top:1rem;border-top:1px solid #2e2e2c;}
+.fe-trouble b{display:block;font-weight:400;overflow-wrap:anywhere;}
+.fe-trouble li p+p{color:#a9cc9c;}
+.fe-trouble p{margin:.15rem 0 0;}
+.fe-trouble .fe-trouble-rest{margin-top:1rem;color:#a5a59b;}
+.fe-trouble .fe-confirm-btn{margin:1.2rem 0 0 auto;min-height:44px;min-width:6rem;justify-content:center;}

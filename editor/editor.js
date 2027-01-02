@@ -7971,6 +7971,54 @@ self.onmessage=e=>{chain=chain.then(()=>handle(e.data));};`;
   }
   window.feHasWork=function(){return editorOpen()&&(exporting||queueIdx>0||photoTouched()||queue.some((q,i)=>i!==queueIdx&&q.edits&&isEdited(q.edits)));};
 
+  // ── Photos that can't be opened ──
+  // Which one, why, and what to do about it; the others carry on. They used to
+  // be left out without a word, and if none opened, nothing happened at all.
+  const RAW_KINDS=/^(cr2|cr3|crw|nef|nrw|arw|srf|sr2|dng|raf|orf|rw2|pef|srw|x3f|3fr|iiq|raw)$/i;
+  async function whyNotOpen(file){
+    const ext=(/\.([a-z0-9]+)$/i.exec(file.name||'')||[])[1]||'';
+    let h;
+    try{h=new Uint8Array(await file.slice(0,32).arrayBuffer());}
+    catch(e){return ['The file couldn\u2019t be read.','If it lives in a cloud folder, download it to this device first.'];}
+    if(!h.length)return ['The file is empty.','Copy it again from the camera or phone.'];
+    // told by what is in the file, as names are often wrong
+    const at=(i,s)=>[...s].every((c,k)=>h[i+k]===c.charCodeAt(0)), box=at(4,'ftyp')?String.fromCharCode(...h.slice(8,12)):'';
+    if(/^(hei|hev|mif1|msf1)/.test(box)||/^hei[cf]$/i.test(ext))
+      return ['It is a HEIC photo, which iPhones and some other phones save, and this browser can\u2019t read those.',
+        'Save it as a JPEG first, or add it from the iPhone itself, which converts it for you.'];
+    if(RAW_KINDS.test(ext)||box==='crx ')
+      return ['It is a RAW file straight from the camera, and browsers can\u2019t read those.','Export it as a JPEG, in Lightroom, Photos or the camera itself, then add that.'];
+    if(/^video\//.test(file.type)||/^(isom|mp4|qt  |M4V|avc1)/.test(box))return ['It is a video, not a photo.','Save a still from it as a JPEG, then add that.'];
+    if(at(0,'II*')||at(0,'MM\0*')||at(0,'8BPS'))
+      return ['It is a '+(at(0,'8BPS')?'Photoshop':'TIFF')+' file, which this browser can\u2019t read.','Save it as a JPEG or PNG, then add that.'];
+    if((h[0]===0xFF&&h[1]===0xD8)||at(1,'PNG')||at(0,'GIF8')||at(8,'WEBP'))
+      return ['The file is damaged, or was only partly copied.','Copy it again from where it came from.'];
+    return ['It isn\u2019t a kind of photo this browser knows.','Save it as a JPEG or PNG, then add that.'];
+  }
+  async function sayNotOpened(files,opened){
+    const why=await Promise.all(files.map(whyNotOpen)), n=files.length;
+    const head=(n===1?'This photo':n+' photos')+' couldn\u2019t open', rest=opened?(opened===1?'The other one is':'The other '+opened+' are')+' open in the editor.':'';
+    const d=document.createElement('dialog');
+    if(!d.showModal){alert(head+'.\n\n'+files.map((f,i)=>(f.name||'Photo')+': '+why[i].join(' ')).join('\n\n')+(rest?'\n\n'+rest:''));return;}
+    d.className='fe-trouble';
+    const add=(tag,text,to)=>{const e=document.createElement(tag);e.textContent=text;(to||d).appendChild(e);return e;};
+    d.setAttribute('aria-labelledby','fe-trouble-h'); add('h2',head).id='fe-trouble-h';
+    const ul=document.createElement('ul'); d.appendChild(ul);
+    // several for the same reason are named together
+    const kinds=new Map(); files.forEach((f,i)=>{const k=why[i].join('|');kinds.set(k,(kinds.get(k)||[]).concat(f.name||'Photo'));});
+    kinds.forEach((names,k)=>{
+      const li=document.createElement('li'), [a,b]=k.split('|'); ul.appendChild(li);
+      add('b',names.slice(0,4).join(', ')+(names.length>4?' and '+(names.length-4)+' more':''),li);
+      add('p',names.length>1?a.replace(/^It is an? (.*?)( photo| file)/,(m,x,y)=>'They are '+x+y+'s').replace(/^It is a video, not a photo/,'They are videos, not photos').replace(/^The file (is|couldn\u2019t)/,(m,v)=>'The files '+(v==='is'?'are':v)).replace(/^It isn\u2019t a kind/,'They aren\u2019t a kind').replace('or was only','or were only'):a,li);
+      add('p',names.length>1?b.replace(/ it /g,' them ').replace(/^(\w+) it\b/,'$1 them').replace(/^(\w+) them as a JPEG or PNG/,'$1 them as JPEGs or PNGs').replace(/^(\w+) them as a JPEG/,'$1 them as JPEGs').replace(/then add that/,'then add those'):b,li);
+    });
+    if(rest)add('p',rest).className='fe-trouble-rest';
+    const ok=add('button','OK'); ok.type='button'; ok.className='fe-confirm-btn'; ok.onclick=()=>{d.close();d.remove();};
+    d.addEventListener('keydown',e=>e.stopPropagation());          // Escape closes this, not the editor behind it
+    d.addEventListener('close',()=>d.remove());
+    document.body.appendChild(d); d.showModal();
+  }
+
   // ── Open editor with array of Files ──
   window.openFrameEditor=function(files,opts){
     queue=[];results=[];queueIdx=0;
@@ -8018,7 +8066,7 @@ self.onmessage=e=>{chain=chain.then(()=>handle(e.data));};`;
     // Reset ratio cards
     if(!lockedRatio)document.querySelectorAll('.ratio-card').forEach(b=>b.classList.toggle('active',b.dataset.ratio==='4/3'));
     let settled=0;
-    const slots=new Array(files.length).fill(null);
+    const slots=new Array(files.length).fill(null), failed=[];
     const done=()=>{
       settled++;
       if(settled<files.length)return;
@@ -8028,6 +8076,7 @@ self.onmessage=e=>{chain=chain.then(()=>handle(e.data));};`;
       });
       if(again)slots.forEach(s=>{if(s){s.again=true;s.same=!!opts.same;}});
       queue=slots.filter(Boolean);
+      if(failed.length)sayNotOpened(files.filter(f=>failed.includes(f)),queue.length);
       const go=()=>{
         keepOn=!!(opts&&opts.keep&&window.ttlKeep)&&queue.length>0;
         if(keepOn)window.ttlKeep.start(queue.map(q=>q.file),opts.slot==null?null:opts.slot,again);
@@ -8046,13 +8095,18 @@ self.onmessage=e=>{chain=chain.then(()=>handle(e.data));};`;
       const im=new Image();
       const url=URL.createObjectURL(file);
       im.onload=()=>{slots[i]={file,img:im,url,edits:blankEdits()};done();};
-      im.onerror=()=>{URL.revokeObjectURL(url);done();};
+      im.onerror=()=>{URL.revokeObjectURL(url);failed.push(file);done();};
       im.src=url;
     });
   };
 
   function startQueue(from){
-    if(!queue.length){closeEditor();return;}
+    if(!queue.length){
+      // nothing opened: photos finished earlier still go to the post, and the
+      // next photo opened doesn't land where this one was meant to
+      if(results.length)finalizeFramed(); else{window._frameEditorSlotCallback=null;if(editorOpen())closeEditor();}
+      return;
+    }
     document.getElementById('frame-overlay').classList.add('open');
     // Show hint, auto-hide after 3s
     const hint=document.getElementById('fe-hint');
