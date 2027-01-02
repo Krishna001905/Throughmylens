@@ -746,9 +746,19 @@ textarea:focus-visible,select:focus-visible,[tabindex]:focus-visible{
   .fe-bottom-row{flex-wrap:wrap;gap:.4rem;}
   .fe-zoom-group{flex:1 1 100%;order:1;}
   .fe-divider{display:none;}
-  /* a batch has one more button than a phone is wide: it goes to a second line */
-  .fe-actions{flex:1 1 100%;order:2;justify-content:space-between;flex-wrap:wrap;}
-  .fe-actions .fe-confirm-btn{flex:1;justify-content:center;}
+  /* slim enough for one line on the smallest phones: a second would be taken
+     from the photo */
+  .fe-actions{flex:1 1 100%;order:2;justify-content:space-between;flex-wrap:wrap;gap:.3rem;}
+  .fe-actions .fe-reset-btn,.fe-actions .fe-skip-btn{padding-left:.7rem;padding-right:.7rem;}
+  .fe-actions .fe-confirm-btn{flex:1;justify-content:center;padding-left:.5rem;padding-right:.5rem;}
+  /* A batch has one more button than that. "Apply to all" goes up beside the
+     zoom slider. ::before is where the line ends */
+  .fe-batch{gap:0 .3rem;}
+  .fe-batch .fe-zoom-group{flex:1 1 0;min-width:8rem;}
+  .fe-batch .fe-actions{display:contents;}
+  .fe-batch .fe-actions>*{order:3;margin-top:.4rem;}
+  .fe-batch .fe-actions>#fe-applyall-btn{order:1;margin-top:0;}
+  .fe-batch::before{content:'';order:2;flex:1 1 100%;}
 }
 
 /* A locked aspect (profile photo) hides the ratio chooser but keeps

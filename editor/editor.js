@@ -9137,6 +9137,11 @@ self.onmessage=e=>{chain=chain.then(()=>handle(e.data));};`;
     edits=item.edits||(item.edits=blankEdits());
     undoStack.length=0; redoStack.length=0; gestureStart=null;
     syncHistoryUI();
+    // The buttons before the photo, which is given the room they leave: which
+    // ones there are can change how many lines they take on a phone
+    const many=queue.length>1, allBtn=document.getElementById('fe-applyall-btn');
+    if(allBtn){allBtn.style.display=many?'':'none';allBtn.closest('.fe-bottom-row').classList.toggle('fe-batch',many);}
+    syncResetButton();
     if(item.geo){
       geoRestore(item.geo);
     }else{
@@ -9155,8 +9160,6 @@ self.onmessage=e=>{chain=chain.then(()=>handle(e.data));};`;
     invalidateMaskCache();
     renderMaskUI();
     syncHealUI();
-    const allBtn=document.getElementById('fe-applyall-btn');
-    if(allBtn)allBtn.style.display=queue.length>1?'':'none';
     draw();
     item.asWas=item.same?JSON.stringify(snapshot()):null;
     if(item.again)flash('This is the original, with your edits as you left them',2600);
