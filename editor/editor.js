@@ -7103,8 +7103,7 @@ self.onmessage=e=>{chain=chain.then(()=>handle(e.data));};`;
       el.classList.toggle('edited',sectionEdited(el.dataset.sec)));
     const adjTab=document.getElementById('fe-tab-adjust');
     if(adjTab)adjTab.classList.toggle('edited',adjEdited());
-    const reset=document.getElementById('fe-reset-btn');
-    if(reset)reset.disabled=!isEdited(edits);
+    syncResetButton();
     const gr=document.getElementById('fe-geo-reset');
     if(gr)gr.disabled=!geoActive(edits);
   }
@@ -7551,8 +7550,7 @@ self.onmessage=e=>{chain=chain.then(()=>handle(e.data));};`;
     if(lookTab)lookTab.classList.toggle('edited',edits.look!=='original'||(edits.lux||0)!==0);
     if(adjTab)adjTab.classList.toggle('edited',anyAdj);
 
-    const reset=document.getElementById('fe-reset-btn');
-    if(reset)reset.disabled=!isEdited(edits);
+    syncResetButton();
     syncLuxRow();
     syncSectionState();
     syncMixUI();
@@ -7585,16 +7583,33 @@ self.onmessage=e=>{chain=chain.then(()=>handle(e.data));};`;
     scheduleDraw();
   };
 
+  // For a photo opened again this is Start over: back to the original as it
+  // first came, crop and all. One step, so Undo brings everything back.
   window.feResetEdits=function(){
+    const again=queue[queueIdx]&&queue[queueIdx].again;
     pushHistory();
     edits=blankEdits();
     if(queue[queueIdx])queue[queueIdx].edits=edits;
-    straighten=0;rotQuarter=0;flipH=1;flipV=1;
-    applyGeometry();
-    resetView();
+    if(again){ratioBase=[4,3];isFree=false;activeMaskId=activeCompId=activeSpotId=null;freshFrame();}
+    else{
+      straighten=0;rotQuarter=0;flipH=1;flipV=1;
+      applyGeometry();
+      resetView();
+    }
     syncEditUI(); syncGeoUI();
+    if(currentTab==='mask')renderMaskUI();
     draw();
+    if(again)flash('Back to the original \u2014 Undo brings your edits back',2600);
   };
+  function syncResetButton(){
+    const b=document.getElementById('fe-reset-btn'), again=!!(queue[queueIdx]&&queue[queueIdx].again); if(!b)return;
+    b.textContent=again?'Start over':'Reset';
+    b.title=again?'Back to the original, without any edits or crop':'';
+    b.disabled=!again&&!isEdited(edits);
+    // Skip leaves a photo as it came. For this one that is what closing does,
+    // and a phone needs the room for the longer button
+    const s=document.querySelector('.fe-actions .fe-skip-btn'); if(s)s.style.display=again?'none':'';
+  }
 
   // ── Straighten / rotate / flip ──
   function syncRatioCards(){
@@ -7944,16 +7959,24 @@ self.onmessage=e=>{chain=chain.then(()=>handle(e.data));};`;
     const s={idx:queueIdx,items:queue.map(q=>({edits:q.edits,geo:q.geo||null}))}, sig=JSON.stringify(s)+results.length;
     if(sig===keepLast)return;
     keepLast=sig;
-    window.ttlKeep.state(Object.assign(JSON.parse(JSON.stringify(s)),{done:results.map(r=>r.file)}));
+    window.ttlKeep.state(Object.assign(JSON.parse(JSON.stringify(s)),
+      {done:results.map(r=>({file:r.file,orig:r.orig?{edits:r.orig.edits,geo:r.orig.geo}:null}))}));
   };
   function editorOpen(){const o=document.getElementById('frame-overlay');return !!o&&o.classList.contains('open');}
-  window.feHasWork=function(){return editorOpen()&&(exporting||queueIdx>0||undoStack.length>0||queue.some(q=>q.edits&&isEdited(q.edits)));};
+  // A photo opened again from a post brings its edits with it (options.again),
+  // and while they are as they were (item.asWas) there is nothing to lose
+  function photoTouched(){
+    const it=queue[queueIdx];
+    return it&&it.asWas?JSON.stringify(snapshot())!==it.asWas:undoStack.length>0||isEdited(edits);
+  }
+  window.feHasWork=function(){return editorOpen()&&(exporting||queueIdx>0||photoTouched()||queue.some((q,i)=>i!==queueIdx&&q.edits&&isEdited(q.edits)));};
 
   // ── Open editor with array of Files ──
   window.openFrameEditor=function(files,opts){
     queue=[];results=[];queueIdx=0;
     const back=opts&&opts.restore;
     keepOn=false; keepLast='';
+    const again=!!(opts&&opts.again);
     lockedRatio=(opts&&opts.lockRatio)||null;
     cancelled=false;
     isFree=false; freeR=null; cropDrag=null; lookHover=null; autoDone=null; wbPick=false; holdPeek=peeking=false;
@@ -8003,15 +8026,20 @@ self.onmessage=e=>{chain=chain.then(()=>handle(e.data));};`;
         const it=s&&back.items&&back.items[i]; if(!it)return;
         s.edits=Object.assign(blankEdits(),it.edits||{}); s.geo=it.geo||null;
       });
+      if(again)slots.forEach(s=>{if(s){s.again=true;s.same=!!opts.same;}});
       queue=slots.filter(Boolean);
       const go=()=>{
         keepOn=!!(opts&&opts.keep&&window.ttlKeep)&&queue.length>0;
-        if(keepOn)window.ttlKeep.start(queue.map(q=>q.file),opts.slot==null?null:opts.slot);
+        if(keepOn)window.ttlKeep.start(queue.map(q=>q.file),opts.slot==null?null:opts.slot,again);
         startQueue(back?Math.min(back.idx||0,queue.length-1):0);
       };
-      const had=(back&&back.done||[]).filter(Boolean);
+      const had=(back&&back.done||[]).filter(Boolean).map(d=>d instanceof Blob?{file:d}:d);
       if(!had.length){go();return;}
-      Promise.all(had.map(f=>new Promise(r=>{const fr=new FileReader();fr.onload=()=>r({dataUrl:fr.result,file:f});fr.onerror=()=>r(null);fr.readAsDataURL(f);})))
+      // each finished photo still goes with the one it was made from
+      Promise.all(had.map((d,i)=>new Promise(r=>{
+        const from=slots[i]&&slots[i].file, orig=d.orig&&from?{file:from,edits:d.orig.edits,geo:d.orig.geo}:null;
+        if(d.orig)d.file._fromEditor=true;
+        const fr=new FileReader();fr.onload=()=>r({dataUrl:fr.result,file:d.file,orig});fr.onerror=()=>r(null);fr.readAsDataURL(d.file);})))
         .then(rs=>{results=rs.filter(Boolean);go();});
     };
     files.forEach((file,i)=>{
@@ -8030,6 +8058,21 @@ self.onmessage=e=>{chain=chain.then(()=>handle(e.data));};`;
     const hint=document.getElementById('fe-hint');
     if(hint){hint.classList.remove('hidden');clearTimeout(hintTimer);hintTimer=setTimeout(()=>hint.classList.add('hidden'),3000);}
     loadQueueItem(from||0);
+  }
+
+  // The frame a photo starts in
+  function freshFrame(){
+    straighten=0;rotQuarter=0;flipH=1;flipV=1;
+    // an upright photo starts in an upright frame, not cut down to a wide one
+    if(!lockedRatio&&!isFree){
+      portrait=imgEl.naturalHeight>imgEl.naturalWidth*1.05;
+      const sq=ratioBase[0]===ratioBase[1];
+      frameW=portrait&&!sq?ratioBase[1]:ratioBase[0]; frameH=portrait&&!sq?ratioBase[0]:ratioBase[1];
+    }
+    freeR=null;
+    buildCanvas();
+    resetView();
+    if(!lockedRatio){syncRatioCards();syncOrientationUI();}
   }
 
   function loadQueueItem(idx){
@@ -8051,17 +8094,7 @@ self.onmessage=e=>{chain=chain.then(()=>handle(e.data));};`;
     if(item.geo){
       geoRestore(item.geo);
     }else{
-      straighten=0;rotQuarter=0;flipH=1;flipV=1;
-      // an upright photo starts in an upright frame, not cut down to a wide one
-      if(!lockedRatio&&!isFree){
-        portrait=imgEl.naturalHeight>imgEl.naturalWidth*1.05;
-        const sq=ratioBase[0]===ratioBase[1];
-        frameW=portrait&&!sq?ratioBase[1]:ratioBase[0]; frameH=portrait&&!sq?ratioBase[0]:ratioBase[1];
-      }
-      freeR=null;
-      buildCanvas();
-      resetView();
-      if(!lockedRatio){syncRatioCards();syncOrientationUI();}
+      freshFrame();
     }
     buildLookStrip();
     syncEditUI();
@@ -8085,6 +8118,8 @@ self.onmessage=e=>{chain=chain.then(()=>handle(e.data));};`;
     const allBtn=document.getElementById('fe-applyall-btn');
     if(allBtn)allBtn.style.display=queue.length>1?'':'none';
     draw();
+    item.asWas=item.same?JSON.stringify(snapshot()):null;
+    if(item.again)flash('This is the original, with your edits as you left them',2600);
   }
 
   // ── Build canvas ──
@@ -9259,8 +9294,10 @@ self.onmessage=e=>{chain=chain.then(()=>handle(e.data));};`;
     // one press, one export: a Remove still finishing used to leave room for
     // a second press to export the same photo twice
     if(exporting)return;
+    // opened again and left just as it was: the finished picture still stands
+    if(queue[queueIdx]&&queue[queueIdx].asWas&&!photoTouched()){window.frameSkipCurrent();return;}
     exporting=true;
-    if(queue[queueIdx])queue[queueIdx].geo=geoSnapshot();
+    if(queue[queueIdx]){queue[queueIdx].geo=geoSnapshot();queue[queueIdx].edits=edits;}
     // Flash the canvas shell to give feedback
     const shell=document.getElementById('frame-canvas-outer');
     shell.style.transition='opacity .12s';
@@ -9320,7 +9357,9 @@ self.onmessage=e=>{chain=chain.then(()=>handle(e.data));};`;
       reader.onload=ev=>{
         const framedFile=new File([blob],queue[queueIdx].file.name,{type:'image/jpeg'});
         framedFile._fromEditor=true;          // uploaded as it is (see uploadPostPhoto)
-        results.push({dataUrl:ev.target.result,file:framedFile});
+        // what it was made from goes along, for changing the edits later
+        results.push({dataUrl:ev.target.result,file:framedFile,
+          orig:{file:item.file,edits:JSON.parse(JSON.stringify(item.edits)),geo:item.geo}});
         URL.revokeObjectURL(queue[queueIdx].url);
         nextOrFinish();
       };
@@ -9344,7 +9383,8 @@ self.onmessage=e=>{chain=chain.then(()=>handle(e.data));};`;
 
   // ── Close / skip all ──
   window.frameSkipAll=function(){
-    if((undoStack.length||isEdited(edits))&&!confirm('Close the editor? Your edits to this photo will be lost.'))return;
+    const again=queue[queueIdx]&&queue[queueIdx].again;
+    if(photoTouched()&&!confirm(again?'Close the editor? The photo stays as it was, without the changes you just made.':'Close the editor? Your edits to this photo will be lost.'))return;
     // Closing the editor is a dismissal, not a result
     cancelled=true;
     const remaining=queue.slice(queueIdx);

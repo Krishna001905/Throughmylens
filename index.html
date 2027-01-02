@@ -334,6 +334,12 @@ nav.hero-clear .nav-burger,nav.hero-over .nav-burger{color:#fff;}
 .photo-thumb.dragging{opacity:.3;}
 .photo-thumb-edit-hint{position:absolute;inset:0;background:rgba(0,0,0,0.78);color:#fff;font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .18s;pointer-events:none;font-family:var(--fb);}
 .photo-thumb:hover .photo-thumb-edit-hint{opacity:1;}
+.photo-thumb .photo-thumb-orig{position:absolute;left:4px;bottom:4px;width:22px;height:22px;margin:0;border-radius:50%;background:rgba(0,0,0,0.78);color:#fff;display:none;align-items:center;justify-content:center;pointer-events:none;}
+.photo-thumb-orig svg{width:12px;height:12px;}
+.photo-thumb.has-orig .photo-thumb-orig{display:flex;}
+.orig-note{display:flex;align-items:flex-start;gap:.5rem;margin-top:.5rem;font-family:var(--fb);font-weight:300;font-size:.72rem;line-height:1.5;color:var(--bark-light);}
+.orig-note[hidden]{display:none;}
+.orig-note svg{width:12px;height:12px;flex-shrink:0;margin-top:.2rem;}
 .add-more-btn{aspect-ratio:4/3;border:1.5px dashed var(--border);border-radius:3px;display:flex;align-items:center;justify-content:center;cursor:pointer;background:transparent;font-size:22px;color:var(--sage-light);transition:border-color .2s,color .2s;}
 .add-more-btn:hover{border-color:var(--sage);color:var(--moss);}
 
@@ -740,7 +746,8 @@ textarea:focus-visible,select:focus-visible,[tabindex]:focus-visible{
   .fe-bottom-row{flex-wrap:wrap;gap:.4rem;}
   .fe-zoom-group{flex:1 1 100%;order:1;}
   .fe-divider{display:none;}
-  .fe-actions{flex:1 1 100%;order:2;justify-content:space-between;}
+  /* a batch has one more button than a phone is wide: it goes to a second line */
+  .fe-actions{flex:1 1 100%;order:2;justify-content:space-between;flex-wrap:wrap;}
   .fe-actions .fe-confirm-btn{flex:1;justify-content:center;}
 }
 
@@ -1465,6 +1472,7 @@ textarea:focus-visible,select:focus-visible,[tabindex]:focus-visible{
         <div class="photo-preview-grid" id="photo-preview-grid" style="display:none"></div>
         <button type="button" class="cover-reposition-btn" id="cover-reposition-btn" style="display:none">Cover position (first photo)</button>
       </div>
+      <p class="orig-note" id="orig-note" hidden><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><path d="M2 5h5M11 5h3M2 11h2M8 11h6"/><circle cx="9" cy="5" r="1.8"/><circle cx="6" cy="11" r="1.8"/></svg><span></span></p>
     </div>
     <div class="form-group"><label>Your story <span class="opt">— optional</span></label><textarea id="post-body" placeholder="Write about what you saw, felt, or captured…"></textarea></div>
     <button class="btn-primary" id="save-btn" onclick="savePost()">Save post</button>
@@ -2355,6 +2363,7 @@ window.deletePost=async function(id){
     await deleteFromGitHub(`p/${id}/index.html`);
     await deleteFromGitHub(`p/${id}/preview.jpg`);
     await deleteDoc(doc(db,'posts',id));
+    originals.drop(urls);
     allPosts=allPosts.filter(x=>x.id!==id);
     showPage('home');
   }catch(e){alert('Error: '+e.message);}
@@ -2408,7 +2417,7 @@ window.openFrameEditor=function(files,opts){
 };
 // Photos finished in the editor join the post being written
 window.addFramedPhotos=function(results){
-  results.forEach(r=>pendingPhotos.push(r));
+  results.forEach(r=>pendingPhotos.push({dataUrl:r.dataUrl,file:r.file,orig:originals.keep(r.orig||{file:r.file})}));
   renderPendingPhotos();
 };
 function siteToast(msg,ms){
@@ -2440,6 +2449,129 @@ const kept=(()=>{
   return {get:k=>run('readonly',s=>s.get(k)), put:(k,v)=>run('readwrite',s=>s.put(v,k)),
     del:(...ks)=>run('readwrite',s=>{ks.forEach(k=>s.delete(k));}), keys:()=>run('readonly',s=>s.getAllKeys())};
 })();
+// ── THE ORIGINALS BEHIND YOUR PHOTOS ──
+// A post shows the finished picture. The photo it was made from stays on this
+// device with its edits and crop, so opening it again carries on from there:
+// before posting, or long after. A photo not posted yet is found by its entry's
+// id, a posted one by its address. The files are kept apart from the edits and
+// named by what is in them, so a photo edited five times is stored once.
+// On another device, or for posts from before this, there is nothing to find
+// and the finished picture opens, as it always did.
+const ORIG_ROOM=800e6;             // the oldest make way beyond this
+const originals=(()=>{
+  const live=new Map();            // this visit's: these work even where nothing can be stored
+  let p=null, rows=[], line=null, asked=false;
+  const open=()=>p||(p=new Promise((ok,no)=>{
+    const r=indexedDB.open('ttl_originals',1);
+    r.onupgradeneeded=()=>{r.result.createObjectStore('photos',{keyPath:'id'});r.result.createObjectStore('files');};
+    r.onsuccess=()=>ok(r.result); r.onerror=()=>no(r.error);
+  }));
+  const run=(mode,fn)=>open().then(d=>new Promise((ok,no)=>{
+    const t=d.transaction(['photos','files'],mode), q=fn(t.objectStore('photos'),t.objectStore('files'));
+    t.oncomplete=()=>ok(q&&q.result); t.onerror=t.onabort=()=>no(t.error||new Error('Not stored'));
+  }));
+  // One thing at a time, in the order asked: a photo is stored before it is
+  // given its address, and given its address before anything is cleared out
+  const then=fn=>line=(line||load()).then(fn).catch(()=>undefined);
+  // What is stored, without the edits, so a photo's mark needs no waiting
+  async function load(){
+    try{
+      const all=await run('readonly',s=>s.getAll());
+      rows=(all||[]).map(({id,fid,size,url,at})=>({id,fid,size,url,at}));
+    }catch(e){rows=[];}
+    marks();
+  }
+  const marks=()=>{if(window.markOriginals)window.markOriginals();};
+  const row=key=>rows.find(r=>r.id===key||r.url===key);
+  const liveOf=key=>live.get(key)||[...live.values()].find(o=>o.url===key);
+  async function nameOf(file){
+    try{
+      const h=new Uint8Array(await crypto.subtle.digest('SHA-256',await file.arrayBuffer()));
+      return [...h.slice(0,16)].map(b=>b.toString(16).padStart(2,'0')).join('');
+    }catch(e){return 'f'+Date.now().toString(36)+Math.random().toString(36).slice(2);}
+  }
+  async function remove(gone){
+    if(!gone.length)return;
+    const ids=new Set(gone.map(r=>r.id)), stay=rows.filter(r=>!ids.has(r.id)), used=new Set(stay.map(r=>r.fid));
+    await run('readwrite',(s,f)=>{gone.forEach(r=>{s.delete(r.id);if(!used.has(r.fid))f.delete(r.fid);});});
+    rows=stay;
+  }
+  // Oldest first, until what is left fits. A file counts once however many
+  // photos came from it, and is as new as the newest of them.
+  async function makeRoom(extra){
+    let room=ORIG_ROOM;
+    try{const e=await navigator.storage.estimate();if(e.quota)room=Math.min(room,e.quota*.4);}catch(e){}
+    const files=new Map();
+    rows.forEach(r=>{const f=files.get(r.fid)||{fid:r.fid,size:r.size,at:0};f.at=Math.max(f.at,r.at);files.set(r.fid,f);});
+    let sum=extra||0; files.forEach(f=>sum+=f.size);
+    const out=new Set();
+    for(const f of [...files.values()].sort((a,b)=>a.at-b.at)){if(sum<=room)break;sum-=f.size;out.add(f.fid);}
+    await remove(rows.filter(r=>out.has(r.fid)));
+    return sum<=room;
+  }
+  // Browsers may clear a site's storage when a device runs low, unless asked not to
+  function askToKeep(){
+    if(asked)return; asked=true;
+    try{navigator.storage.persisted().then(y=>y||navigator.storage.persist()).catch(()=>{});}catch(e){}
+  }
+  return {
+    // o: {file, edits, geo}. Gives the entry's id at once and stores it behind the scenes
+    keep(o){
+      const id='o'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+      live.set(id,{file:o.file,edits:o.edits||null,geo:o.geo||null});
+      then(async()=>{
+        const size=o.file.size, fid=await nameOf(o.file), at=Date.now();
+        const put=()=>{const has=rows.some(r=>r.fid===fid);return run('readwrite',(s,f)=>{
+          if(!has)f.put(o.file,fid);
+          s.put({id,fid,size,name:o.file.name,edits:o.edits||null,geo:o.geo||null,url:null,at});
+        });};
+        if(!await makeRoom(rows.some(r=>r.fid===fid)?0:size))return;      // too big to keep at all
+        try{await put();}
+        catch(e){await makeRoom(ORIG_ROOM/3);await put();}                // the device is nearly full
+        rows.push({id,fid,size,url:null,at});
+        askToKeep(); marks();
+      });
+      return id;
+    },
+    has:key=>!!key&&!!(liveOf(key)||row(key)),
+    async find(key){
+      if(!key)return null;
+      let o=liveOf(key);
+      if(!o)o=await then(async()=>{
+        const r=row(key); if(!r)return null;
+        const [e,file]=await Promise.all([run('readonly',s=>s.get(r.id)),run('readonly',(s,f)=>f.get(r.fid))]);
+        return e&&file?{file,edits:e.edits,geo:e.geo}:null;
+      });
+      // a file the browser has lost opens as today's finished picture does
+      try{await o.file.slice(0,16).arrayBuffer();return o;}catch(e){return null;}
+    },
+    // a posted photo is found by its address from now on
+    link(id,url){
+      if(live.has(id))live.get(id).url=url;
+      return then(async()=>{
+        const r=row(id); if(!r)return;
+        const e=await run('readonly',s=>s.get(r.id));
+        if(e){e.url=url;await run('readwrite',s=>s.put(e));r.url=url;}
+      });
+    },
+    drop(keys){
+      const k=new Set(keys.filter(Boolean)); if(!k.size)return;
+      live.forEach((o,id)=>{if(k.has(id)||k.has(o.url))live.delete(id);});
+      return then(()=>remove(rows.filter(r=>k.has(r.id)||k.has(r.url)))).then(marks);
+    },
+    // Photos that never reached a post: taken out again, or from a draft thrown
+    // away. Ten minutes' grace covers another tab still being written in.
+    tidy:()=>then(async()=>{
+      const used=new Set(pendingPhotos.map(x=>x.orig));
+      for(const k of (await kept.keys())||[]){
+        if(String(k).indexOf('post:')!==0)continue;
+        ((await kept.get(k)||{}).photos||[]).forEach(x=>used.add(x.orig));
+      }
+      await remove(rows.filter(r=>!r.url&&!used.has(r.id)&&Date.now()-r.at>6e5));
+      marks();
+    })
+  };
+})();
 const POST_FIELDS=['post-title','post-location','post-body'];
 // Each post has its own draft, so changes to an old post never mix with a new one
 function draftKey(){return 'post:'+(editingPostId||'new');}
@@ -2447,7 +2579,7 @@ let draftBase='', draftT=null, draftKept=null, savingPost=false;
 function draftNow(){
   const [title,location,body]=POST_FIELDS.map(id=>document.getElementById(id).value);
   return {title,location,body,coverPosition,coverScale,
-    photos:buildUnified().map(x=>x.type==='existing'?{url:x.url}:{file:x.data.file})};
+    photos:buildUnified().map(x=>x.type==='existing'?{url:x.url}:{file:x.data.file,orig:x.data.orig,made:!!x.data.file._fromEditor})};
 }
 function draftSig(d){
   return JSON.stringify([d.title,d.location,d.body,d.coverPosition,d.coverScale,
@@ -2465,7 +2597,7 @@ function saveDraft(){
 function draftSettled(k){clearTimeout(draftT);draftKept=null;draftBase=draftSig(draftNow());kept.del(k);workNote(null);}
 // What the editor hands over while photos for a post are open in it
 window.ttlKeep={
-  start:(files,slot)=>kept.put('editor',{files,slot,post:draftKey(),at:Date.now()}),
+  start:(files,slot,again)=>kept.put('editor',{files,slot,again:!!again,post:draftKey(),at:Date.now()}),
   state:s=>kept.put('editor-state',s),
   end:()=>kept.del('editor','editor-state')
 };
@@ -2489,7 +2621,10 @@ async function resumeWork(openPhotos){
       const list=[];
       for(const p of d.photos||[]){
         if(p.url)list.push({type:'existing',url:p.url});
-        else if(p.file)list.push({type:'pending',data:{file:p.file,dataUrl:await readDataUrl(p.file)}});
+        else if(p.file){
+          if(p.made)p.file._fromEditor=true;               // storing a file loses this mark
+          list.push({type:'pending',data:{file:p.file,dataUrl:await readDataUrl(p.file),orig:p.orig}});
+        }
       }
       if(draftKey()!==k||draftDirty())return;              // typed in the meantime: leave it be
       POST_FIELDS.forEach((id,i)=>{document.getElementById(id).value=[d.title,d.location,d.body][i]||'';});
@@ -2506,7 +2641,7 @@ window.resumePhotos=async function(){
   const [ed,st]=await Promise.all([kept.get('editor'),kept.get('editor-state')]);
   document.getElementById('work-photos').hidden=true;
   if(!ed||!ed.files.length)return;
-  const opts={keep:true,restore:st||null};
+  const opts={keep:true,restore:st||null,again:!!ed.again};
   if(ed.slot!=null&&buildUnified()[ed.slot])openFrameEditorForSlot(ed.files[0],ed.slot,opts);
   else openFrameEditor(ed.files,opts);
 };
@@ -2523,6 +2658,7 @@ let workOffered=false;
 async function offerWork(){
   if(workOffered||!isAdmin)return;
   workOffered=true;
+  originals.tidy();
   const keys=((await kept.keys())||[]).filter(k=>String(k).indexOf('post:')===0), ed=await kept.get('editor');
   let best=null;
   for(const k of keys){const d=await kept.get(k);if(d&&(!best||d.at>best.at))best={k,at:d.at,title:d.title};}
@@ -2845,7 +2981,7 @@ function renderPendingPhotos(){
   const repoBtn=document.getElementById('cover-reposition-btn');
   const unified=buildUnified();
   draftSoon();
-  if(!unified.length){grid.style.display='none';grid.innerHTML='';if(repoBtn)repoBtn.style.display='none';return;}
+  if(!unified.length){grid.style.display='none';grid.innerHTML='';if(repoBtn)repoBtn.style.display='none';markOriginals();return;}
   grid.style.display='grid';grid.innerHTML='';
 
   unified.forEach((item,globalIdx)=>{
@@ -2857,7 +2993,8 @@ function renderPendingPhotos(){
 
     const imgSrc=item.type==='existing'?smallPhoto(item.url):item.data.dataUrl;
 
-    div.innerHTML=`<img src="${imgSrc}" alt="" draggable="false"><button class="photo-thumb-del" title="Remove">✕</button><div class="photo-thumb-edit-hint">Edit frame &amp; ratio</div>`;
+    div.dataset.orig=origKey(item)||'';
+    div.innerHTML=`<img src="${imgSrc}" alt="" draggable="false"><button class="photo-thumb-del" title="Remove">✕</button><div class="photo-thumb-edit-hint"></div><span class="photo-thumb-orig" title="The original is kept on this device">${ORIG_ICON}</span>`;
 
     // Delete button
     div.querySelector('.photo-thumb-del').addEventListener('click',e=>{
@@ -2870,6 +3007,8 @@ function renderPendingPhotos(){
       if(e.target.classList.contains('photo-thumb-del'))return;
       const u=buildUnified();
       const item=u[globalIdx];
+      openPhotoAgain(item,globalIdx).then(opened=>{if(opened)return;
+      // No original here, so it is the finished picture that opens.
       // We need a File object to feed the frame editor
       let filePromise;
       if(item.type==='pending'){
@@ -2897,6 +3036,7 @@ function renderPendingPhotos(){
           applyUnified(uu);renderPendingPhotos();
         };
         replaceInput.click();
+      });
       });
     });
 
@@ -2967,9 +3107,11 @@ function renderPendingPhotos(){
         const [moved]=u.splice(touchDragIdx,1);
         u.splice(targetIdx,0,moved);
         applyUnified(u);
+        renderPendingPhotos();
       }
+      // a plain tap leaves the grid alone: rebuilt here, the thumb being
+      // tapped was gone before its click arrived
       touchDragIdx=null;
-      renderPendingPhotos();
     });
 
     grid.appendChild(div);
@@ -2978,6 +3120,7 @@ function renderPendingPhotos(){
   const add=document.createElement('button');add.className='add-more-btn';add.title='Add more photos';add.textContent='+';
   add.onclick=()=>document.getElementById('photo-file-input').click();
   grid.appendChild(add);
+  markOriginals();
 
   // Cover reposition button — shown beneath the grid when a first photo exists
   if(repoBtn){
@@ -2990,6 +3133,31 @@ function renderPendingPhotos(){
       openCoverPositionModal(src);
     };
   }
+}
+// A thumb wears a small mark while its original is here, and a line below the
+// grid says what the mark means
+const ORIG_ICON='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><path d="M2 5h5M11 5h3M2 11h2M8 11h6"/><circle cx="9" cy="5" r="1.8"/><circle cx="6" cy="11" r="1.8"/></svg>';
+function origKey(item){return item.type==='existing'?item.url:item.data.orig;}
+window.markOriginals=function(){
+  let yes=0, no=0;
+  document.querySelectorAll('#photo-preview-grid .photo-thumb').forEach(t=>{
+    const on=originals.has(t.dataset.orig); on?yes++:no++;
+    t.classList.toggle('has-orig',on);
+    t.querySelector('.photo-thumb-edit-hint').textContent=on?'Change edits':'Edit this picture';
+  });
+  const n=document.getElementById('orig-note'); if(!n)return;
+  n.hidden=!yes;
+  n.querySelector('span').textContent='Original kept on this device: open '+(no?'these':yes===1?'it':'them')+' to change any edit, or start over.'+
+    (no?' The '+(no===1?'other opens':'others open')+' as the finished picture.':'');
+};
+// Carry on from the original, where the editor was left. Resolves to false when
+// there is none here.
+async function openPhotoAgain(item,slot){
+  const o=await originals.find(origKey(item));
+  if(!o)return false;
+  // a photo that was added unedited has nothing to go back to: it just opens
+  openFrameEditorForSlot(o.file,slot,o.edits?{again:true,same:true,restore:{items:[{edits:o.edits,geo:o.geo}]}}:null);
+  return true;
 }
 // Legacy remove functions kept for safety (now handled inline above)
 window.removePhoto=function(idx){pendingPhotos.splice(idx,1);renderPendingPhotos();}
@@ -3006,7 +3174,7 @@ window.openFrameEditorForSlot=function(file, slotIdx, opts){
     // new one, and was squeezed and uploaded all over again.)
     if(cancelled||!r||r.file===file)return;
     const u=buildUnified();
-    u[slotIdx]={type:'pending',data:{dataUrl:r.dataUrl,file:r.file}};
+    u[slotIdx]={type:'pending',data:{dataUrl:r.dataUrl,file:r.file,orig:originals.keep(r.orig||{file:r.file})}};
     applyUnified(u);
     renderPendingPhotos();
   };
@@ -3045,6 +3213,7 @@ window.savePost=async function(){
       // a photo that got there before something else failed isn't sent twice
       if(!x.data.uploaded)x.data.uploaded=await uploadPostPhoto(x.data.file,`photos/${postId}`,`${Date.now()}_${done}`);
       photoUrls.push(x.data.uploaded);
+      if(x.data.orig)originals.link(x.data.orig,x.data.uploaded);
       done++;
     }
     setProgress(90,'Saving post…');
@@ -3052,6 +3221,7 @@ window.savePost=async function(){
     const postData={title,body,location:document.getElementById('post-location').value.trim(),photoUrls,coverUrl,coverPosition,coverScale};
     if(!editingPostId)postData.ts=serverTimestamp();
     let savedId=editingPostId;
+    const was=((allPosts.find(x=>x.id===editingPostId)||{}).photoUrls||[]);
     if(editingPostId){
       await updateDoc(doc(db,'posts',editingPostId),postData);
     } else {
@@ -3065,6 +3235,8 @@ window.savePost=async function(){
     catch(e){console.warn('Share preview not saved:',e);}
     setProgress(100,'Done!');
     savingPost=false;
+    // photos taken out of the post, or replaced by a newer edit, leave theirs behind
+    originals.drop(was.filter(u=>!photoUrls.includes(u)));
     clearWriteForm();kept.del(keptAs);hideProgress();
     const msg=document.getElementById('success-msg');msg.style.display='block';
     setTimeout(()=>{msg.style.display='none';showPage('home');},1600);
