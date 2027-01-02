@@ -1,0 +1,349 @@
+<div class="frame-overlay" id="frame-overlay">
+
+  <!-- Top bar -->
+  <div class="fe-topbar">
+    <div class="fe-title-group">
+      <span class="fe-title" id="fe-title">Frame &amp; Crop</span>
+      <span class="fe-pill-counter" id="frame-counter"></span>
+    </div>
+    <div style="display:flex;align-items:center;gap:.6rem;">
+      <button class="fe-icon-btn" id="fe-undo-btn" onclick="feUndo()" title="Undo (Ctrl+Z)" aria-label="Undo" disabled>
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 8h7a3.5 3.5 0 0 1 0 7H7"/><path d="M6 5L3 8l3 3"/>
+        </svg>
+      </button>
+      <button class="fe-icon-btn" id="fe-redo-btn" onclick="feRedo()" title="Redo (Ctrl+Shift+Z)" aria-label="Redo" disabled>
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M13 8H6a3.5 3.5 0 0 0 0 7h3"/><path d="M10 5l3 3-3 3"/>
+        </svg>
+      </button>
+      <button class="fe-icon-btn" id="fe-auto-btn" onclick="feAuto()" title="Auto-enhance (A)" aria-label="Auto-enhance">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M8 1.6l1.5 3.4L13 6.5l-3.5 1.5L8 11.4 6.5 8 3 6.5 6.5 5z"/><path d="M12.5 10.5l.7 1.5 1.5.7-1.5.7-.7 1.5-.7-1.5-1.5-.7 1.5-.7z"/>
+        </svg>
+      </button>
+      <div class="fe-divider" style="height:20px;margin:0 .2rem;"></div>
+      <button class="fe-close" onclick="frameSkipAll()" title="Close without framing">
+        <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+          <path d="M2 2l10 10M12 2L2 12"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Dark stage / canvas area -->
+  <div class="fe-stage" id="frame-canvas-wrap">
+    <div class="fe-canvas-shell" id="frame-canvas-outer">
+      <canvas id="frame-canvas"></canvas>
+    </div>
+    <div class="fe-hint-badge" id="fe-hint">Drag to move · Scroll to zoom · Press 1–5 for tabs</div>
+    <div class="fe-toast" id="fe-toast"></div>
+  </div>
+
+  <!-- Bottom panel -->
+  <div class="fe-panel" id="fe-panel">
+    <div class="fe-grip" id="fe-grip" role="separator" aria-label="Drag to resize the panel" tabindex="0"
+         title="Drag to resize \u00b7 double-click to collapse">
+      <span class="fe-grip-bar"></span>
+    </div>
+
+    <!-- Tabs -->
+    <div class="fe-tabs" role="tablist">
+      <button class="fe-tab active" id="fe-tab-frame" role="tab" aria-selected="true" aria-controls="fe-pane-frame" onclick="feSetTab('frame')">Frame</button>
+      <button class="fe-tab" id="fe-tab-look" role="tab" aria-selected="false" aria-controls="fe-pane-look" onclick="feSetTab('look')">Look<span class="fe-tab-dot"></span></button>
+      <button class="fe-tab" id="fe-tab-adjust" role="tab" aria-selected="false" aria-controls="fe-pane-adjust" onclick="feSetTab('adjust')">Adjust<span class="fe-tab-dot"></span></button>
+      <button class="fe-tab" id="fe-tab-heal" role="tab" aria-selected="false" aria-controls="fe-pane-heal" onclick="feSetTab('heal')">Heal<span class="fe-tab-dot"></span></button>
+      <button class="fe-tab" id="fe-tab-mask" role="tab" aria-selected="false" aria-controls="fe-pane-mask" onclick="feSetTab('mask')">Mask<span class="fe-tab-dot"></span></button>
+      <button class="fe-collapse-btn" id="fe-collapse-btn" onclick="feTogglePanel()" title="Collapse the panel (\\)" aria-label="Collapse panel">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 6l4 4 4-4"/>
+        </svg>
+      </button>
+    </div>
+
+    <div class="fe-panes" id="fe-panes">
+
+    <!-- LOOK pane -->
+    <div class="fe-pane" id="fe-pane-look" role="tabpanel" aria-labelledby="fe-tab-look">
+      <div class="look-groups" id="fe-look-groups" role="group" aria-label="Kinds of look"></div>
+      <div class="fe-look-strip" id="fe-look-strip"></div>
+      <div class="fe-lux-row">
+        <span class="adj-name lux-label" data-reset-key="lux" ondblclick="feResetOne('lux')">
+          <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round">
+            <circle cx="7" cy="7" r="2.6"/><path d="M7 .8v1.8M7 11.4v1.8M1.2 7H3M11 7h1.8M2.9 2.9l1.3 1.3M9.8 9.8l1.3 1.3M11.1 2.9L9.8 4.2M4.2 9.8l-1.3 1.3"/>
+          </svg>Lux</span>
+        <div class="adj-track">
+          <div class="adj-rail"><div class="adj-fill" id="fill-lux"></div></div>
+          <input type="range" min="0" max="100" value="0" id="slider-lux"
+                 oninput="feSetAdj('lux',this.value)" onpointerdown="feGestureStart()"
+                 onchange="feCommit()" ondblclick="feResetOne('lux')" aria-label="Lux">
+          <div class="adj-thumb" id="thumb-lux"></div>
+        </div>
+        <span class="adj-val" id="val-lux">0</span>
+      </div>
+      <div class="fe-look-strength dimmed" id="fe-look-strength">
+        <span class="adj-name">Strength</span>
+        <div class="adj-track">
+          <div class="adj-rail"><div class="adj-fill" id="fill-strength"></div></div>
+          <input type="range" min="0" max="100" value="100" id="slider-strength" oninput="feSetAdj('strength',this.value)" aria-label="Look strength">
+          <div class="adj-thumb" id="thumb-strength"></div>
+        </div>
+        <span class="adj-val" id="val-strength">100</span>
+        <button class="fe-reset-btn" onclick="feSaveLook()" title="Save the current settings as a reusable look">Save look</button>
+      </div>
+      <div class="fe-save-row" id="fe-save-row" style="display:none">
+        <input type="text" id="fe-look-name" class="fe-look-name" placeholder="Name this look" maxlength="18"
+               onkeydown="if(event.key==='Enter'){event.preventDefault();feSaveLook();}if(event.key==='Escape')feCancelSaveLook();">
+        <button class="fe-confirm-btn" onclick="feSaveLook()">Save</button>
+        <button class="fe-skip-btn" onclick="feCancelSaveLook()">Cancel</button>
+      </div>
+    </div>
+
+    <!-- HEAL pane: Remove / Heal / Clone -->
+    <div class="fe-pane" id="fe-pane-heal" role="tabpanel" aria-labelledby="fe-tab-heal">
+      <div class="heal-modes" role="group" aria-label="Retouch tool">
+        <button type="button" class="heal-mode active" data-mode="remove" onclick="feHealMode('remove')" title="Fill from the surroundings (best for objects, people, wires)">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M11.5 3.5l5 5-7.5 7.5H4.5v-4.5z"/><path d="M8 16h8.5"/><path d="M7.2 8.8l4 4"/></svg>
+          Remove</button>
+        <button type="button" class="heal-mode" data-mode="heal" onclick="feHealMode('heal')" title="Copy a matching area and blend it in (best for spots and blemishes)">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7.5" width="14" height="5" rx="2.5" transform="rotate(-45 10 10)"/><path d="M8.6 8.6h.01M11.4 11.4h.01M8.6 11.4h.01M11.4 8.6h.01"/></svg>
+          Heal</button>
+        <button type="button" class="heal-mode" data-mode="clone" onclick="feHealMode('clone')" title="Copy an area exactly">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="7" r="4"/><circle cx="13" cy="13" r="4" stroke-dasharray="2 2"/></svg>
+          Clone</button>
+      </div>
+      <div class="heal-tool" id="heal-tool" role="group" aria-label="How to remove">
+        <button type="button" class="heal-tool-btn active" data-tool="brush" onclick="feHealTool('brush')" aria-pressed="true" title="Paint over what you want gone">Brush</button>
+        <button type="button" class="heal-tool-btn" data-tool="object" onclick="feHealTool('object')" aria-pressed="false" title="Tap a thing to outline and remove it">Object<span class="ai-badge">AI</span></button>
+      </div>
+      <div class="fe-adjust-grid heal-grid">
+        <div class="adj-row" id="row-hl-size">
+          <span class="adj-name">Size</span>
+          <div class="adj-track"><div class="adj-rail"><div class="adj-fill" id="fill-hl-size"></div></div>
+            <input type="range" min="1" max="100" value="22" id="slider-hl-size" oninput="feHealProp('size',this.value)" onchange="feHealPropCommit('size')" aria-label="Brush size">
+            <div class="adj-thumb" id="thumb-hl-size"></div></div>
+          <span class="adj-val" id="val-hl-size">22</span>
+        </div>
+        <div class="adj-row" id="row-hl-feather">
+          <span class="adj-name">Feather</span>
+          <div class="adj-track"><div class="adj-rail"><div class="adj-fill" id="fill-hl-feather"></div></div>
+            <input type="range" min="0" max="100" value="40" id="slider-hl-feather" oninput="feHealProp('feather',this.value)" onchange="feHealPropCommit('feather')" aria-label="Feather">
+            <div class="adj-thumb" id="thumb-hl-feather"></div></div>
+          <span class="adj-val" id="val-hl-feather">40</span>
+        </div>
+        <div class="adj-row" id="row-hl-opacity">
+          <span class="adj-name">Opacity</span>
+          <div class="adj-track"><div class="adj-rail"><div class="adj-fill" id="fill-hl-opacity"></div></div>
+            <input type="range" min="0" max="100" value="100" id="slider-hl-opacity" oninput="feHealProp('opacity',this.value)" onchange="feHealPropCommit('opacity')" aria-label="Opacity">
+            <div class="adj-thumb" id="thumb-hl-opacity"></div></div>
+          <span class="adj-val" id="val-hl-opacity">100</span>
+        </div>
+      </div>
+      <div class="heal-tools" id="fe-heal-tools">
+        <button type="button" class="fe-reset-btn" id="heal-another" onclick="feHealAnother()" disabled title="Pick a different source (/)">Another source</button>
+        <button type="button" class="fe-reset-btn" id="heal-delete" onclick="feHealDelete()" disabled>Delete spot</button>
+        <button type="button" class="fe-reset-btn on" id="heal-show" onclick="feHealToggleSpots()" title="Show where you've retouched (H)">Show spots</button>
+        <button type="button" class="fe-reset-btn" id="heal-clear" onclick="feHealClear()" disabled>Clear all</button>
+        <span class="heal-status" id="heal-status"></span>
+      </div>
+      <p class="heal-hint" id="heal-hint">Paint over anything you want gone. Tap a spot&rsquo;s pin to change it; drag its source circle to choose what it copies.</p>
+      <p class="heal-hint" id="heal-tap-hint" hidden></p>
+    </div>
+
+    <!-- MASK pane -->
+    <div class="fe-pane" id="fe-pane-mask" role="tabpanel" aria-labelledby="fe-tab-mask">
+      <div class="fe-mask-list" id="fe-mask-list"></div>
+      <div class="fe-mask-add ai" id="fe-mask-add-ai">
+        <span class="fe-mask-add-label">Select<span class="ai-badge">AI</span></span>
+        <button type="button" class="mask-add-btn" onclick="feAddMask('subject')" title="Select the main subject">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="7" r="3.1"/><path d="M4 16.5c.6-3.4 3-5 6-5s5.4 1.6 6 5"/></svg>
+          Subject</button>
+        <button type="button" class="mask-add-btn" onclick="feAddMask('background')" title="Select everything but the subject">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="3.5" width="15" height="13" rx="1.5"/><path d="M5 3.8L2.8 6M9 3.8L2.8 10M6 11.2l-3.2 3.2M17.2 6l-2.6 2.6M17.2 10.4l-2.4 2.4M17.2 14.6l-1.6 1.6"/><circle cx="10.4" cy="9" r="2.1"/><path d="M6.8 16.2c.3-2.3 1.7-3.6 3.6-3.6s3.3 1.3 3.6 3.6"/></svg>
+          Background</button>
+        <button type="button" class="mask-add-btn" onclick="feAddMask('sky')" title="Select the sky">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.6" cy="6" r="2.3"/><path d="M5.4 14.5a2.9 2.9 0 0 1 .3-5.8 4 4 0 0 1 7.5 1.3 2.3 2.3 0 0 1 .4 4.5z"/></svg>
+          Sky</button>
+        <button type="button" class="mask-add-btn" onclick="feAddMask('object')" title="Tap anything on the photo to select it">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6.5V4.5A1.5 1.5 0 0 1 4.5 3h2M13.5 3h2A1.5 1.5 0 0 1 17 4.5v2M17 13.5v2a1.5 1.5 0 0 1-1.5 1.5h-2M6.5 17h-2A1.5 1.5 0 0 1 3 15.5v-2"/><circle cx="10" cy="10" r="3.1"/></svg>
+          Object</button>
+        <button type="button" class="mask-add-btn" onclick="feAddMask('depth')" title="Select by how far away things are">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 16.5h15M5 12.8h10M7 9.7h6M8.5 7.2h3"/></svg>
+          Depth</button>
+      </div>
+      <p class="mask-ai-note" id="mask-ai-note" hidden>These run on your device. The first time, they download about 50 MB and keep it; your photo is never uploaded.</p>
+      <div class="fe-mask-add" id="fe-mask-add">
+        <span class="fe-mask-add-label">Add</span>
+        <button type="button" class="mask-add-btn" onclick="feAddMask('linear')" title="Drag across the photo">
+          <svg viewBox="0 0 20 20" fill="none"><defs><linearGradient id="mg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="currentColor" stop-opacity=".9"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></linearGradient></defs><rect x="2" y="2" width="16" height="16" rx="2" fill="url(#mg1)"/><rect x="2" y="2" width="16" height="16" rx="2" stroke="currentColor" stroke-width="1.1"/></svg>
+          Linear</button>
+        <button type="button" class="mask-add-btn" onclick="feAddMask('radial')" title="Drag to size an ellipse">
+          <svg viewBox="0 0 20 20" fill="none"><defs><radialGradient id="mg2"><stop offset="0" stop-color="currentColor" stop-opacity=".9"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></radialGradient></defs><circle cx="10" cy="10" r="8" fill="url(#mg2)"/><ellipse cx="10" cy="10" rx="7" ry="5" stroke="currentColor" stroke-width="1.1"/></svg>
+          Radial</button>
+        <button type="button" class="mask-add-btn" onclick="feAddMask('brush')" title="Paint on the photo">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 3.2l2.3 2.3-7.4 7.4-3 .7.7-3z"/><path d="M4 16.5c1.6.4 3-.3 3.2-1.7"/></svg>
+          Brush</button>
+        <button type="button" class="mask-add-btn" onclick="feAddMask('lum')" title="Select by brightness">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.2"><circle cx="10" cy="10" r="6.5"/><path d="M10 3.5a6.5 6.5 0 0 0 0 13z" fill="currentColor" stroke="none"/></svg>
+          Luminance</button>
+        <button type="button" class="mask-add-btn" onclick="feAddMask('color')" title="Select by hue">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.2"><circle cx="10" cy="10" r="6.5"/><circle cx="10" cy="7" r="1.6" fill="currentColor" stroke="none"/><circle cx="7.4" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="12.6" cy="12" r="1.6" fill="currentColor" stroke="none"/></svg>
+          Colour</button>
+      </div>
+      <div class="fe-mask-body" id="fe-mask-body"></div>
+    </div>
+
+    <!-- ADJUST pane -->
+    <div class="fe-pane" id="fe-pane-adjust" role="tabpanel" aria-labelledby="fe-tab-adjust">
+      <div class="fe-adjust-head">
+        <canvas id="fe-histogram" width="240" height="54" aria-label="RGB histogram. Click to show clipped tones." onclick="feToggleClipping()"></canvas>
+        <div class="fe-adjust-right">
+          <button class="fe-clip-btn" id="fe-clip-btn" onclick="feToggleClipping()" title="Show clipped highlights and shadows">Clipping</button>
+          <span class="fe-clip-badge" id="fe-clip-badge" style="display:none">No clipping</span>
+          <span class="fe-adjust-hint" id="fe-adjust-hint">Double-click a name to reset it</span>
+        </div>
+      </div>
+      <div class="fe-adjust-sections" id="fe-adjust-grid"></div>
+    </div>
+
+    <!-- FRAME pane: ratio strip -->
+    <div class="fe-pane active" id="fe-pane-frame" role="tabpanel" aria-labelledby="fe-tab-frame">
+    <div class="fe-ratio-strip" id="fe-ratio-strip">
+      <span class="fe-ratio-strip-label">Frame</span>
+      <div class="fe-orient" id="fe-orient" role="group" aria-label="Frame orientation">
+        <button type="button" class="orient-btn active" data-orient="landscape"
+                onclick="if(portraitState())feToggleOrientation()" aria-label="Landscape">
+          <svg viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2.5" y="6" width="17" height="10" rx="1.5"/></svg>
+        </button>
+        <button type="button" class="orient-btn" data-orient="portrait"
+                onclick="if(!portraitState())feToggleOrientation()" aria-label="Portrait">
+          <svg viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="6" y="2.5" width="10" height="17" rx="1.5"/></svg>
+        </button>
+      </div>
+      <div class="fe-divider" style="height:26px;margin:0 .35rem;"></div>
+
+      <button class="ratio-card rc-orig" data-ratio="orig" onclick="feOriginalRatio(this)" title="Keep the photo's own proportions">
+        <div class="rc-shape"></div>
+        <span class="rc-label">Orig</span>
+      </button>
+      <button class="ratio-card rc-free" data-ratio="free" onclick="setFrameRatio(0,0,this)">
+        <div class="rc-shape"></div>
+        <span class="rc-label">Free</span>
+      </button>
+      <button class="ratio-card rc-4-3 active" data-ratio="4/3" onclick="setFrameRatio(4,3,this)">
+        <div class="rc-shape"></div>
+        <span class="rc-label">4:3</span>
+      </button>
+      <button class="ratio-card rc-1-1" data-ratio="1/1" onclick="setFrameRatio(1,1,this)">
+        <div class="rc-shape"></div>
+        <span class="rc-label">1:1</span>
+      </button>
+      <button class="ratio-card rc-5-4" data-ratio="5/4" onclick="setFrameRatio(5,4,this)">
+        <div class="rc-shape"></div>
+        <span class="rc-label">5:4</span>
+      </button>
+      <button class="ratio-card rc-3-2" data-ratio="3/2" onclick="setFrameRatio(3,2,this)">
+        <div class="rc-shape"></div>
+        <span class="rc-label">3:2</span>
+      </button>
+      <button class="ratio-card rc-16-9" data-ratio="16/9" onclick="setFrameRatio(16,9,this)">
+        <div class="rc-shape"></div>
+        <span class="rc-label">16:9</span>
+      </button>
+
+    </div>
+
+      <div class="fe-geo-row">
+        <span class="adj-name" data-reset-key="straighten" ondblclick="feStraighten(0);document.getElementById('slider-straighten').value=0;">Straighten</span>
+        <div class="adj-track">
+          <div class="adj-rail"><div class="adj-fill" id="fill-straighten"></div></div>
+          <input type="range" min="-45" max="45" step="0.5" value="0" id="slider-straighten"
+                 oninput="feStraighten(this.value)" onpointerdown="feGestureStart()" onchange="feCommit()"
+                 aria-label="Straighten">
+          <div class="adj-thumb" id="thumb-straighten"></div>
+        </div>
+        <span class="adj-val" id="val-straighten">0</span>
+        <div class="fe-geo-btns">
+          <button class="fe-icon-btn" onclick="feRotate90(-1)" title="Rotate left (Shift+R)" aria-label="Rotate left">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M2.5 6.5A6 6 0 1 1 3 10"/><path d="M1 3v3.6h3.6"/>
+            </svg>
+          </button>
+          <button class="fe-icon-btn" onclick="feRotate90(1)" title="Rotate right (R)" aria-label="Rotate right">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M13.5 6.5A6 6 0 1 0 13 10"/><path d="M15 3v3.6h-3.6"/>
+            </svg>
+          </button>
+          <button class="fe-icon-btn" onclick="feFlip('h')" title="Flip horizontally" aria-label="Flip horizontally">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M8 1.5v13"/><path d="M6 4L2.5 8 6 12z"/><path d="M10 4l3.5 4L10 12z"/>
+            </svg>
+          </button>
+          <button class="fe-icon-btn" onclick="feFlip('v')" title="Flip vertically" aria-label="Flip vertically">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M1.5 8h13"/><path d="M4 6L8 2.5 12 6z"/><path d="M4 10l4 3.5 4-3.5z"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+      <!-- Perspective and lens correction -->
+      <div class="fe-persp" id="fe-persp">
+        <div class="fe-adjust-grid geo-grid" id="fe-geo-grid"></div>
+        <div class="geo-tools">
+          <button type="button" class="fe-reset-btn" onclick="feAutoLevel()" title="Level the horizon and upright lines automatically">Auto straighten</button>
+          <button type="button" class="fe-reset-btn" id="fe-geo-reset" onclick="feResetGeometry()" disabled>Reset perspective</button>
+        </div>
+      </div>
+    </div><!-- end frame pane -->
+
+    </div><!-- end fe-panes -->
+
+    <!-- Zoom + actions -->
+    <div class="fe-bottom-row">
+
+      <!-- Zoom -->
+      <div class="fe-zoom-group">
+        <span class="fe-zoom-icon">
+          <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round">
+            <circle cx="6" cy="6" r="4.5"/><path d="M9.5 9.5l3 3"/>
+            <path d="M4 6h4M6 4v4"/>
+          </svg>
+        </span>
+        <div class="fe-zoom-track" id="fe-zoom-track">
+          <div class="fe-zoom-rail">
+            <div class="fe-zoom-fill" id="fe-zoom-fill" style="width:0%"></div>
+          </div>
+          <div class="fe-zoom-thumb" id="fe-zoom-thumb" style="left:0%"></div>
+          <input type="range" id="frame-zoom-slider" min="100" max="400" value="100" oninput="onZoomSlider(this.value)">
+        </div>
+        <button type="button" class="fe-zoom-val" id="frame-zoom-val" onclick="feZoomFit()" title="Back to the whole photo (0)" aria-label="Back to the whole photo">1.0×</button>
+      </div>
+
+      <div class="fe-divider"></div>
+
+      <!-- Buttons -->
+      <div class="fe-actions">
+        <button class="fe-compare-btn" id="fe-split-btn" onclick="feToggleSplit()" title="Before and after, side by side (Y)" aria-label="Before and after split view" aria-pressed="false">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="1.5" y="3" width="13" height="10" rx="1.5"/><path d="M8 1.5v13"/><path d="M5 8H3.2M11 8h1.8"/>
+          </svg>
+        </button>
+        <button class="fe-compare-btn" id="fe-compare-btn" title="Hold to see the original" aria-label="Hold to see the original">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="1.5" y="3" width="13" height="10" rx="1.5"/><path d="M8 3v10"/><path d="M4 10.5l2-2.5 2 2.5"/>
+          </svg>
+        </button>
+        <button class="fe-reset-btn" id="fe-applyall-btn" onclick="feApplyAll()" style="display:none" title="Copy these edits to every photo in this batch">Apply to all</button>
+        <button class="fe-reset-btn" id="fe-reset-btn" onclick="feResetEdits()" disabled>Reset</button>
+        <button class="fe-skip-btn" onclick="frameSkipCurrent()">Skip</button>
+        <button class="fe-confirm-btn" onclick="frameConfirm()">
+          Apply
+          <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+            <path d="M2 6h8M6 2l4 4-4 4"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+  </div>
+</div>
