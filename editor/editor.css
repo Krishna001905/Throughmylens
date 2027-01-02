@@ -865,11 +865,12 @@ input#frame-zoom-slider{
 .mask-chip-dot[data-t="sky"]{background:linear-gradient(#6fb2dc 55%,#4a5a3a 55%);}
 .mask-chip-dot[data-t="depth"]{background:linear-gradient(#333,#d8d8c8);}
 .mask-ai{display:flex;flex-wrap:wrap;align-items:center;gap:.45rem .6rem;padding:.3rem 1.2rem .2rem;}
-.mask-ai[hidden],.mask-ai [hidden],.heal-tool[hidden],.heal-hint[hidden],.adj-row[hidden]{display:none!important;}
+.mask-ai[hidden],.mask-ai [hidden],.heal-how [hidden],.heal-hint[hidden],.adj-row[hidden]{display:none!important;}
 .mask-ai .lens-progress{flex:1 1 100%;padding:0;}
 .mask-ai-msg{font-family:var(--fb);font-size:.64rem;line-height:1.5;color:#a8a89c;margin:0;flex:1 1 15rem;max-width:58ch;}
 .mask-ai-msg.bad{color:#e09080;}
-.heal-tool{display:inline-flex;gap:2px;margin:.15rem 1.2rem .2rem;padding:2px;background:#141414;border:1px solid #2a2a2a;border-radius:16px;}
+.heal-how{display:flex;flex-wrap:wrap;align-items:center;gap:0 .5rem;padding:0 1.2rem;}
+.heal-tool{display:inline-flex;gap:2px;margin:.15rem 0 .2rem;padding:2px;background:#141414;border:1px solid #2a2a2a;border-radius:16px;}
 .heal-tool-btn{
   display:flex;align-items:center;background:transparent;border:none;border-radius:13px;cursor:pointer;color:#8c8c82;
   font-family:var(--fb);font-size:.58rem;letter-spacing:.08em;text-transform:uppercase;padding:.34rem .8rem;
@@ -879,7 +880,7 @@ input#frame-zoom-slider{
 .heal-tool-btn.active{background:#26301f;color:#9acc8a;}
 .heal-tool-btn:focus-visible{outline:2px solid #7aaa6a;outline-offset:1px;}
 @media (pointer:coarse){
-  .fe-mask-tools .fe-reset-btn,.mask-ai .fe-reset-btn,.heal-tools .fe-reset-btn{min-height:44px;}
+  .fe-mask-tools .fe-reset-btn,.mask-ai .fe-reset-btn,.heal-tools .fe-reset-btn,.heal-how .fe-reset-btn{min-height:44px;}
   .heal-tool-btn{min-height:44px;padding:.4rem 1.1rem;font-size:.62rem;}
   .heal-tool{border-radius:24px;}
   .heal-tool-btn{border-radius:21px;}
@@ -895,7 +896,7 @@ input#frame-zoom-slider{
   .fe-mask-add .mask-add-btn svg{width:18px;height:18px;}
   .mask-ai{padding:.3rem .8rem .2rem;}
   .mask-ai-note{margin:0 .8rem .45rem;}
-  .heal-tool{margin:.15rem .8rem .2rem;}
+  .heal-how{padding:0 .8rem;}
 }
 
 /* Landscape / portrait, the way Instagram's crop screen offers it */

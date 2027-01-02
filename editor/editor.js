@@ -2167,6 +2167,16 @@
   function spotResult(item,spots,idx,noStart){
     const spot=spots[idx], img=item.img;
     const W=img.naturalWidth||img.width, H=img.naturalHeight||img.height;
+    const done=item._spotDone||(item._spotDone=new Set()), shown=item._spotShown||(item._spotShown=new Map());
+    // one spot as the ones after it see it. One the AI fills changes as its
+    // fills come in, so which it shows is part of it
+    const sigOf=o=>o.id+':'+o.v+':'+o.mode+':'+(o.seed||0)+':'+JSON.stringify(o.src||null)+':'+(o.opacity==null?100:o.opacity)+(o.ai?'~'+(shown.get(o.id)||0):'');
+    const show=R=>{shown.set(spot.id,R.uid);done.add(sigOf(spot));return R;};
+    if(spot.ai&&spot.mode==='remove'){
+      const R=fillResult(item,spots,idx,noStart);
+      if(R)return show(R);
+      if(R===null)return null;
+    }
     const G=spotGeom(spot,W,H);
     const rOut=G.r+G.rim;
     const areaOrig=Math.max(1,(G.x1-G.x0)*(G.y1-G.y0));
@@ -2183,17 +2193,12 @@
     // Earlier spots that overlap this one's crop are part of what it analyses,
     // so they are part of its identity — and so is whether each was finished
     // at the time, so a Remove that completes later triggers a re-analysis.
-    const deps=spots.slice(0,idx).filter(o=>{const g=spotGeom(o,W,H);return g.x1*ws>cx0&&g.x0*ws<cx1&&g.y1*ws>cy0&&g.y0*ws<cy1;})
-        .map(o=>o.id+':'+o.v+':'+o.mode+':'+(o.seed||0)+':'+JSON.stringify(o.src||null)+':'+(o.opacity==null?100:o.opacity));
+    const deps=spots.slice(0,idx).filter(o=>{const g=spotGeom(o,W,H);return g.x1*ws>cx0&&g.x0*ws<cx1&&g.y1*ws>cy0&&g.y0*ws<cy1;}).map(sigOf);
     const key=[spot.id,spot.v,spot.mode,spot.seed||0,JSON.stringify(spot.src||null),spot.size,spot.feather,W,H,cx0,cy0,cx1,cy1,deps.join(',')].join('|');
-    const done=item._spotDone||(item._spotDone=new Set());
     const depState=deps.map(k=>done.has(k)?1:0).join('');
     const cache=item._healCache||(item._healCache=new Map());
     const hit=cache.get(key);
-    if(hit&&hit.depState===depState){
-      if(hit.ready)done.add(spot.id+':'+spot.v+':'+spot.mode+':'+(spot.seed||0)+':'+JSON.stringify(spot.src||null)+':'+(spot.opacity==null?100:spot.opacity));
-      return hit.ready?hit.R:null;
-    }
+    if(hit&&hit.depState===depState)return hit.ready?show(hit.R):null;
     if(hit&&!hit.ready)return null;      // still working; the redraw that follows re-checks
     if(noStart)return null;
     const cw=cx1-cx0, ch=cy1-cy0;
@@ -2214,7 +2219,7 @@
       else if(d<rOut+ringW)ring[p]=1;
     }
     const gx0=bx-cx0, gy0=by-cy0;          // grid origin within the crop
-    const R={ws,bx,by,bw,bh,alpha,off:null,offX:null,offY:null,corr:null,
+    const R={uid:++healSeq,ws,bx,by,bw,bh,alpha,off:null,offX:null,offY:null,corr:null,
              srcRect:[cx0/ws,cy0/ws,cx1/ws,cy1/ws]};
     const px=[0,0,0], qx=[0,0,0];
     // colour mismatch on the ring between each pixel and what it would copy,
@@ -2230,9 +2235,8 @@
       }
       return membraneFill(bw,bh,known,vals,fill);
     };
-    const myId=spot.id+':'+spot.v+':'+spot.mode+':'+(spot.seed||0)+':'+JSON.stringify(spot.src||null)+':'+(spot.opacity==null?100:spot.opacity);
-    const finish=()=>{cache.set(key,{ready:true,R,depState});done.add(myId);
-      if(cache.size>60)cache.delete(cache.keys().next().value);return R;};
+    const finish=()=>{cache.set(key,{ready:true,R,depState});
+      if(cache.size>60)cache.delete(cache.keys().next().value);return show(R);};
 
     if(spot.mode!=='remove'||nFill===0){
       let off=spot.src?[spot.src[0]*W,spot.src[1]*H]:autoSource(tgt,R,fill,ring,gx0,gy0,rOut*ws,spot.seed||0);
@@ -2268,15 +2272,15 @@
         }
         R.corr=correction(p=>has[p]?[R.offX[p],R.offY[p]]:null);
       }
-      entry.ready=true; entry.R=R; done.add(myId);
-      healEpoch++;
+      entry.ready=true; entry.R=R;
+      if(!spot.ai)show(R);          // or else drawing it says which of its fills it shows
       if(typeof onHealReady==='function')onHealReady();
       return R;
     });
     cache.set(key,entry);
     return null;
   }
-  let healEpoch=0, onHealReady=null;
+  let healSeq=0, onHealReady=null;
 
   // All Removes for a photo finished (used before export)
   function healSettled(item,spots){
@@ -2353,6 +2357,7 @@
     const {d,w,h,s,ox,oy}=tgt;
     const op=(spot.opacity==null?100:spot.opacity)/100;
     if(op<=0)return;
+    while(R.fine&&s<R.ws*0.75)R=R.half||(R.half=halfFill(R));
     const X0=Math.max(0,Math.floor((R.bx/R.ws-ox)*s)), X1=Math.min(w,Math.ceil(((R.bx+R.bw)/R.ws-ox)*s));
     const Y0=Math.max(0,Math.floor((R.by/R.ws-oy)*s)), Y1=Math.min(h,Math.ceil(((R.by+R.bh)/R.ws-oy)*s));
     if(X1<=X0||Y1<=Y0)return;
@@ -2421,7 +2426,7 @@
     s=Math.max(0.02,Math.min(1,s));
     const w=Math.max(1,Math.round(W*s)), h=Math.max(1,Math.round(H*s));
     const ready=spots.map((sp,i)=>spotResult(item,spots,i));
-    const healKey=w+'x'+h+'|'+spots.map((sp,i)=>sp.id+':'+sp.v+':'+(ready[i]?1:0)+':'+(sp.opacity==null?100:sp.opacity)).join(',');
+    const healKey=w+'x'+h+'|'+spots.map((sp,i)=>sp.id+':'+sp.v+':'+(ready[i]?ready[i].uid:0)+':'+(sp.opacity==null?100:sp.opacity)).join(',');
     const gs=geoSig(e,orient);
     const devKey=healKey+'#'+gs;
     item._devCache=item._devCache||new Map();
@@ -4908,8 +4913,8 @@
     const spots=curSpots(), coarse=COARSE;
     ctx.save();
     spots.forEach(sp=>{
-      const sel=sp.id===activeSpotId, pend=spotPending(sp);
-      if(!showSpots&&!sel&&!pend)return;
+      const sel=sp.id===activeSpotId, pend=spotPending(sp), wait=pend||!!(sp.ai&&sp.mode==='remove'&&fillState(queue[queueIdx],sp)==='busy');
+      if(!showSpots&&!sel&&!wait)return;
       const rr=spotRadiusCss(sp);
       if(sel||pend){
         const pts=spotFramePts(sp);
@@ -4939,7 +4944,7 @@
       ctx.fillStyle=sel?'#f4f1ea':'rgba(20,20,20,.7)'; ctx.fill();
       ctx.lineWidth=1.6; ctx.strokeStyle=sel?'#2c3a2c':'rgba(255,255,255,.92)'; ctx.stroke();
       ctx.beginPath(); ctx.arc(pn.x,pn.y,R*0.38,0,Math.PI*2);
-      ctx.fillStyle=pend?'#e0cc7a':(sel?'#4a7a4a':({remove:'#e8e4da',heal:'#9acc8a',clone:'#7ab0d0'}[sp.mode]));
+      ctx.fillStyle=wait?'#e0cc7a':(sel?'#4a7a4a':({remove:'#e8e4da',heal:'#9acc8a',clone:'#7ab0d0'}[sp.mode]));
       ctx.fill();
     });
     // the stroke being painted
@@ -5029,6 +5034,7 @@
     const sp={id:'h'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),v:1,mode:healMode,
       pts:st.pts,size:st.rOrig/Math.min(W,H),feather:healFeather,opacity:healOpacity,src:null,seed:0};
     curSpots().push(sp);
+    fillByItself(sp);
     activeSpotId=sp.id;
     if(queue[queueIdx])queue[queueIdx].edits=edits;
     syncHealUI(); scheduleDraw();
@@ -5061,7 +5067,7 @@
     if(had&&had.state==='failed')item._sel.delete(key);
     const e=(item._sel&&item._sel.get(key))||selAsk(item,key,{type:'object',u:o.u,v:o.v}), t={item,u:o.u,v:o.v,e};
     healTaps.push(t);
-    haptic(8);
+    haptic(8); fillWarm();
     t.p=Promise.resolve(e.p).then(()=>{
       healTaps=healTaps.filter(x=>x!==t);
       if(queue[queueIdx]!==item){return;}
@@ -5081,6 +5087,7 @@
       const sp={id:'h'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),v:1,mode:'remove',
         pts:[[o.u,o.v]],rings,size:Math.max((x1-x0)*W,(y1-y0)*H)/20000/Math.min(W,H),feather:healFeather,opacity:healOpacity,src:null,seed:0};
       curSpots().push(sp);
+      fillByItself(sp);
       activeSpotId=sp.id;
       item.edits=edits;
       syncHealUI(); scheduleDraw();
@@ -5091,13 +5098,51 @@
   // any fill redone that a later one overlapped
   async function healDone(item){
     while(healTaps.some(t=>t.item===item))await Promise.all(healTaps.filter(t=>t.item===item).map(t=>t.p));
-    for(let k=0;item&&k<12;k++){
+    for(let k=0;item&&k<200;k++){
       const spots=(queue[queueIdx]===item?edits:item.edits||{}).heal||[];
-      spots.forEach((s,i)=>spotResult(item,spots,i));
-      if(!item._healCache||![...item._healCache.values()].some(e=>!e.ready))break;
-      await healSettled(item);
+      const reading=spots.map((s,i)=>spotResult(item,spots,i)).some((R,i)=>!R&&spots[i].ai), ai=fillsOf(item);
+      if(ai.length)await Promise.all(ai.map(j=>j.p));
+      else if(item._healCache&&[...item._healCache.values()].some(e=>!e.ready))await healSettled(item);
+      else if(reading)await new Promise(r=>setTimeout(r,40));
+      else break;
     }
   }
+  // Large things are filled by the AI without asking, once it is on this device
+  function fillByItself(sp){
+    const item=queue[queueIdx], spots=curSpots();
+    if(item&&sp.mode==='remove'&&fills.here&&!fills.shy&&fillFits(item,spots,spots.indexOf(sp)))sp.ai=1;
+  }
+  // How a spot with ai set is doing: done, busy, or '' where it can't be had
+  function fillState(item,sp){
+    const {W,H}=photoWH(), k=fillPlan(sp,W,H).key, px=item._fillPix&&item._fillPix.get(k);
+    return px?(px.none?'':'done'):fills.jobs.has(k)?'busy':fillHas(sp,W,H)?'done':'';
+  }
+  // The AI's fill for the chosen spot, or back to the quick one
+  window.feHealAi=function(){
+    const item=queue[queueIdx], sp=curSpot();
+    if(!item||!sp||sp.mode!=='remove')return;
+    const how=sp.ai?fillState(item,sp):'';
+    if(how==='busy'){
+      pushHistory();
+      const {W,H}=photoWH(), key=fillPlan(sp,W,H).key;
+      fillSkip(item,key); fillBack(sp);
+      fillFree(fills.jobs.get(key));
+      // nothing else waits for it: no more of it is downloaded either
+      if(!fills.here&&![...fills.jobs.values()].some(j=>j.now())){
+        fills.asked=false;
+        if(ai.cut.fill)ai.cut.fill.abort();
+      }
+    }else if(how){
+      pushHistory();
+      delete sp.ai; delete sp.pic;
+    }else{
+      if(!sp.ai){pushHistory();sp.ai=1;}
+      fills.asked=true; item._fillBad=null;
+      haptic(8);
+    }
+    item.edits=edits;
+    syncHealUI(); scheduleDraw();
+  };
   window.feHealTool=function(t){
     healTool=t;
     healCursor=null;
@@ -5141,10 +5186,14 @@
   window.feHealAnother=function(){
     const sp=curSpot(); if(!sp)return;
     pushHistory();
-    sp.seed=(sp.seed||0)+1; sp.src=null; sp.v=(sp.v||1)+1;
+    if(sp.ai&&sp.mode==='remove'){
+      sp.ai=sp.ai%4+1;                 // the next of the model's answers
+      fills.asked=true;
+      if(queue[queueIdx])queue[queueIdx]._fillBad=null;
+    }else{sp.seed=(sp.seed||0)+1; sp.src=null; sp.v=(sp.v||1)+1;}
     if(queue[queueIdx])queue[queueIdx].edits=edits;
     syncHealUI(); scheduleDraw();
-    flash(sp.mode==='remove'?'Trying another fill':'Trying another source');
+    flash(sp.mode!=='remove'?'Trying another source':sp.ai&&!fills.here?'Downloading the AI fill first \u2014 about 40 MB':'Trying another fill');
   };
   window.feHealDelete=function(){
     const spots=curSpots(), i=spots.findIndex(s=>s.id===activeSpotId);
@@ -5179,6 +5228,18 @@
     }
     const byTap=mode==='remove'&&healTool==='object', szRow=document.getElementById('row-hl-size');
     if(szRow)szRow.hidden=byTap;
+    // the AI's fill, offered where PatchMatch's is likely to show
+    const item=queue[queueIdx], ab=document.getElementById('heal-ai'), note=document.getElementById('heal-ai-note');
+    const can=!!(item&&sp&&sp.mode==='remove'&&fillFits(item,spots,spots.indexOf(sp))), how=can&&sp.ai?fillState(item,sp):'';
+    fillLook();
+    if(ab){ab.hidden=!can;ab.classList.toggle('on',!how);ab.textContent=how==='done'?'Quick fill':how==='busy'?'Stop':'Fill with AI';}
+    // the first time: what it does and how big it is, then how far it has come
+    const first=can&&!fills.here&&how!=='done';
+    if(note){
+      note.hidden=!first;
+      if(first)note.textContent=how?(fills.text||'Getting the AI ready\u2026').replace(/([^\u2026])$/,'$1.')+' You can go on editing meanwhile.'
+        :'Large things can leave a smudge. Fill with AI carries on the grass, leaves or water around them. The first time, it downloads about 40 MB and keeps it on this device; your photo is never uploaded.';
+    }
     const hh=document.getElementById('heal-hint'), th=document.getElementById('heal-tap-hint');
     if(hh)hh.hidden=byTap;
     if(th){
@@ -5195,16 +5256,21 @@
     const del=document.getElementById('heal-delete'); if(del)del.disabled=!sp;
     const clr=document.getElementById('heal-clear'); if(clr)clr.disabled=!spots.length;
     const sh=document.getElementById('heal-show'); if(sh)sh.classList.toggle('on',showSpots);
-    const pend=queue[queueIdx]&&spots.some(s=>spotPending(s));
+    const pend=item&&spots.some(s=>spotPending(s)), filling=item&&fillsOf(item).length>0;
     const st=document.getElementById('heal-status');
-    const tapped=healTaps.find(t=>t.item===queue[queueIdx]&&t.e.state==='busy');
-    if(st)st.textContent=tapped?tapped.e.text:pend?'Removing\u2026':(spots.length?spots.length+' spot'+(spots.length===1?'':'s'):'');
-    pane.classList.toggle('busy',!!(pend||tapped));
+    const tapped=healTaps.find(t=>t.item===item&&t.e.state==='busy');
+    if(st)st.textContent=tapped?tapped.e.text:pend?'Removing\u2026':filling?(first&&how?'Getting ready\u2026':fills.text||'Filling in\u2026'):(spots.length?spots.length+' spot'+(spots.length===1?'':'s'):'');
+    pane.classList.toggle('busy',!!(pend||tapped||filling));
     const tab=document.getElementById('fe-tab-heal');
     if(tab)tab.classList.toggle('edited',spots.length>0);
   }
-  // A Remove finishing in the background: show it
-  onHealReady=()=>{syncHealUI();scheduleDraw();};
+  // A Remove finishing in the background: show it. Worked through first, as the
+  // status asks each spot whether it is done, and a spot over this one isn't now
+  onHealReady=()=>{
+    const item=queue[queueIdx], spots=edits&&edits.heal||[];
+    if(item&&item.img)spots.forEach((s,i)=>spotResult(item,spots,i));
+    syncHealUI(); scheduleDraw();
+  };
 
   // ── Geometry tools ──
   window.feAutoLevel=function(){
@@ -5286,6 +5352,7 @@
   //   Depth Anything V2 Small (Apache-2.0) — how near each pixel is
   //   MODNet (Apache-2.0)                  — people, down to their hair
   //   SlimSAM (Apache-2.0)                 — the outline of anything you tap
+  //   LaMa (Apache-2.0)                    — what to put where something was
   // They download the first time they're needed and are then kept in the
   // browser's cache. They run in a background worker, so the editor stays
   // responsive while they work. The photo never leaves the device.
@@ -5296,11 +5363,26 @@
     depth:{url:AI_HF+'onnx-community/depth-anything-v2-small/resolve/main/onnx/model_quantized.onnx',mb:26},
     samEnc:{url:AI_HF+'Xenova/slimsam-77-uniform/resolve/main/onnx/vision_encoder_quantized.onnx',mb:8.5},
     samDec:{url:AI_HF+'Xenova/slimsam-77-uniform/resolve/main/onnx/prompt_encoder_mask_decoder_quantized.onnx',mb:4.7},
+    // one person's page, so this exact version of it
+    fill:{url:AI_HF+'othytenk/lama-int4-int8/resolve/b52ebb642126086fe3da1524a3b1d7629ae4c6a9/lama_int4_int8_r4.onnx',mb:35.2,room:'fill'},
   };
   const AI_CACHE='ttl-ai-models-v1';
-  const ai={ort:null,local:{},sess:{},loadP:{},subs:new Set(),engineP:null,worker:null,wait:new Map(),seq:0,pq:null,stage:'',tries:0};
+  // A room is an engine and the models it holds. The fill has one of its own:
+  // it works for seconds at a time, and things tapped meanwhile shouldn't wait
+  // for it; it can use the graphics chip, which needs another build of the
+  // engine; and it is closed, memory and all, once nothing needs filling.
+  const aiRoom=own=>({own,worker:null,wait:new Map(),engineP:null,ort:null,local:{},pq:null,gpu:false});
+  const ai={main:aiRoom(false),fill:aiRoom(true),sess:{},loadP:{},cut:{},subs:new Set(),seq:0,stage:'',tries:0};
+  const roomOf=k=>ai[AI_MODELS[k].room||'main'];
+  function aiRoomClose(r,err){
+    if(r.worker){try{r.worker.terminate();}catch(e){}}
+    r.worker=null; r.engineP=null; r.gpu=false;
+    for(const k in AI_MODELS)if(roomOf(k)===r){delete ai.sess[k];delete ai.loadP[k];}
+    const left=[...r.wait.values()]; r.wait.clear();
+    left.forEach(p=>p.rej(err||new Error('The AI was closed')));
+  }
 
-  async function aiFetch(url,onBytes){
+  async function aiFetch(url,onBytes,signal){
     let cache=null;
     try{
       if(typeof caches!=='undefined'){
@@ -5309,108 +5391,128 @@
         if(hit){const b=await hit.arrayBuffer();onBytes(b.byteLength,b.byteLength,true);return b;}
       }
     }catch(e){cache=null;}
-    const res=await fetch(url,{mode:'cors'});
-    if(!res.ok)throw new Error('download failed ('+res.status+')');
-    const total=+(res.headers.get('content-length')||0);
-    let buf;
-    if(res.body&&res.body.getReader){
-      const rd=res.body.getReader(), parts=[];
-      let got=0;
-      for(;;){
-        const {done,value}=await rd.read();
-        if(done)break;
-        parts.push(value); got+=value.length; onBytes(got,total,false);
+    // Where the line drops, the download carries on from there: on a phone the
+    // larger models take minutes, and used to start over from nothing
+    let buf=null, parts=[], got=0, total=0, mark=0;
+    for(let drops=0;!buf;){
+      try{
+        const res=await fetch(url,Object.assign({mode:'cors',signal},got?{headers:{Range:'bytes='+got+'-'}}:{}));
+        if(!res.ok){const e=new Error('download failed ('+res.status+')');e.final=true;throw e;}
+        if(got&&res.status!==206){parts=[];got=0;}       // it can only send the whole again
+        if(!got)total=+(res.headers.get('content-length')||0);
+        if(res.body&&res.body.getReader){
+          const rd=res.body.getReader();
+          for(;;){
+            const {done,value}=await rd.read();
+            if(done)break;
+            parts.push(value); got+=value.length; onBytes(got,total,false);
+          }
+          // encoded on the way, the count can't be compared
+          if(total&&got<total&&!res.headers.get('content-encoding'))throw new Error('download cut short');
+          const all=new Uint8Array(got); let o=0;
+          for(const p of parts){all.set(p,o);o+=p.length;}
+          buf=all.buffer;
+        }else{buf=await res.arrayBuffer();onBytes(buf.byteLength,buf.byteLength,false);}
+      }catch(e){
+        if(got-mark>1048576){mark=got;drops=0;}
+        if(e.final||!got||(signal&&signal.aborted)||++drops>6)throw e;
+        await new Promise(r=>setTimeout(r,800*drops));
       }
-      const all=new Uint8Array(got); let o=0;
-      for(const p of parts){all.set(p,o);o+=p.length;}
-      buf=all.buffer;
-    }else{buf=await res.arrayBuffer();onBytes(buf.byteLength,buf.byteLength,false);}
+    }
     try{if(cache)await cache.put(url,new Response(buf.slice(0),{headers:{'content-type':'application/octet-stream'}}));}catch(e){}
     return buf;
   }
 
   // The worker holds ONNX Runtime and the loaded models, and does one job
-  // at a time. Tensors cross as {type, data, dims}.
-  const AI_WORKER_SRC=`let ort=null,chain=Promise.resolve();const S={};
+  // at a time. Tensors cross as {type, data, dims}. Asked for the graphics
+  // chip, it uses the build for that if there is one to be had; that build is
+  // 5 MB, so it is sent for right away, to arrive alongside the model.
+  const AI_WORKER_SRC=`let ort=null,ep='wasm',chain=Promise.resolve();const S={};
 async function handle(m){try{
- if(m.op==='init'){ort=await import(m.base+'ort.wasm.min.mjs');ort.env.wasm.wasmPaths=m.base;ort.env.wasm.numThreads=1;self.postMessage({id:m.id,ok:true});}
- else if(m.op==='load'){const s=await ort.InferenceSession.create(new Uint8Array(m.buf),{executionProviders:['wasm'],graphOptimizationLevel:'all'});S[m.key]=s;self.postMessage({id:m.id,ok:true,inputs:s.inputNames,outputs:s.outputNames});}
+ if(m.op==='init'){
+  if(m.gpu){try{if(await navigator.gpu.requestAdapter())ep='webgpu';}catch(_){}}
+  if(ep==='webgpu')fetch(m.base+'ort-wasm-simd-threaded.asyncify.wasm',{credentials:'same-origin'}).catch(()=>{});
+  ort=await import(m.base+(ep==='webgpu'?'ort.webgpu.min.mjs':'ort.wasm.min.mjs'));ort.env.wasm.wasmPaths=m.base;ort.env.wasm.numThreads=1;self.postMessage({id:m.id,ok:true,gpu:ep==='webgpu'});}
+ else if(m.op==='load'){const s=await ort.InferenceSession.create(new Uint8Array(m.buf),{executionProviders:[ep],graphOptimizationLevel:'all'});S[m.key]=s;self.postMessage({id:m.id,ok:true,inputs:s.inputNames,outputs:s.outputNames});}
  else if(m.op==='run'){const f={};for(const k in m.feeds){const t=m.feeds[k];f[k]=new ort.Tensor(t.type,t.data,t.dims);}
   const r=await S[m.key].run(f),out={},tr=[];
   for(const k in r){const d=r[k].data.slice();out[k]={data:d,dims:r[k].dims};tr.push(d.buffer);}
   self.postMessage({id:m.id,ok:true,out},tr);}
 }catch(err){self.postMessage({id:m.id,ok:false,err:String(err&&err.message||err)});}}
 self.onmessage=e=>{chain=chain.then(()=>handle(e.data));};`;
-  function aiCall(msg,transfer){
+  function aiCall(r,msg,transfer){
     return new Promise((res,rej)=>{
       const id=++ai.seq;
-      ai.wait.set(id,{res,rej});
-      try{ai.worker.postMessage(Object.assign({id},msg),transfer||[]);}
-      catch(e){ai.wait.delete(id);rej(e);}
+      r.wait.set(id,{res,rej});
+      try{r.worker.postMessage(Object.assign({id},msg),transfer||[]);}
+      catch(e){r.wait.delete(id);rej(e);}
     });
   }
-  function aiWorkerStart(){
+  function aiWorkerStart(r){
     return new Promise((res,rej)=>{
       let w;
       try{w=new Worker(URL.createObjectURL(new Blob([AI_WORKER_SRC],{type:'text/javascript'})),{type:'module'});}
       catch(e){rej(e);return;}
-      ai.worker=w;
+      r.worker=w;
       w.onmessage=e=>{
-        const m=e.data, p=ai.wait.get(m.id);
+        const m=e.data, p=r.wait.get(m.id);
         if(!p)return;
-        ai.wait.delete(m.id);
+        r.wait.delete(m.id);
         if(m.ok)p.res(m); else p.rej(new Error(m.err));
       };
       // a worker that can't start, or stops: what it held is gone
       w.onerror=e=>{
         if(e&&e.preventDefault)e.preventDefault();
         const err=new Error((e&&e.message)||'The AI worker stopped');
-        ai.wait.forEach(p=>p.rej(err)); ai.wait.clear();
-        if(ai.worker===w){ai.worker=null;ai.engineP=null;ai.sess={};ai.loadP={};}
-        try{w.terminate();}catch(_){}
+        if(r.worker===w)aiRoomClose(r,err); else try{w.terminate();}catch(_){}
         rej(err);
       };
       const timer=setTimeout(()=>rej(new Error('The AI worker didn\u2019t start')),30000);
-      aiCall({op:'init',base:AI_ORT_BASE}).then(()=>{clearTimeout(timer);res();},e=>{clearTimeout(timer);rej(e);});
+      aiCall(r,{op:'init',base:AI_ORT_BASE,gpu:r.own&&!r.noGpu}).then(m=>{clearTimeout(timer);r.gpu=!!m.gpu;res();},e=>{clearTimeout(timer);rej(e);});
     });
   }
-  // The engine: the worker, or the page itself where a browser can't run one
-  function aiEngine(){
-    if(ai.engineP)return ai.engineP;
-    ai.engineP=(async()=>{
+  // The engine: the worker, or the page itself where a browser can't run one.
+  // Not for the fill, which would freeze the page while it works
+  function aiEngine(r){
+    if(r.engineP)return r.engineP;
+    const p=r.engineP=(async()=>{
       if(typeof Worker!=='undefined'){
-        try{await aiWorkerStart();return;}
+        try{await aiWorkerStart(r);return;}
         catch(e){
+          if(r.worker){try{r.worker.terminate();}catch(_){}r.worker=null;}
+          r.wait.forEach(p=>p.rej(e)); r.wait.clear();
+          if(r.own)throw e;
           console.warn('AI worker unavailable, running on the page:',e);
-          if(ai.worker){try{ai.worker.terminate();}catch(_){}ai.worker=null;}
-          ai.wait.forEach(p=>p.rej(e)); ai.wait.clear();
         }
       }
+      if(r.own)throw Object.assign(new Error('No workers here'),{stage:'prepare'});
       // a failed import is remembered by the browser, so a retry asks again
-      const ort=ai.ort||await import(AI_ORT_BASE+'ort.wasm.min.mjs'+(ai.tries++?'?retry='+ai.tries:''));
+      const ort=r.ort||await import(AI_ORT_BASE+'ort.wasm.min.mjs'+(ai.tries++?'?retry='+ai.tries:''));
       ort.env.wasm.wasmPaths=AI_ORT_BASE;
       ort.env.wasm.numThreads=1;      // a plain static site can't use threads
-      ai.ort=ort;
+      r.ort=ort;
     })();
-    ai.engineP.catch(()=>{ai.engineP=null;});
-    return ai.engineP;
+    p.catch(()=>{if(r.engineP===p)r.engineP=null;});
+    return p;
   }
   async function aiSession(k,buf){
-    if(ai.worker){
-      const r=await aiCall({op:'load',key:k,buf},[buf]);
-      return {inputs:r.inputs,outputs:r.outputs};
+    const r=roomOf(k);
+    if(r.worker){
+      const m=await aiCall(r,{op:'load',key:k,buf},[buf]);
+      return {inputs:m.inputs,outputs:m.outputs};
     }
-    if(!ai.ort)throw new Error('The AI engine stopped');
-    const s=await ai.ort.InferenceSession.create(buf,{executionProviders:['wasm'],graphOptimizationLevel:'all'});
-    ai.local[k]=s;
+    if(!r.ort)throw new Error('The AI engine stopped');
+    const s=await r.ort.InferenceSession.create(buf,{executionProviders:['wasm'],graphOptimizationLevel:'all'});
+    r.local[k]=s;
     return {inputs:s.inputNames,outputs:s.outputNames};
   }
   // Run a model. feeds: {name: {type, data, dims}}; so is what comes back.
   // transfer: buffers the worker may take over (the caller is done with them)
   function aiRun(k,feeds,transfer){
-    if(ai.worker)return aiCall({op:'run',key:k,feeds},transfer).then(r=>r.out);
-    const job=(ai.pq||Promise.resolve()).then(async()=>{
-      const ort=ai.ort, s=ai.local[k];
+    const room=roomOf(k);
+    if(room.worker)return aiCall(room,{op:'run',key:k,feeds},transfer).then(r=>r.out);
+    const job=(room.pq||Promise.resolve()).then(async()=>{
+      const ort=room.ort, s=room.local[k];
       if(!ort||!s)throw new Error('The AI engine stopped');
       const f={};
       for(const n in feeds){const t=feeds[n];f[n]=new ort.Tensor(t.type,t.data,t.dims);}
@@ -5418,7 +5520,7 @@ self.onmessage=e=>{chain=chain.then(()=>handle(e.data));};`;
       for(const n in r)out[n]={data:r[n].data,dims:r[n].dims};
       return out;
     });
-    ai.pq=job.catch(()=>{});
+    room.pq=job.catch(()=>{});
     return job;
   }
 
@@ -5434,7 +5536,7 @@ self.onmessage=e=>{chain=chain.then(()=>handle(e.data));};`;
     return (async()=>{
       own({text:'Loading the AI engine\u2026',frac:0.02});
       ai.stage='engine';
-      try{await aiEngine();}catch(e){e.stage='engine';throw e;}
+      try{for(const r of new Set(keys.map(roomOf)))await aiEngine(r);}catch(e){e.stage=e.stage||'engine';throw e;}
       const need=keys.filter(k=>!ai.sess[k]);
       const total=need.reduce((t,k)=>t+AI_MODELS[k].mb,0)||1;
       let before=0;
@@ -5446,11 +5548,12 @@ self.onmessage=e=>{chain=chain.then(()=>handle(e.data));};`;
             ai.stage='download';
             let buf;
             try{
+              const cut=ai.cut[k]=typeof AbortController!=='undefined'?new AbortController():null;
               buf=await aiFetch(m.url,(got,tot,cached)=>{
                 const mb=at+got/1048576;
                 prog({text:cached?'Loading saved '+label+'\u2026':'Downloading '+label+' \u2014 '+Math.min(total,mb).toFixed(0)+' of '+total.toFixed(0)+' MB',
                       frac:Math.min(0.9,0.05+0.85*mb/total)});
-              });
+              },cut?cut.signal:undefined);
             }catch(e){e.stage='download';throw e;}
             prog({text:'Getting the AI ready\u2026',frac:Math.min(0.95,0.05+0.85*(at+m.mb)/total)});
             ai.stage='prepare';
@@ -6113,6 +6216,432 @@ self.onmessage=e=>{chain=chain.then(()=>handle(e.data));};`;
     }
     const inFocus=A.subjectFound&&(onSubject||Math.abs(A.subjectDepth-fd)<band.hw+hs+(A.subjectSpread||0)+0.06);
     return {fd,protect:keep&&inFocus,kind:inFocus?'person':null,hs};
+  }
+
+  // ══ AI: FILLING WHAT WAS REMOVED ═════════════
+  // In a large hole PatchMatch finds nothing that fits as a whole and averages
+  // what comes close, which in grass, leaves or water is a smooth smudge. LaMa
+  // carries the surroundings on instead, their texture included. It works on a
+  // square of 512 px, so where the photo has more than that to show, what is
+  // finer is borrowed, a small block at a time, from wherever in the photo looks
+  // most like the model's picture. The result is held the way PatchMatch's is, a
+  // place to copy from and a difference to add for every pixel, so the preview
+  // and the export draw it with the same code and match.
+  //
+  // A spot filled like this has ai set: 1 to 4, for which of the model's answers
+  // it shows. It carries the answer with it (pic), so a draft or a photo opened
+  // again looks the same and needs neither the model nor the wait, and so the
+  // last answer stays while another is on its way or if it can't be had. Spots
+  // without ai are PatchMatch's, as all of them were before this. PatchMatch also
+  // shows while the first answer is being made, and wherever there can be none.
+  const FILL_N=512;                 // the model's square
+  const FILL_RUN='ttl_ai_fill_running';
+  const fills={jobs:new Map(),busy:false,text:'',loading:false,here:null,asked:false,shy:false,idle:0,warned:0};
+  // Set while the model works, and cleared after, or when the page is put away.
+  // Found still set, it took the page down with it (a phone short of memory): it
+  // then waits to be asked, and leaves the graphics chip alone
+  function fillMark(on){try{if(on)localStorage.setItem(FILL_RUN,'1');else localStorage.removeItem(FILL_RUN);}catch(e){}}
+  try{fills.shy=localStorage.getItem(FILL_RUN)==='1';}catch(e){}
+  if(fills.shy)ai.fill.noGpu=true;
+  window.addEventListener('pagehide',()=>{if(fills.busy)fillMark(false);});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden&&fills.busy)fillMark(false);});
+  // whether this device has the model already
+  function fillLook(){
+    if(fills.here!==null)return;
+    fills.here=false;
+    if(typeof caches!=='undefined')
+      caches.match(AI_MODELS.fill.url,{cacheName:AI_CACHE}).then(r=>{if(r){fills.here=true;syncHealUI();scheduleDraw();}}).catch(()=>{});
+  }
+
+  // Where the model looks for a spot: a square of the photo round it, twice its
+  // size so there is something to go by. Pixel (i,j) of it sits at photo px
+  // ((x+i+0.5)/ws, (y+j+0.5)/ws), as in analysisCrop. It stays inside the photo
+  // unless the spot is longer than the photo's short side; what then sticks out
+  // is mirrored. A little round the spot (rim, in photo px) is filled too, since
+  // what is left there, a shadow or a stray hair, gives a removal away. Feather
+  // says how much of that little shows, so the slider needs no new answer, except
+  // once when it goes past the usual 40 and a broader rim is called for.
+  function fillPlan(sp,W,H){
+    const f=sp.feather==null?40:sp.feather, soft=f>40, G=spotGeom(Object.assign({},sp,{feather:soft?100:40}),W,H);
+    const x0=G.x0+G.rim, y0=G.y0+G.rim, x1=G.x1-G.rim, y1=G.y1-G.rim;
+    const ext=Math.max(x1-x0,y1-y0)+(soft?G.rim:0), lo=Math.min(W,H), turn=sp.ai||1, wide=ext*3.2<lo*1.15;
+    let s=Math.max(FILL_N,ext*(turn<3?2.1:wide?3.2:1.45));
+    if(s>lo)s=Math.max(lo,Math.min(Math.max(W,H),ext*1.3));
+    const ws=FILL_N/s, rim=Math.max(G.rim,(turn<3?7:11)*(soft?2:1)/ws);
+    const from=(a,b,L)=>Math.round((s>=L?(L-s)/2:Math.max(0,Math.min(L-s,(a+b-s)/2)))*ws);
+    return {G,W,H,ws,rim,fade:rim*(soft?0.5+(f-40)/120:0.15+0.85*f/40),x:from(x0,x1,W),y:from(y0,y1,H),flip:turn%2===0,
+      key:[sp.id,turn+(soft?'s':''),W,H].join('|')};
+  }
+  // How far every pixel is from the nearest one that is on
+  function distTo(on,w,h){
+    const d=new Float32Array(w*h), D=Math.SQRT2;
+    for(let p=0;p<w*h;p++)d[p]=on[p]?0:1e6;
+    for(let y=0,p=0;y<h;y++)for(let x=0;x<w;x++,p++){
+      let v=d[p]; if(!v)continue;
+      if(x)v=Math.min(v,d[p-1]+1);
+      if(y){v=Math.min(v,d[p-w]+1);if(x)v=Math.min(v,d[p-w-1]+D);if(x<w-1)v=Math.min(v,d[p-w+1]+D);}
+      d[p]=v;
+    }
+    for(let y=h-1,p=w*h-1;y>=0;y--)for(let x=w-1;x>=0;x--,p--){
+      let v=d[p]; if(!v)continue;
+      if(x<w-1)v=Math.min(v,d[p+1]+1);
+      if(y<h-1){v=Math.min(v,d[p+w]+1);if(x<w-1)v=Math.min(v,d[p+w+1]+D);if(x)v=Math.min(v,d[p+w-1]+D);}
+      d[p]=v;
+    }
+    return d;
+  }
+  // The spot on that square: how far outside it each pixel is, and how deep in
+  function fillShape(P){
+    const n=FILL_N, g=newCanvas(n,n).getContext('2d',RF), G=P.G, X=v=>v*P.ws-P.x, Y=v=>v*P.ws-P.y;
+    g.lineCap=g.lineJoin='round'; g.beginPath();
+    if(G.rings){
+      G.rings.forEach(a=>{for(let i=0;i<a.length;i+=2)g[i?'lineTo':'moveTo'](X(a[i]),Y(a[i+1]));g.closePath();});
+      g.fill('evenodd');
+    }else{
+      G.pts.forEach((p,i)=>g[i?'lineTo':'moveTo'](X(p[0]),Y(p[1])));
+      if(G.pts.length===1)g.lineTo(X(G.pts[0][0])+0.01,Y(G.pts[0][1]));
+      g.lineWidth=2*G.r*P.ws; g.stroke();
+    }
+    const a=g.getImageData(0,0,n,n).data, on=new Uint8Array(n*n);
+    for(let p=0;p<n*n;p++)on[p]=a[p*4+3]>127?1:0;
+    return {out:distTo(on,n,n),deep:distTo(on.map(v=>1-v),n,n)};
+  }
+  // The photo on that square, with the spots before this one in it, and which
+  // pixel each shows: itself, or outside the photo the one it mirrors
+  function fillCrop(item,spots,idx,P){
+    const n=FILL_N, d=analysisCrop(item,spots,idx,P.x,P.y,n,n,P.ws).d, from=new Int32Array(n*n);
+    const back=(at,L)=>{
+      const a=Math.max(0,-at), b=Math.max(a+1,Math.min(n,Math.round(L*P.ws)-at));
+      return Int32Array.from({length:n},(_,i)=>{while(i<a||i>=b)i=i<a?2*a-1-i:2*b-1-i;return i;});
+    };
+    const bx=back(P.x,P.W), by=back(P.y,P.H);
+    for(let y=0,p=0;y<n;y++)for(let x=0;x<n;x++,p++){
+      const q=from[p]=by[y]*n+bx[x];
+      if(q!==p){d[p*4]=d[q*4];d[p*4+1]=d[q*4+1];d[p*4+2]=d[q*4+2];}
+    }
+    return {d,from};
+  }
+  // Whether a spot is one for the AI: too thick for PatchMatch, which starts to
+  // smudge at a few hundredths of the photo's height, with something round it to
+  // carry on. On a clear sky or a soft background PatchMatch leaves no trace,
+  // and the model leaves a faint haze
+  function fillFits(item,spots,idx){
+    const sp=spots[idx], memo=item._fillFit||(item._fillFit=new Map());
+    if(memo.has(sp.id))return memo.get(sp.id);
+    const img=item.img, W=img.naturalWidth||img.width, H=img.naturalHeight||img.height;
+    const n=FILL_N, P=fillPlan(Object.assign({},sp,{ai:1,feather:40}),W,H), S=fillShape(P), edge=P.rim*P.ws+3;
+    let ok=S.deep.reduce((a,v)=>Math.max(a,v),0)/P.ws>=Math.min(W,H)*0.017;
+    if(ok){
+      // how much a pixel near the spot stands out from the 7 px round it, the
+      // middle value, so a few leftover twigs on a sky don't count
+      const C=fillCrop(item,spots,idx,P), l=new Float32Array(n*n), v=[];
+      for(let p=0;p<n*n;p++)l[p]=0.3*C.d[p*4]+0.59*C.d[p*4+1]+0.11*C.d[p*4+2];
+      for(let y=3;y<n-3;y++)for(let x=3+(y&1);x<n-3;x+=2){
+        const p=y*n+x, o=S.out[p];
+        if(o<edge||o>edge+50||C.from[p]!==p)continue;
+        let s=0; for(let j=-3;j<=3;j++)for(let i=-3;i<=3;i++)s+=l[p+j*n+i];
+        v.push(Math.abs(l[p]-s/49));
+      }
+      v.sort((a,b)=>a-b);
+      ok=v.length>0&&v[v.length>>1]>=0.9;
+    }
+    memo.set(sp.id,ok);
+    return ok;
+  }
+
+  // Ask the model. The square goes in with the spot, and the little round it,
+  // marked as missing; the picture that comes back is kept as a small JPEG
+  async function fillMake(item,spots,idx,P){
+    const n=FILL_N, N=n*n, C=fillCrop(item,spots,idx,P), out=fillShape(P).out, reach=P.rim*P.ws;
+    const im=new Float32Array(3*N), mk=new Float32Array(N), to=p=>P.flip?p-p%n+n-1-p%n:p;
+    let x0=n, y0=n, x1=-1, y1=-1, hue=0, known=0, lo=255, hi=0;
+    for(let p=0;p<N;p++){
+      const q=to(p), r=C.d[p*4], g=C.d[p*4+1], b=C.d[p*4+2], x=p%n, y=(p/n)|0;
+      im[q]=r/255; im[N+q]=g/255; im[2*N+q]=b/255;
+      if(out[C.from[p]]<reach){
+        mk[q]=1;
+        if(C.from[p]===p){x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);}
+      }else{const l=(r+g+b)/3;hue+=Math.max(r,g,b)-Math.min(r,g,b);known++;lo=Math.min(lo,l);hi=Math.max(hi,l);}
+    }
+    if(x1<0||!known)throw Object.assign(new Error('Nothing to go by'),{final:true});
+    const res=await aiRun('fill',{image:{type:'float32',data:im,dims:[1,3,n,n]},mask:{type:'float32',data:mk,dims:[1,1,n,n]}},[im.buffer,mk.buffer]);
+    const o=(res.output||res[Object.keys(res)[0]]).data, w=x1-x0+1, h=y1-y0+1;
+    const c=newCanvas(w,h), g=c.getContext('2d',RF), id=g.createImageData(w,h), grey=hue/known<1.5;
+    let sum=0;
+    for(let j=0;j<h;j++)for(let i=0;i<w;i++){
+      const q=to((y0+j)*n+x0+i), k=(j*w+i)*4, r=o[q], v=o[N+q], b=o[2*N+q], l=0.3*r+0.59*v+0.11*b;
+      // a black and white photo stays one: the model tints it a little
+      id.data[k]=grey?l:r; id.data[k+1]=grey?l:v; id.data[k+2]=grey?l:b; id.data[k+3]=255;
+      sum+=(r+v+b)/3;
+    }
+    // some graphics chips get it wrong: no numbers, or far from anything around
+    sum/=w*h;
+    if(!(sum>lo-30&&sum<hi+30))throw new Error('The fill came out wrong');
+    g.putImageData(id,0,0);
+    return {k:P.key,x:x0,y:y0,w,h,src:c.toDataURL('image/jpeg',0.95)};
+  }
+  // Read a kept picture back in. What was just made goes this way too, so it
+  // looks the same now as it will when opened again
+  function fillRead(item,pic){
+    const all=item._fillPix||(item._fillPix=new Map()), e={pic,data:null};
+    all.set(pic.k,e);
+    // the oldest go, but none a spot is showing, or the two would keep making
+    // room for each other
+    const used=new Set(((queue[queueIdx]===item?edits:item.edits||{}).heal||[]).map(s=>s.pic&&s.pic.k));
+    for(const k of [...all.keys()])if(all.size>16&&k!==pic.k&&!used.has(k))all.delete(k);
+    const im=new Image();
+    return new Promise((ok,no)=>{im.onload=ok;im.onerror=()=>no(new Error('unreadable'));im.src=pic.src;}).then(()=>{
+      const g=newCanvas(pic.w,pic.h).getContext('2d',RF);
+      g.drawImage(im,0,0);
+      e.data=g.getImageData(0,0,pic.w,pic.h).data;
+    }).catch(err=>{all.delete(pic.k);throw err;});
+  }
+
+  // Where each block of a fill borrows its fine texture from. T: the square with
+  // the model's picture in it; photo: without; bad: 1 where nothing may be
+  // borrowed; box: the part to cover; need: 0 where it won't show. Blocks try
+  // places at random, then what suits their neighbours. What counts is the
+  // pattern left once the brightness of the surroundings is taken away: that it
+  // is alike, as strong, and has no line across it that the picture hasn't.
+  function borrowTexture(T,photo,bad,n,box,need){
+    const B=16, M=4, F=B+2*M, N=n*n;
+    let seed=0x9e3779b9;
+    const rnd=()=>{seed^=seed<<13;seed>>>=0;seed^=seed>>>17;seed^=seed<<5;seed>>>=0;return seed/4294967296;};
+    const S=new Int32Array((n+1)*(n+1));
+    for(let y=0;y<n;y++){let r=0;for(let x=0;x<n;x++){r+=bad[y*n+x];S[(y+1)*(n+1)+x+1]=S[y*(n+1)+x+1]+r;}}
+    const clear=(x,y)=>x>=0&&y>=0&&x+F<=n&&y+F<=n&&
+      !(S[(y+F)*(n+1)+x+F]-S[y*(n+1)+x+F]-S[(y+F)*(n+1)+x]+S[y*(n+1)+x]);
+    const spots=[];
+    for(let y=0;y+F<=n;y+=2)for(let x=0;x+F<=n;x+=2)if(clear(x,y))spots.push(y*n+x);
+    if(!spots.length)return null;
+    const split=A=>{
+      const l=new Float32Array(N), t=new Float32Array(N), b=new Float32Array(N), R=4, K=2*R+1;
+      const at=i=>i<0?0:i>n-1?n-1:i;
+      for(let p=0;p<N;p++)l[p]=0.3*A[p*4]+0.59*A[p*4+1]+0.11*A[p*4+2];
+      for(let y=0;y<n;y++){let s=0;for(let x=-R;x<=R;x++)s+=l[y*n+at(x)];for(let x=0;x<n;x++){t[y*n+x]=s/K;s+=l[y*n+at(x+R+1)]-l[y*n+at(x-R)];}}
+      for(let x=0;x<n;x++){let s=0;for(let y=-R;y<=R;y++)s+=t[at(y)*n+x];for(let y=0;y<n;y++){b[y*n+x]=s/K;s+=t[at(y+R+1)*n+x]-t[at(y-R)*n+x];}}
+      for(let p=0;p<N;p++)l[p]-=b[p];
+      return {l,b};
+    };
+    const a=split(T), c=split(photo), cols=Math.ceil(box.w/B), rows=Math.ceil(box.h/B), K=cols*rows;
+    const dx=new Int16Array(K), dy=new Int16Array(K), cost=new Float32Array(K).fill(Infinity), list=[];
+    for(let k=0;k<K;k++){
+      const i=(k%cols)*B, j=((k/cols)|0)*B;
+      let any=false;
+      for(let y=j;y<Math.min(j+B,box.h)&&!any;y++)for(let x=i;x<Math.min(i+B,box.w)&&!any;x++)any=need[y*box.w+x]>0;
+      if(any)list.push(k);
+    }
+    const tryAt=(k,ox,oy)=>{
+      const x0=box.x+(k%cols)*B-M, y0=box.y+((k/cols)|0)*B-M;
+      if(!clear(x0+ox,y0+oy))return;
+      let s=0, ea=0, eb=0, ma=0, mb=0, tone=0, m=0;
+      for(let y=0;y<F;y+=2)for(let x=(y>>1)&1;x<F;x+=2){
+        const X=x0+x, Y=y0+y; if(X<0||Y<0||X>=n||Y>=n)continue;
+        const u=Y*n+X, v=(Y+oy)*n+X+ox, f=a.l[u], g=c.l[v], e=a.b[u]-c.b[v];
+        s+=(f-g)*(f-g); ea+=f*f; eb+=g*g; tone+=e*e; m++;
+        if(f>ma)ma=f; else if(-f>ma)ma=-f;
+        if(g>mb)mb=g; else if(-g>mb)mb=-g;
+      }
+      const r=Math.log((eb/m+2)/(ea/m*1.2+2)), q=Math.max(0,Math.log((mb+5)/(ma*1.2+5)));
+      const d=s/(ea+eb+4*m)+0.6*r*r+1.5*q*q+tone/m/900;
+      if(d<cost[k]){cost[k]=d;dx[k]=ox;dy[k]=oy;}
+    };
+    const wander=(k,times)=>{
+      for(let t=0;t<times;t++){const q=spots[(rnd()*spots.length)|0];tryAt(k,q%n+M-box.x-(k%cols)*B,((q/n)|0)+M-box.y-((k/cols)|0)*B);}
+    };
+    list.forEach(k=>wander(k,40));
+    for(let it=0;it<4;it++)for(let z=0;z<list.length;z++){
+      const k=it&1?list[list.length-1-z]:list[z], i=k%cols, j=(k/cols)|0;
+      for(const [u,v] of [[i-1,j],[i+1,j],[i,j-1],[i,j+1]])
+        if(u>=0&&v>=0&&u<cols&&v<rows&&cost[v*cols+u]<Infinity)tryAt(k,dx[v*cols+u],dy[v*cols+u]);
+      for(let r=96;r>=1;r/=2)for(let t=0;t<2;t++)tryAt(k,dx[k]+Math.round((rnd()*2-1)*r),dy[k]+Math.round((rnd()*2-1)*r));
+      wander(k,6);
+    }
+    return {B,cols,dx,dy};
+  }
+
+  // The model's picture as a fill (see renderSpot), or null where the photo has
+  // nowhere left to borrow from
+  function fillR(item,spots,idx,P,px){
+    const n=FILL_N, N=n*n, C=fillCrop(item,spots,idx,P), out=fillShape(P).out, reach=P.rim*P.ws, fade=P.fade*P.ws, {x,y,w,h}=px.pic;
+    const T=new Uint8ClampedArray(C.d), bad=new Uint8Array(N), alpha=new Float32Array(w*h);
+    for(let p=0;p<N;p++)if(C.from[p]!==p||out[p]<reach)bad[p]=1;
+    for(let j=0;j<h;j++)for(let i=0;i<w;i++){
+      const p=(y+j)*n+x+i, q=j*w+i, k=out[p]/fade;
+      if(k>=1||C.from[p]!==p)continue;
+      alpha[q]=1-smooth(k);
+      T[p*4]=px.data[q*4]; T[p*4+1]=px.data[q*4+1]; T[p*4+2]=px.data[q*4+2];
+    }
+    const b=borrowTexture(T,C.d,bad,n,px.pic,alpha);
+    if(!b)return null;
+    const offX=new Float32Array(w*h), offY=new Float32Array(w*h), corr=new Float32Array(w*h*3);
+    for(let j=0;j<h;j++)for(let i=0;i<w;i++){
+      const q=j*w+i, k=((j/b.B)|0)*b.cols+((i/b.B)|0), p=(y+j)*n+x+i, o=(Math.min(n-1,Math.max(0,y+j+b.dy[k]))*n+Math.min(n-1,Math.max(0,x+i+b.dx[k])))*4;
+      offX[q]=b.dx[k]/P.ws; offY[q]=b.dy[k]/P.ws;
+      for(let c=0;c<3;c++)corr[q*3+c]=T[p*4+c]-C.d[o+c];
+    }
+    return {uid:++healSeq,ws:P.ws,bx:P.x+x,by:P.y+y,bw:w,bh:h,alpha,off:null,offX,offY,corr,fine:3,
+      srcRect:[P.x/P.ws,P.y/P.ws,(P.x+n)/P.ws,(P.y+n)/P.ws]};
+  }
+  // The same fill at half the size, for a preview smaller than the square was:
+  // the differences are as fine as the picture, and skipping some would sparkle.
+  // Three times at most, as a block is then down to two pixels
+  function halfFill(R){
+    const w=Math.ceil(R.bw/2), h=Math.ceil(R.bh/2), n=w*h;
+    const o={uid:R.uid,ws:R.ws/2,bx:R.bx/2,by:R.by/2,bw:w,bh:h,alpha:new Float32Array(n),off:null,offX:new Float32Array(n),offY:new Float32Array(n),
+      corr:new Float32Array(n*3),fine:R.fine-1,srcRect:R.srcRect};
+    for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+      const q=y*w+x; let m=0;
+      for(let j=0;j<2;j++)for(let i=0;i<2;i++){
+        const X=x*2+i, Y=y*2+j; if(X>=R.bw||Y>=R.bh)continue;
+        const p=Y*R.bw+X; m++;
+        o.alpha[q]+=R.alpha[p]/4;
+        for(let c=0;c<3;c++)o.corr[q*3+c]+=R.corr[p*3+c];
+      }
+      for(let c=0;c<3;c++)o.corr[q*3+c]/=m;
+      o.offX[q]=R.offX[y*2*R.bw+x*2]; o.offY[q]=R.offY[y*2*R.bw+x*2];
+    }
+    return o;
+  }
+
+  // What a spot with ai set shows: the model's fill, null while it is being read
+  // in, or nothing, when PatchMatch's is to stand in for it
+  function fillResult(item,spots,idx,noStart){
+    const sp=spots[idx], img=item.img, W=img.naturalWidth||img.width, H=img.naturalHeight||img.height;
+    const pix=k=>item._fillPix&&item._fillPix.get(k);
+    let P=fillPlan(sp,W,H), px=pix(P.key);
+    if(!px&&!(sp.pic&&sp.pic.k===P.key)){
+      if(!noStart)fillWant(item,sp,P.key);
+      P=fillHas(sp,W,H);
+      if(!P)return undefined;
+      px=pix(P.key);
+    }
+    if(!px){
+      if(!noStart)fillRead(item,sp.pic).catch(()=>{delete sp.pic;}).then(()=>onHealReady());
+      return null;
+    }
+    if(!px.data)return null;
+    if(px.none)return undefined;
+    if(!sp.pic||sp.pic.k!==P.key)sp.pic=px.pic;
+    // what it is painted on top of is part of it
+    const x0=P.x/P.ws, y0=P.y/P.ws, s=FILL_N/P.ws, shown=item._spotShown;
+    const under=sp.feather+'|'+spots.slice(0,idx).filter(o=>{const g=spotGeom(o,P.W,P.H);return g.x1>x0&&g.x0<x0+s&&g.y1>y0&&g.y0<y0+s;})
+      .map(o=>o.id+':'+(shown.get(o.id)||0)+':'+(o.opacity==null?100:o.opacity)).join(',');
+    if(!px.R||px.under!==under){
+      if(noStart)return px.R||null;
+      px.R=fillR(item,spots,idx,P,px); px.under=under;
+      if(!px.R){px.none=true;return undefined;}
+    }
+    return px.R;
+  }
+  // The plan of the answer a spot has, where that isn't the one it asks for
+  function fillHas(sp,W,H){
+    if(!sp.pic)return null;
+    const t=sp.pic.k.split('|')[1], f=sp.feather==null?40:sp.feather;
+    const P=fillPlan(Object.assign({},sp,{ai:parseInt(t,10),feather:/s/.test(t)?Math.max(41,f):Math.min(40,f)}),W,H);
+    return P.key===sp.pic.k?P:null;
+  }
+  // and back to asking for that one, or for none (keep: or still for the first)
+  function fillBack(sp,keep){if(sp.pic)sp.ai=parseInt(sp.pic.k.split('|')[1],10);else if(!keep)delete sp.ai;}
+  // not to be asked for again by itself: it failed, or was stopped
+  function fillSkip(item,key){(item._fillBad||(item._fillBad=new Set())).add(key);}
+  // Put it in line for the model, unless that would mean downloading it unasked,
+  // or it has been tried
+  function fillWant(item,sp,key){
+    if(fills.jobs.has(key)||(item._fillBad&&item._fillBad.has(key)))return;
+    fillLook();
+    if(!fills.asked&&(!fills.here||fills.shy))return;
+    const job={item,id:sp.id,key}, img=item.img;
+    // the spot as it is now, unless it has been changed or taken away since
+    job.now=()=>{
+      const i0=queue.indexOf(item); if(i0<0||i0<queueIdx)return null;
+      const spots=(i0===queueIdx?edits:item.edits||{}).heal||[], i=spots.findIndex(s=>s.id===job.id), s=spots[i];
+      if(!s||!s.ai||s.mode!=='remove')return null;
+      const P=fillPlan(s,img.naturalWidth||img.width,img.naturalHeight||img.height);
+      return P.key===key?{spots,i,P}:null;
+    };
+    fillFree(job);
+    fills.jobs.set(key,job);
+    fillWork();
+  }
+  // Apply waits for a job's p: let it go on when the job is done, or stopped
+  function fillFree(job){if(job.end)job.end();job.p=new Promise(r=>{job.end=r;});}
+  const fillsOf=item=>[...fills.jobs.values()].filter(j=>j.item===item&&j.now());
+  async function fillWork(){
+    if(fills.busy)return;
+    fills.busy=true;
+    clearTimeout(fills.idle);
+    await new Promise(r=>setTimeout(r,30));        // it is often asked for in the middle of drawing
+    while(fills.jobs.size){
+      const job=fills.jobs.values().next().value;
+      let err=null;
+      try{await fillJob(job);}catch(e){err=e;}
+      fillMark(false);
+      fills.text=''; fills.loading=false;
+      let over=[job];
+      if(err&&err.name!=='AbortError'){
+        console.warn('AI fill:',err);
+        const none=/^(engine|download|prepare)$/.test(err.stage||''), w=job.now(), had=!!(w&&w.spots[w.i].pic);
+        // without the model the others in line can't be made either, and it isn't
+        // downloaded again until someone asks
+        if(none){over=[...fills.jobs.values()];if(!fills.here)fills.asked=false;}
+        over.forEach(j=>{const v=j.now();fillSkip(j.item,j.key);if(v)fillBack(v.spots[v.i],true);});
+        if(queue[queueIdx]===job.item)
+          flash(none?aiErrText(err)
+            :had?'The AI couldn\u2019t make another one \u2014 this one stays':'The AI couldn\u2019t fill this one \u2014 the quick fill stays',4000);
+      }
+      over.forEach(j=>{fills.jobs.delete(j.key);j.end();});
+      onHealReady();
+    }
+    fills.busy=false;
+    fillRest();
+  }
+  // Close its room, and a few hundred MB with it, once it has stood idle
+  function fillRest(){
+    clearTimeout(fills.idle);
+    fills.idle=setTimeout(()=>{if(!fills.busy)aiRoomClose(ai.fill);},COARSE?45000:180000);
+  }
+  // Getting ready takes the model longer than a tap takes to outline, so it
+  // starts with the tap. Not on a phone, which may not have room for both
+  function fillWarm(){
+    if(COARSE||!fills.here||fills.shy||fills.busy||ai.sess.fill||ai.loadP.fill)return;
+    aiLoad(null,['fill'],'AI fill').catch(()=>{}).then(()=>{if(!fills.busy)fillRest();});
+  }
+  async function fillJob(job){
+    const {item}=job;
+    const say=t=>{
+      if(t===fills.text)return;
+      fills.text=t; fills.loading=/^Downloading/.test(t);
+      fillMark(!fills.loading);
+      if(currentTab==='heal')syncHealUI();
+    };
+    for(let go=0;;go++){
+      if(!job.now())return;
+      try{
+        await aiLoad(p=>{
+          say(p.text);
+          // stopped before the download had begun
+          if(!fills.asked&&!fills.here&&ai.cut.fill)ai.cut.fill.abort();
+        },['fill'],'AI fill');
+        fills.here=true;
+        let w=job.now();
+        // what it lies on top of has to be in first
+        for(let k=0;k<12&&w&&w.spots.slice(0,w.i).some((s,i)=>!spotResult(item,w.spots,i));k++){await healSettled(item);w=job.now();}
+        if(!w)return;
+        say('Filling in\u2026');
+        // a graphics chip that stops answering would leave Apply waiting for good
+        let timer=0;
+        const made=fillMake(item,w.spots,w.i,w.P), stuck=ai.fill.gpu&&new Promise((_,no)=>{timer=setTimeout(()=>no(new Error('No answer')),60000);});
+        await fillRead(item,await(stuck?Promise.race([made,stuck]):made).finally(()=>clearTimeout(timer)));
+        fills.shy=false;
+        return;
+      }catch(e){
+        // the graphics chip let it down: once more without it
+        if(go||!ai.fill.gpu||e.final||e.name==='AbortError'||/^(engine|download)$/.test(e.stage||''))throw e;
+        console.warn('AI fill, now without the graphics chip:',e);
+        aiRoomClose(ai.fill); ai.fill.noGpu=true;
+      }
+    }
   }
 
   // ══ AI SELECTIONS ════════════════════════════
@@ -9814,6 +10343,17 @@ self.onmessage=e=>{chain=chain.then(()=>handle(e.data));};`;
     if(exporting)return;
     // opened again and left just as it was: the finished picture still stands
     if(queue[queueIdx]&&queue[queueIdx].asWas&&!photoTouched()){window.frameSkipCurrent();return;}
+    // an AI fill is waited for, but its download can take minutes, so that is a
+    // choice. Without it the spot is saved as what it shows meanwhile
+    const late=fills.here?[]:fillsOf(queue[queueIdx]);
+    if(late.length){
+      if(Date.now()-fills.warned>20000){
+        fills.warned=Date.now();
+        flash('The AI fill is still downloading. Wait for it, or press Apply again to save the photo as you see it.',7000);
+        return;
+      }
+      late.forEach(j=>{const w=j.now();if(w){fillSkip(j.item,j.key);fillBack(w.spots[w.i]);}});
+    }
     exporting=true;
     if(queue[queueIdx]){queue[queueIdx].geo=geoSnapshot();queue[queueIdx].edits=edits;}
     // Flash the canvas shell to give feedback
@@ -9835,7 +10375,7 @@ self.onmessage=e=>{chain=chain.then(()=>handle(e.data));};`;
     const targetW=Math.max(1,Math.round(srcW*k));
     const targetH=Math.max(1,Math.round(srcH*k));
     const item=queue[queueIdx], sf=targetW/dispW;
-    const pending=item&&item._healCache&&[...item._healCache.values()].some(e=>!e.ready);
+    const pending=item&&item._healCache&&[...item._healCache.values()].some(e=>!e.ready), filling=!!item&&fillsOf(item).length>0;
     if(pending)flash('Finishing Remove\u2026');
     // a photo with lens blur on but not yet analysed (Apply to all) is
     // analysed now rather than exported without it
@@ -9849,7 +10389,7 @@ self.onmessage=e=>{chain=chain.then(()=>handle(e.data));};`;
     // removed. One that can't be made stops here: saving the photo without
     // that mask's edits, and not a word, would be worse
     const sel=selSettled(item,edits.masks), taps=healTaps.some(t=>t.item===item);
-    if(sel.busy)flash('Finishing the selection\u2026',60000); else if(taps)flash('Finishing Remove\u2026',60000);
+    if(sel.busy)flash('Finishing the selection\u2026',60000); else if(taps||filling)flash('Finishing Remove\u2026',60000);
     Promise.all([healDone(item),lensDone,sel.done]).then(r=>{
     if(r[2]){
       exporting=false;
@@ -9857,7 +10397,7 @@ self.onmessage=e=>{chain=chain.then(()=>handle(e.data));};`;
       if(currentTab==='mask')syncSelUI();
       return;
     }
-    if(sel.busy||taps)flash('Saving\u2026');
+    if(sel.busy||taps||filling)flash('Saving\u2026');
     try{
     const off=document.createElement('canvas');
     off.width=targetW; off.height=targetH;
@@ -9953,6 +10493,7 @@ self.onmessage=e=>{chain=chain.then(()=>handle(e.data));};`;
 
   function closeEditor(){
     dropFrames();
+    if(COARSE&&!fills.busy)aiRoomClose(ai.fill);          // elsewhere it goes once it has stood idle
     const overlay=document.getElementById('frame-overlay');
     overlay.style.animation='none';
     overlay.style.opacity='0';
